@@ -619,7 +619,7 @@ let x0=null;lb.addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passi
 })();
 </script>
 <script src="/assets/pmn-config.js"></script>
-<script src="/assets/pmn-nav.js?v=4acd4075"></script>
+<script src="/assets/pmn-nav.js?v=00e64073"></script>
 <script>
 /* Digital magazine: newest cover stories from Supabase (same source as the Cover Stories menu) */
 (function(){
@@ -634,7 +634,8 @@ let x0=null;lb.addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passi
    .then(r=>r.ok?r.json():null)
    .then(list=>{
      if(!Array.isArray(list)||!list.length){hide();return}
-     box.innerHTML=list.map(i=>`<a class="mag-card" href="${MP+esc(i.slug)}" aria-label="Read ${esc(i.title)}"><span class="cov">${i.cover_image_url?`<img src="${esc(i.cover_image_url)}" alt="PMN+ ${esc(i.title)} cover" loading="lazy">`:''}</span><b>${esc(i.title)}</b>${i.period_label?`<small>${esc(i.period_label)}</small>`:''}</a>`).join('');
+     const rz=(u,w)=>/^https:\/\/zacfssfjlmixnqhjuoed\.supabase\.co\/storage\/v1\/object\/public\//.test(u||'')?'/_vercel/image?url='+encodeURIComponent(u)+'&w='+w+'&q=72':u;/* full-size Supabase photo -> resized AVIF/WebP (widths in vercel.json "images") */
+     box.innerHTML=list.map(i=>`<a class="mag-card" href="${MP+esc(i.slug)}" aria-label="Read ${esc(i.title)}"><span class="cov">${i.cover_image_url?`<img src="${esc(rz(i.cover_image_url,640))}" alt="PMN+ ${esc(i.title)} cover" loading="lazy" decoding="async">`:''}</span><b>${esc(i.title)}</b>${i.period_label?`<small>${esc(i.period_label)}</small>`:''}</a>`).join('');
      const prev=document.getElementById('magPrev'),next=document.getElementById('magNext');
      const step=()=>{const c=box.querySelector('.mag-card');return c?c.getBoundingClientRect().width+parseFloat(getComputedStyle(box).columnGap||0):box.clientWidth};
      const atEnd=()=>box.scrollLeft+box.clientWidth>=box.scrollWidth-4,atStart=()=>box.scrollLeft<=4;
@@ -652,7 +653,7 @@ let x0=null;lb.addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passi
   const rail=document.getElementById('stzRail');if(!rail)return;
   const sec=document.getElementById('stories');
   const esc=t=>String(t||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-  const SP="/stories/";
+  const SP="/stories/";const rz=(u,w)=>/^https:\/\/zacfssfjlmixnqhjuoed\.supabase\.co\/storage\/v1\/object\/public\//.test(u||'')?'/_vercel/image?url='+encodeURIComponent(u)+'&w='+w+'&q=72':u;/* full-size Supabase photo -> resized AVIF/WebP (widths in vercel.json "images") */
   const hide=()=>{if(sec)sec.style.display='none'};
   const PINS=[],LIMIT=12;
   const fmt=s=>{const d=new Date(s);return isNaN(d)?'':d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'}).toUpperCase()};
@@ -665,7 +666,7 @@ let x0=null;lb.addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passi
      const rest=list.filter(p=>p&&p.s&&!seen.has(p.s)).sort((a,b)=>String(b.d||'').localeCompare(String(a.d||'')));
      const items=pinned.concat(rest).slice(0,LIMIT);
      if(!items.length){hide();return}
-     rail.innerHTML=items.map(p=>`<a class="stz-card" href="${SP+esc(p.s)}" aria-label="${esc(p.t)}"><span class="stz-cov">${p.h?`<img src="${esc(p.h)}" alt="${esc(p.t)}" loading="lazy">`:''}${p.c?`<span class="stz-tag">${esc(p.c)}</span>`:''}</span><b>${esc(p.t)}</b>${p.d?`<small>${fmt(p.d)}</small>`:''}</a>`).join('');
+     rail.innerHTML=items.map(p=>`<a class="stz-card" href="${SP+esc(p.s)}" aria-label="${esc(p.t)}"><span class="stz-cov">${p.h?`<img src="${esc(rz(p.h,640))}" srcset="${esc(rz(p.h,320))} 320w, ${esc(rz(p.h,640))} 640w" sizes="(max-width:600px) 70vw, 320px" alt="${esc(p.t)}" loading="lazy" decoding="async">`:''}${p.c?`<span class="stz-tag">${esc(p.c)}</span>`:''}</span><b>${esc(p.t)}</b>${p.d?`<small>${fmt(p.d)}</small>`:''}</a>`).join('');
      const prev=document.getElementById('stzPrev'),next=document.getElementById('stzNext');
      const bar=document.getElementById('stzBar'),thumb=bar&&bar.querySelector('.stz-bar-thumb');
      const step=()=>{const c=rail.querySelector('.stz-card');return c?c.getBoundingClientRect().width+parseFloat(getComputedStyle(rail).columnGap||0):rail.clientWidth};

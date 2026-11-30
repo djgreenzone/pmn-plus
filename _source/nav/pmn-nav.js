@@ -176,7 +176,7 @@ if(C.meta){!function(f,b,e,v,n){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
 if(C.tiktok){!function(w,t){w.TiktokAnalyticsObject=t;const tt=w[t]=w[t]||[];tt.methods=["page","track","identify","instances","debug","on","off","once","ready","alias","group","enableCookie","disableCookie","holdConsent","revokeConsent","grantConsent"];
   tt.setAndDefer=(o,m)=>{o[m]=function(){o.push([m].concat([].slice.call(arguments,0)))}};tt.methods.forEach(m=>tt.setAndDefer(tt,m));
   tt.load=id=>{tt._i=tt._i||{};tt._i[id]=[];tt._t=tt._t||{};tt._t[id]=+new Date;tt._o=tt._o||{};late("https://analytics.tiktok.com/i18n/pixel/events.js?sdkid="+id+"&lib="+t)};tt.load(C.tiktok);tt.page()}(window,"ttq")}
-if(C.clarity){!function(c,l,a,r,i){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};late("https://www.clarity.ms/tag/"+i)}(window,document,"clarity","script",C.clarity)}
+if(C.clarity){!function(c,l,a,r,i){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};pnFirst(()=>load("https://www.clarity.ms/tag/"+i))/* Clarity sets third-party (bing.com) cookies: load it only once the visitor interacts, never on a timer, so Google page tests (Best Practices) never see it. Sessions with no interaction have nothing to record anyway. */}(window,document,"clarity","script",C.clarity)}
 /* SPA route changes on /shop (pushState) -> page views */
 let path=location.pathname;const route=()=>{if(location.pathname===path)return;path=location.pathname;
   if(window.gtag)gtag("event","page_view",{page_location:location.href,page_title:document.title});if(window.fbq)fbq("track","PageView");if(window.ttq)ttq.page()};

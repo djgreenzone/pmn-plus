@@ -46,7 +46,7 @@ def _content_dd(label,all_href,all_label,items):
             '<div class="pn-dd-menu"><div class="pn-dd-scrim"></div>'
             '<div class="pn-dd-inner pn-dd-cinner" role="menu">'
             f'<a class="pn-dd-all" href="{all_href}" role="menuitem">{all_label} →</a>'
-            +('<a class="pn-dd-all" href="/polynesian-music" role="menuitem">Polynesian music guide →</a>' if label=="Music" else '')
+            +('<a class="pn-dd-all" href="/polynesian-music" role="menuitem">Polynesian music guide →</a><a class="pn-dd-all" href="/artists" role="menuitem">Artists →</a>' if label=="Music" else '')
             +f'<div class="pn-dd-tiles" data-dd="{label.lower()}"></div></div></div></div>')
 def header(back_id=None,back_label="Back",bag="button",extra="",shop=False):
     back=f'<button type="button" class="pn-ic icon-btn" id="{back_id}" aria-label="{back_label}">{I_BACK}</button>' if back_id else ''

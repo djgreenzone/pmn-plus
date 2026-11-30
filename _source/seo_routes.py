@@ -179,7 +179,9 @@ for k,c in SD['collections'].items():
     pg=sub1(pg,r'<section id="coll" class="view" hidden ','<section id="coll" class="view" ')
     pg=sub1(pg,r'<h2 id="collH" class="sr"></h2><p id="cIntro" class="sr"></p>',f'<h1 id="collH" class="sr">{E(c["name"])}</h1><p id="cIntro" class="sr">{E(c["intro"])}</p>')
     pg=sub1(pg,r'<section class="c-about" aria-labelledby="cAboutH"><h2 id="cAboutH"></h2><div id="cAbout"></div></section>',
-            f'<section class="c-about" aria-labelledby="cAboutH"><h2 id="cAboutH">{E(c["aboutH"])}</h2><div id="cAbout">'+''.join(f'<p>{E(t)}</p>' for t in c['about'])+'</div></section>')
+            f'<section class="c-about" aria-labelledby="cAboutH"><h2 id="cAboutH">{E(c["aboutH"])}</h2><div id="cAbout">'+''.join(f'<p>{E(t)}</p>' for t in c['about'])
+            +({'toa-samoa':'<p><a class="c-hub" href="/toa-samoa">Toa Samoa news, history and fixtures &rarr;</a></p>','mate-maa-tonga':'<p><a class="c-hub" href="/mate-maa-tonga">Mate Ma&#x27;a Tonga news, history and fixtures &rarr;</a></p>'}.get(k,''))
+            +'</div></section>')
     pg=re.sub(r'<h1 class="hero-h">(.*?)</h1>',r'<h2 class="hero-h">\1</h2>',pg,count=1)
     cards=''.join(f'<a class="gcard" href="/shop/{SD["products"][pid]["slug"]}"><span class="im"><img loading="lazy" src="{SD["products"][pid]["images"][0].split("/shop/")[1][:-5]}-640.webp" alt="{E(SD["products"][pid]["alt"][0])}"></span><b>{E(SD["products"][pid]["h1"])}</b><span class="num">{"Sold out" if SD["products"][pid]["sold"] else "$"+str(SD["products"][pid]["price"])+".00"}</span></a>' for pid in c['products'])
     pg=sub1(pg,r'<div class="grid" id="cGrid"></div>',f'<div class="grid" id="cGrid">{cards}</div>')

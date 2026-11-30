@@ -679,7 +679,8 @@ s.was{color:var(--ink-dim);font-weight:400;margin-left:4px}
 #coll .cdots i.on{box-shadow:0 0 0 1.5px #05060a,0 0 0 3px #fff}
 .tag.best{background:#C8102E;left:8px;right:auto}
 #heroSold:empty::after{content:"Sold out"}
-.c-about{max-width:68ch;margin:18px 0 6px;padding-top:18px;border-top:1px solid rgba(244,242,238,.16)}.c-about:has(#cAboutH:empty){display:none}.c-about h2{margin:0 0 10px;font-family:var(--display);font-weight:400;font-size:26px;line-height:1;letter-spacing:.02em}.c-about p{margin:0 0 10px;font-size:14px;line-height:1.6;color:var(--ink-dim)}
+.c-about{max-width:68ch;margin:18px 0 6px;padding-top:18px;border-top:1px solid rgba(244,242,238,.16)}.c-about:has(#cAboutH:empty){display:none}.c-about h2{margin:0 0 10px;font-family:var(--display);font-weight:400;font-size:26px;line-height:1;letter-spacing:.02em}.c-about a.c-hub{color:var(--ink);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.c-about p{margin:0 0 10px;font-size:14px;line-height:1.6;color:var(--ink-dim)}
 /* "Read" — carousel of stories relevant to the team, under the collection grid */
 .c-read{margin:26px 0 6px;padding-top:20px;border-top:1px solid rgba(244,242,238,.16)}
 .c-read[hidden]{display:none}
@@ -953,7 +954,7 @@ s.was{color:var(--ink-dim);font-weight:400;margin-left:4px}
     <footer class="foot">
       <a class="foot-logo" href="/" aria-label="PMN+ home"><img src="brand/pmn-plus-logo-white.svg" alt="PMN+ Polynesian Music Network Plus" width="48" height="52"></a>
       <div class="foot-cols">
-        <nav aria-label="Shop"><b>Shop</b><a href="/shop/mate-maa-tonga" data-coll="mate-maa-tonga">Mate Ma'a Tonga merch</a><a href="/shop/toa-samoa" data-coll="toa-samoa">Toa Samoa merch</a><button type="button" data-coll="pmn-plus" data-f="pmn">PMN+</button><a href="/shop/all" data-coll="all">Shop all</a></nav>
+        <nav aria-label="Teams and shop"><b>Teams &amp; Shop</b><a href="/toa-samoa">Toa Samoa</a><a href="/mate-maa-tonga">Mate Ma'a Tonga</a><a href="/shop/mate-maa-tonga" data-coll="mate-maa-tonga">Mate Ma'a Tonga merch</a><a href="/shop/toa-samoa" data-coll="toa-samoa">Toa Samoa merch</a><button type="button" data-coll="pmn-plus" data-f="pmn">PMN+</button><a href="/shop/all" data-coll="all">Shop all</a></nav>
         <nav aria-label="Help"><b>Help</b><a href="/about">About us</a><button type="button" data-page="shipping">Shipping</button><button type="button" data-page="returns">Returns</button><a href="/contact">Contact</a><a href="/join-the-team">Join the team</a><a href="/sitemap.xml">Sitemap</a></nav>
         <nav aria-label="Legal"><b>Legal</b><a href="/privacy-policy">Privacy policy</a><a href="/terms#sms">SMS terms</a><a href="/terms">Terms of service</a><a href="/privacy-policy#opt-out">Do not sell or share my info</a></nav>
       </div>
@@ -1803,12 +1804,12 @@ const Coll=(()=>{
     rail.innerHTML=list.map(a=>{
       const d=a.d?new Date(a.d).toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"}):"";
       const img=a.h?`<img loading="lazy" decoding="async" src="${a.h}" alt="${(a.t||"").replace(/"/g,"&quot;")}">`:"";
-      return `<a class="read-card" href="/stories/${a.s}"><span class="read-im">${img}</span><span class="read-cat">${(a.c||"").toUpperCase()}</span><span class="read-t">${a.t}</span><span class="read-d">${d}</span></a>`;
+      return `<a class="read-card" href="${"/stories/"+a.s}"><span class="read-im">${img}</span><span class="read-cat">${(a.c||"").toUpperCase()}</span><span class="read-t">${a.t}</span><span class="read-d">${d}</span></a>`;
     }).join("");
     sec.hidden=false;
   }
   function show(k){key=k;try{window.pmnLog&&pmnLog("view_collection",{ref:k,title:(SEO.collections[k]||{}).name||k,url:"/shop/"+k,meta:{filter:filt}})}catch(e){}const c=SEO.collections[k],team=k==="toa-samoa"?"samoa":k==="mate-maa-tonga"?"tonga":"all";if(k!==key||!$("cSort").dataset.t){$("cSort").value=k==="all"?"best":"feat";$("cSort").dataset.t=1}
-    el.dataset.team=team;el.dataset.coll=k;$("collH").textContent=c.name;$("cIntro").textContent=c.intro;$("cAboutH").textContent=c.aboutH||"";$("cAbout").innerHTML="";(c.about||[]).forEach(t=>{const e=document.createElement("p");e.textContent=t;$("cAbout").append(e)});$("crHere").textContent=c.name;
+    el.dataset.team=team;el.dataset.coll=k;$("collH").textContent=c.name;$("cIntro").textContent=c.intro;$("cAboutH").textContent=c.aboutH||"";$("cAbout").innerHTML="";(c.about||[]).forEach(t=>{const e=document.createElement("p");e.textContent=t;$("cAbout").append(e)});{const H={"toa-samoa":["/toa-samoa","Toa Samoa"],"mate-maa-tonga":["/mate-maa-tonga","Mate Ma'a Tonga"]}[k];if(H){const e=document.createElement("p"),l=document.createElement("a");l.className="c-hub";l.href=H[0];l.textContent=H[1]+" news, history and fixtures \u2192";e.append(l);$("cAbout").append(e)}}$("crHere").textContent=c.name;
     $("cCrest").hidden=false;$("cCrest").src=team==="all"?"brand/pmn-plus-logo-white.svg":crestURL(team);$("cCrest").alt=c.name+(team==="all"?" logo":" crest");
     tabs.querySelectorAll("button").forEach(b=>b.setAttribute("aria-selected",b.dataset.k===k));
     document.title=c.title;grid();readRail(k,team);$("collScroll").scrollTop=0}
@@ -1933,27 +1934,27 @@ shipping:{t:"Shipping",h:`<h2>Where we ship</h2><p>The USA only. We don't ship o
 <h2>How long it takes</h2><ul><li>Printing: ${P.production}. Every piece is printed to order.</li><li>Shipping: ${P.shipping} once it leaves the printer.</li><li>Total: ${P.total}. Drop weeks can add 1–2 days.</li></ul>
 <h2>Shipping cost</h2><p><b>Free shipping on every order</b> to the 48 contiguous states and Washington, DC. No minimum.</p><p>Hawaii, Alaska, US territories (including Guam) and APO/FPO addresses are not included in free shipping. They pay a flat $15 for standard shipping, shown at checkout before you pay.</p>
 <h2>Tracking</h2><p>Orders ship by UPS. You'll get an email with a tracking link when yours ships.</p>
-<h2>Damaged, lost or returned parcels</h2><p>If your order arrives damaged, misprinted or incorrect, email <a href="mailto:info@islandcitymediagroup.com">info@islandcitymediagroup.com</a> within 7 days of confirmed delivery with your order number and photos. Once tracking shows delivered to the address entered at checkout, we're not responsible for loss or theft after delivery. If a parcel looks lost before delivery, email us and we'll investigate. Parcels returned for an incorrect or incomplete address may need extra shipping before we resend.</p><p><a href="/returns">Full Return &amp; Exchange Policy</a></p>`},
+<h2>Damaged, lost or returned parcels</h2><p>If your order arrives damaged, misprinted or incorrect, email <a href="mailto:shoppmn@islandcitymediagroup.com">shoppmn@islandcitymediagroup.com</a> within 7 days of confirmed delivery with your order number and photos. Once tracking shows delivered to the address entered at checkout, we're not responsible for loss or theft after delivery. If a parcel looks lost before delivery, email us and we'll investigate. Parcels returned for an incorrect or incomplete address may need extra shipping before we resend.</p><p><a href="/returns">Full Return &amp; Exchange Policy</a></p>`},
 returns:{t:"Returns",h:`<h2>Made to order, final sale</h2><p>Every PMN+ piece is produced just for you after you order, so we don't accept returns or exchanges for incorrect size, colour preference, change of mind, an incorrect address entered at checkout, or normal print and embroidery variations. Please check the size guide before you order.</p>
-<h2>Damaged, defective or incorrect items</h2><p>Email <a href="mailto:info@islandcitymediagroup.com">info@islandcitymediagroup.com</a> within 7 days of confirmed delivery with your order number, a photo of the whole item, a close-up of the issue and a photo of the label or packaging. Once approved, we'll provide a replacement, store credit or refund. Please don't send anything back unless we ask you to.</p>
+<h2>Damaged, defective or incorrect items</h2><p>Email <a href="mailto:shoppmn@islandcitymediagroup.com">shoppmn@islandcitymediagroup.com</a> within 7 days of confirmed delivery with your order number, a photo of the whole item, a close-up of the issue and a photo of the label or packaging. Once approved, we'll provide a replacement, store credit or refund. Please don't send anything back unless we ask you to.</p>
 <h2>Wrong size sent</h2><p>If the size you received doesn't match your order confirmation, we'll fix it at no cost.</p>
 <h2>Changes and cancellations</h2><p>Email us right away. Once an order is in production it can't be changed or cancelled.</p>
 <h2>Refunds</h2><p>Approved refunds go back to your original payment method, including Afterpay and Shop Pay Installments. Original shipping is non-refundable unless the error was ours.</p>
 <p><a href="/returns">Read the full Return &amp; Exchange Policy</a></p>`},
 contact:{t:"Contact",h:`<p>Questions about an order, sizing or a collaboration? We're here.</p>
-<h2>Email</h2><p><a href="mailto:info@islandcitymediagroup.com">info@islandcitymediagroup.com</a> · we reply within 1–2 business days.</p>
+<h2>Email</h2><p><a href="mailto:shoppmn@islandcitymediagroup.com">shoppmn@islandcitymediagroup.com</a> · we reply within 1–2 business days.</p>
 <h2>Order help</h2><p>Include your order number and the email you checked out with.</p>
-<h2>Press and partnerships</h2><p>PMN+ is part of Island City Media Group. Email <a href="mailto:info@islandcitymediagroup.com">info@islandcitymediagroup.com</a>.</p>
+<h2>Press and partnerships</h2><p>PMN+ is part of Island City Media Group. Email <a href="mailto:shoppmn@islandcitymediagroup.com">shoppmn@islandcitymediagroup.com</a>.</p>
 <h2>Business</h2><p>Island City Media Group · 8545 W Warm Springs Rd A4, Las Vegas, NV 89113</p>`},
 privacy:{t:"Privacy policy",h:`${L}
 <p>This policy explains what PMN+ (operated by Polynesian Music, "we") collects when you visit or buy from the store, and how it's used.</p>
 <h2>What we collect</h2><ul><li>Order details: name, shipping address, email, phone (if given), items bought.</li><li>Payment: handled by our payment providers. We don't store full card numbers.</li><li>Email sign-ups: your email address and the lists you join.</li><li>Site usage: pages viewed, device and browser type, approximate location, through analytics cookies.</li></ul>
 <h2>How we use it</h2><ul><li>To print, ship and support your order.</li><li>To send order and shipping emails.</li><li>To send drop and marketing emails if you signed up (unsubscribe any time).</li><li>To understand and improve the store.</li></ul>
 <h2>Who we share it with</h2><p>Only service providers that run the store: our checkout and fulfilment platform (Fulfill Engine), our printer (JQF Printing), Shopify for payments, our email platform (Klaviyo), hosting and analytics providers. We don't sell your personal information.</p>
-<h2>Your choices and rights</h2><p>You can ask to see, correct or delete your information, or opt out of marketing, by emailing info@islandcitymediagroup.com. California residents have additional rights under the CCPA/CPRA; we honor those requests the same way.</p>
+<h2>Your choices and rights</h2><p>You can ask to see, correct or delete your information, or opt out of marketing, by emailing shoppmn@islandcitymediagroup.com. California residents have additional rights under the CCPA/CPRA; we honor those requests the same way.</p>
 <h2>Cookies</h2><p>We use cookies to keep your bag, remember preferences and measure traffic. You can block cookies in your browser; the bag may not work without them.</p>
 <h2>Children</h2><p>The store isn't directed at children under 13, and we don't knowingly collect their information.</p>
-<h2>Changes and contact</h2><p>We'll post updates here with a new date. Questions: info@islandcitymediagroup.com, Polynesian Music, 8545 W Warm Springs Rd A4, Las Vegas, NV 89113.</p>`},
+<h2>Changes and contact</h2><p>We'll post updates here with a new date. Questions: shoppmn@islandcitymediagroup.com, Polynesian Music, 8545 W Warm Springs Rd A4, Las Vegas, NV 89113.</p>`},
 terms:{t:"Terms of service",h:`${L}
 <p>These terms apply when you use the PMN+ store or buy from it. By placing an order you agree to them.</p>
 <h2>Products and printing</h2><p>Products are printed to order. Colours on screen can differ slightly from the printed garment. Sizes follow the size guide on each product.</p>
@@ -1963,7 +1964,7 @@ terms:{t:"Terms of service",h:`${L}
 <h2>Intellectual property</h2><p>PMN+ designs, logos and site content belong to Polynesian Music or its licensors.</p>
 <h2>Liability</h2><p>To the extent the law allows, our liability for any order is limited to the amount you paid for it.</p>
 <h2>Governing law</h2><p>These terms are governed by the laws of Nevada, USA.</p>
-<h2>Contact</h2><p>info@islandcitymediagroup.com · Island City Media Group, 8545 W Warm Springs Rd A4, Las Vegas, NV 89113.</p>`}}})();
+<h2>Contact</h2><p>shoppmn@islandcitymediagroup.com · Island City Media Group, 8545 W Warm Springs Rd A4, Las Vegas, NV 89113.</p>`}}})();
 const Pages=(()=>{let prev=null;
   function open(k){if(k==="privacy"){location.href="/privacy-policy";return}if(k==="terms"){location.href="/terms";return}const pg=PAGES[k];if(!pg)return;prev=document.activeElement;$("pageBody").innerHTML=`<h1 id="pageH">${pg.t}</h1><p class="upd">Last updated: October 3, 2026</p>${pg.h}`;
     window.addFoot&&window.addFoot($("pageBody"));$("page").hidden=false;$("pageBody").scrollTop=0;document.title=`${pg.t} | PMN+`;$("pageBack").focus()}
@@ -2010,7 +2011,7 @@ Hero.init();
 $("arcPrev").onclick=()=>Hero.step(-1);$("arcNext").onclick=()=>Hero.step(1);
 /* desktop rail arrows: scroll by a page of cards */
 document.querySelectorAll("#hRail,#hHatRail,#hPmnRail,#pAlso,#hSamoaRail,#hTongaRail").forEach(r=>{const w=document.createElement("div");w.className="rail-wrap"+(r.classList.contains("big-rail")?" big-wrap":"");r.parentNode.insertBefore(w,r);w.append(r);
-  const mk=(cls,d,label,path)=>{const b=document.createElement("button");b.type="button";b.className="rail-btn "+cls;b.setAttribute("aria-label",label);b.innerHTML=`<svg viewBox="0 0 24 24"><path d="${path}"/></svg>`;b.onclick=()=>r.scrollBy({left:d*r.clientWidth*0.9,behavior:reduceMotion?"auto":"smooth"});w.append(b);return b};
+  const mk=(cls,d,label,path)=>{const b=document.createElement("button");b.type="button";b.className="rail-btn "+cls;b.setAttribute("aria-label",label);b.innerHTML=`<svg viewBox="0 0 24 24"><path d="${path}"></path></svg>`;b.onclick=()=>r.scrollBy({left:d*r.clientWidth*0.9,behavior:reduceMotion?"auto":"smooth"});w.append(b);return b};
   const p=mk("prev",-1,"Scroll left","M15 5l-7 7 7 7"),n=mk("next",1,"Scroll right","M9 5l7 7-7 7");
   const sync=()=>{p.disabled=r.scrollLeft<4;n.disabled=r.scrollLeft+r.clientWidth>=r.scrollWidth-4};
   r.addEventListener("scroll",sync,{passive:true});addEventListener("resize",sync);setTimeout(sync,300)});

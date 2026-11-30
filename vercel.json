@@ -360,6 +360,96 @@
       "permanent": true
     },
     {
+      "source": "/honoring-the-life-and-legacy-of-afa-ah-loo",
+      "destination": "/stories/ben-powell-creative-pacific-afa-ah-loo-legacy",
+      "permanent": true
+    },
+    {
+      "source": "/celebrating-pacific-excellence-at-the-2025-college-football-playoff-national-championship",
+      "destination": "/stories/college-football-playoff-pasifika-players",
+      "permanent": true
+    },
+    {
+      "source": "/two-words-to-describe-jayrome-suave-humble",
+      "destination": "/stories/jayrome-just-start",
+      "permanent": true
+    },
+    {
+      "source": "/hip-hops-freshest-pasifika-artist-jay-taj",
+      "destination": "/stories/jay-taj-dream-come-true",
+      "permanent": true
+    },
+    {
+      "source": "/im-not-who-i-am-without-santa-ana-jay-taj-honored-in-his-hometown-for-transformational-impact-on-community",
+      "destination": "/stories/tag/jay-taj",
+      "permanent": true
+    },
+    {
+      "source": "/jay-taj-returns-city-award-in-response-to-recent-events",
+      "destination": "/stories/tag/jay-taj",
+      "permanent": true
+    },
+    {
+      "source": "/how-jai-opetaia-embodies-the-famous-samoan-proverb-e-lele-le-toloa-ae-maau-i-le-vai",
+      "destination": "/stories/tag/jai-opetaia",
+      "permanent": true
+    },
+    {
+      "source": "/pasifika-pride-shines-at-opetaia-vs-nyika-showdown",
+      "destination": "/stories/tag/jai-opetaia",
+      "permanent": true
+    },
+    {
+      "source": "/nrl-vegas-polynesian-takeover-event-a-celebration-of-culture-pride-and-rugby-league",
+      "destination": "/stories/nrl-vegas-2025-recap",
+      "permanent": true
+    },
+    {
+      "source": "/nrl-returns-to-the-usa-for-a-second-year",
+      "destination": "/stories/nrl-vegas-2025-recap",
+      "permanent": true
+    },
+    {
+      "source": "/pacific-nations-cup-2025-a-major-moment-for-rugby-in-the-usa-and-for-pasifika-pride",
+      "destination": "/stories/fiji-wins-pacific-nations-cup-2025",
+      "permanent": true
+    },
+    {
+      "source": "/moana-2-is-being-sued",
+      "destination": "/stories/tag/moana-2",
+      "permanent": true
+    },
+    {
+      "source": "/carlos-ulberg-defeats-jan-blachowicz-by-unanimous-decision-at-ufc-london",
+      "destination": "/stories/tag/carlos-ulberg",
+      "permanent": true
+    },
+    {
+      "source": "/brianna-fruean-this-is-our-home",
+      "destination": "/stories/tag/brianna-fruean",
+      "permanent": true
+    },
+    {
+      "source": "/the-wrecking-crew-official-trailer-drops-starring-jason-momoa-and-dave-bautista",
+      "destination": "/stories/tag/jason-momoa",
+      "permanent": true
+    },
+    {
+      "source": "/prime-videos-the-wrecking-crew-first-look-at-the-hawaii-shot-action-comedy-coming-january-2026",
+      "destination": "/stories/tag/jason-momoa",
+      "permanent": true
+    },
+    {
+      "source": "/island-girl-summer-playlist",
+      "destination": "/stories/tag/playlist",
+      "permanent": true
+    },
+    {
+      "source": "/pmn-top-50-songs-of-2025-alphabetical-listing",
+      "destination": "/stories/tag/playlist",
+      "permanent": true
+    },
+    {
       "source": "/category/:path*",
       "destination": "/stories",
       "permanent": true

@@ -98,24 +98,37 @@ feed='\n'.join(rows)+'\n'
 open('site2/seo/merchant-center-feed.tsv','w').write(feed)
 open('../merchant-center-feed.txt','w').write(feed)  # public URL for Merchant Center scheduled fetch
 # ---- sitemap with images ----
+# lastmod = when the page last really changed: the last git commit touching the files that make it,
+# or today if those files have uncommitted edits (i.e. this build is about to ship a change).
+import subprocess, datetime
+_TODAY=datetime.date.today().isoformat()
+def lastmod(*paths):
+    ps=[os.path.join('..',x) for x in paths]
+    try:
+        if subprocess.run(['git','status','--porcelain','--']+ps,capture_output=True,text=True,cwd=os.path.dirname(os.path.abspath(__file__))).stdout.strip(): return _TODAY
+        d=subprocess.run(['git','log','-1','--format=%cs','--']+ps,capture_output=True,text=True,cwd=os.path.dirname(os.path.abspath(__file__))).stdout.strip()
+        return d or _TODAY
+    except Exception:
+        return _TODAY
+SHOP_SRC=('_source/site2/index.html','_source/seo_content.py','_source/seo_routes.py','_source/seo_build.py','_source/site2/seo')
 u=['<?xml version="1.0" encoding="UTF-8"?>','<?xml-stylesheet type="text/xsl" href="/sitemap.xsl"?>','<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">']
-u.append(f"  <url><loc>{D}/</loc><lastmod>2026-10-25</lastmod><image:image><image:loc>{D}/assets/pmn-plus-og-music-culture-tradition-sports.jpg</image:loc></image:image><image:image><image:loc>{D}/assets/home/pmn-plus-who-you-reppin-toa-samoa-mate-maa-tonga-2160.webp</image:loc></image:image></url>")
-u.append(f"  <url><loc>{D}/shop</loc><lastmod>2026-10-02</lastmod><image:image><image:loc>{D}/shop/pmn-plus-shop-og-rlwc-2026-toa-samoa-mate-maa-tonga.jpg</image:loc></image:image></url>")
+u.append(f"  <url><loc>{D}/</loc><lastmod>{lastmod('index.html')}</lastmod><image:image><image:loc>{D}/assets/pmn-plus-og-music-culture-tradition-sports.jpg</image:loc></image:image><image:image><image:loc>{D}/assets/home/pmn-plus-who-you-reppin-toa-samoa-mate-maa-tonga-2160.webp</image:loc></image:image></url>")
+u.append(f"  <url><loc>{D}/shop</loc><lastmod>{lastmod(*SHOP_SRC)}</lastmod><image:image><image:loc>{D}/shop/pmn-plus-shop-og-rlwc-2026-toa-samoa-mate-maa-tonga.jpg</image:loc></image:image></url>")
 CIMG={'toa-samoa':['shop/brand/toa-samoa-logo.webp'],'mate-maa-tonga':['shop/brand/mate-maa-tonga-rugby-league-crest.webp']}   # collection page images
 for k,c in out['collections'].items():
     slug=c['url'].rstrip('/').rsplit('/',1)[-1]
     imgs=[f"{D}/{x}" for x in CIMG.get(slug,[])]+[f"{D}/shop/pmn-plus-shop-og-rlwc-2026-toa-samoa-mate-maa-tonga.jpg"]
-    u.append(f"  <url><loc>{c['url']}</loc><lastmod>2026-10-02</lastmod>"+"".join(f"<image:image><image:loc>{i}</image:loc></image:image>" for i in imgs)+"</url>")
+    u.append(f"  <url><loc>{c['url']}</loc><lastmod>{lastmod(*SHOP_SRC)}</lastmod>"+"".join(f"<image:image><image:loc>{i}</image:loc></image:image>" for i in imgs)+"</url>")
 for pid,o in out['products'].items():
-    u.append(f"  <url><loc>{o['url']}</loc><lastmod>2026-10-02</lastmod>"+"".join(f"<image:image><image:loc>{html.escape(i)}</image:loc></image:image>" for i in [o['og']]+o['images'])+"</url>")
-u.append(f"  <url><loc>{D}/about</loc><lastmod>2026-10-03</lastmod><image:image><image:loc>{D}/assets/about/pmn-plus-about-og.jpg</image:loc></image:image><image:image><image:loc>{D}/assets/about/pmn-plus-reporter-rugby-league-las-vegas-allegiant-stadium.webp</image:loc></image:image><image:image><image:loc>{D}/assets/about/pmn-plus-photographer-hsbc-la-sevens.webp</image:loc></image:image><image:image><image:loc>{D}/assets/about/pmn-plus-locker-room-interview.webp</image:loc></image:image><image:image><image:loc>{D}/assets/about/pmn-plus-photographer-rugby-league-las-vegas-sideline.webp</image:loc></image:image><image:image><image:loc>{D}/assets/about/pmn-plus-photographer-pasifika-music-festival.webp</image:loc></image:image><image:image><image:loc>{D}/assets/about/pmn-plus-instagram-polynesianmusic-iphone.webp</image:loc></image:image></url>")
-u.append(f"  <url><loc>{D}/rlwc-playlists</loc><lastmod>2026-10-29</lastmod><image:image><image:loc>{D}/assets/playlists/pmn-plus-rlwc-2026-samoa-vs-tonga-playlists-og.jpg</image:loc></image:image><image:image><image:loc>{D}/assets/home/pmn-plus-who-you-reppin-toa-samoa-mate-maa-tonga-2160.webp</image:loc></image:image></url>")
-u.append(f"  <url><loc>{D}/join-the-team</loc><lastmod>2026-10-21</lastmod><image:image><image:loc>{D}/assets/join/pmn-plus-join-the-team-og-light.jpg</image:loc></image:image><image:image><image:loc>{D}/assets/join/pmn-plus-join-ucla-quarterback-rose-bowl-1080.webp</image:loc></image:image><image:image><image:loc>{D}/assets/join/pmn-plus-join-silver-black-out-samoa-tonga-tees-1080.webp</image:loc></image:image></url>")
-u.append(f"  <url><loc>{D}/privacy-policy</loc><lastmod>2026-10-02</lastmod></url>")
-u.append(f"  <url><loc>{D}/terms</loc><lastmod>2026-10-02</lastmod></url>")
-u.append(f"  <url><loc>{D}/shipping</loc><lastmod>2026-10-23</lastmod></url>")
-u.append(f"  <url><loc>{D}/returns</loc><lastmod>2026-10-03</lastmod></url>")
-u.append(f"  <url><loc>{D}/contact</loc><lastmod>2026-10-03</lastmod></url>")
+    u.append(f"  <url><loc>{o['url']}</loc><lastmod>{lastmod(*SHOP_SRC)}</lastmod>"+"".join(f"<image:image><image:loc>{html.escape(i)}</image:loc></image:image>" for i in [o['og']]+o['images'])+"</url>")
+u.append(f"  <url><loc>{D}/about</loc><lastmod>{lastmod('about/index.html')}</lastmod><image:image><image:loc>{D}/assets/about/pmn-plus-about-og.jpg</image:loc></image:image><image:image><image:loc>{D}/assets/about/pmn-plus-reporter-rugby-league-las-vegas-allegiant-stadium.webp</image:loc></image:image><image:image><image:loc>{D}/assets/about/pmn-plus-photographer-hsbc-la-sevens.webp</image:loc></image:image><image:image><image:loc>{D}/assets/about/pmn-plus-locker-room-interview.webp</image:loc></image:image><image:image><image:loc>{D}/assets/about/pmn-plus-photographer-rugby-league-las-vegas-sideline.webp</image:loc></image:image><image:image><image:loc>{D}/assets/about/pmn-plus-photographer-pasifika-music-festival.webp</image:loc></image:image><image:image><image:loc>{D}/assets/about/pmn-plus-instagram-polynesianmusic-iphone.webp</image:loc></image:image></url>")
+u.append(f"  <url><loc>{D}/rlwc-playlists</loc><lastmod>{lastmod('rlwc-playlists/index.html')}</lastmod><image:image><image:loc>{D}/assets/playlists/pmn-plus-rlwc-2026-samoa-vs-tonga-playlists-og.jpg</image:loc></image:image><image:image><image:loc>{D}/assets/home/pmn-plus-who-you-reppin-toa-samoa-mate-maa-tonga-2160.webp</image:loc></image:image></url>")
+u.append(f"  <url><loc>{D}/join-the-team</loc><lastmod>{lastmod('join-the-team/index.html')}</lastmod><image:image><image:loc>{D}/assets/join/pmn-plus-join-the-team-og-light.jpg</image:loc></image:image><image:image><image:loc>{D}/assets/join/pmn-plus-join-ucla-quarterback-rose-bowl-1080.webp</image:loc></image:image><image:image><image:loc>{D}/assets/join/pmn-plus-join-silver-black-out-samoa-tonga-tees-1080.webp</image:loc></image:image></url>")
+u.append(f"  <url><loc>{D}/privacy-policy</loc><lastmod>{lastmod('privacy-policy/index.html')}</lastmod></url>")
+u.append(f"  <url><loc>{D}/terms</loc><lastmod>{lastmod('terms/index.html')}</lastmod></url>")
+u.append(f"  <url><loc>{D}/shipping</loc><lastmod>{lastmod('shipping/index.html')}</lastmod></url>")
+u.append(f"  <url><loc>{D}/returns</loc><lastmod>{lastmod('returns/index.html')}</lastmod></url>")
+u.append(f"  <url><loc>{D}/contact</loc><lastmod>{lastmod('contact/index.html')}</lastmod></url>")
 u.append('</urlset>')
 open('site2/seo/sitemap-shop.xml','w').write('\n'.join(u)+'\n')
 print(len(rows)-1,'feed rows')

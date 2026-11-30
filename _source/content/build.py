@@ -674,10 +674,21 @@ def artist_page(slug, tagged, mentioned, idx):
 def artists_index(counts, idx):
     rows = "".join(f'<li><a href="/artists/{esc(k)}"><b>{esc(ARTISTS[k]["name"])}</b><span>{n} {"story" if n == 1 else "stories"}</span></a></li>'
                    for k, n in sorted(counts.items(), key=lambda kv: ARTISTS[kv[0]]["name"].lower()))
-    body = ('<div class="ed-wrap"><div class="ed-head"><span class="ey">PMN+ Music</span><h1>Artist Hub</h1>'
-            '<p>The Pacific artists PMN+ covers most: every interview, feature and playlist they appear in.</p></div>'
+    # Hero: the homepage background video (a 960px, muted copy of /assets/bg.mp4) behind the heading,
+    # lazy-loaded with the same loader as the /stories hero.
+    vid = ("<script>(function(){var v=document.querySelector('.ed-maghero .bgv video[data-lazy]');"
+           "if(!v)return;var c=navigator.connection;"
+           "if((c&&c.saveData)||matchMedia('(prefers-reduced-motion:reduce)').matches||!('IntersectionObserver' in window))return;"
+           "var loaded=false;new IntersectionObserver(function(es){es.forEach(function(e){"
+           "if(e.isIntersecting){if(!loaded){v.querySelectorAll('source').forEach(function(s){s.src=s.dataset.src});v.load();loaded=true}"
+           "v.play().catch(function(){})}else if(loaded)v.pause()})},{rootMargin:'300px 0px'}).observe(v.parentElement)})();</script>")
+    body = ('<section class="ed-maghero"><div class="bgv" aria-hidden="true">'
+            '<video muted loop playsinline preload="none" data-lazy><source data-src="/assets/home/home-hero-bg-960.mp4" type="video/mp4"></video></div>'
+            '<div class="ed-wrap"><div class="ed-head"><span class="ey">PMN+ Music</span><h1>Artist Hub</h1>'
+            '<p>The Pacific artists PMN+ covers most: every interview, feature and playlist they appear in.</p></div></div></section>'
+            '<div class="ed-wrap">'
             f'<ul class="ed-artists">{rows}</ul>'
-            '<p class="ed-more"><a href="/polynesian-music">Polynesian music guide</a> · <a href="/stories/music">Music stories</a></p></div>')
+            '<p class="ed-more"><a href="/polynesian-music">Polynesian music guide</a> · <a href="/stories/music">Music stories</a></p></div>' + vid)
     ld = {"@context": "https://schema.org", "@type": "CollectionPage", "url": SITE + "/artists", "name": "Artist Hub | PMN+",
           "publisher": {"@id": ORG_ID}}
     return page("Artist Hub: Pacific & Pasifika Artists | PMN+", "Stories, interviews and playlists for the Pacific and Pasifika artists PMN+ covers, from Josh Tatofi and Aaradhna to Common Kings.",

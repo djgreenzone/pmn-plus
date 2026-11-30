@@ -1,7 +1,7 @@
 /* pnFirst(fn): run fn once, on the visitor's first scroll, tap, key press or mouse-over (menu
    content nobody sees during page load). pnImg(url,w): Supabase Storage photo -> resized copy via
    Vercel's image optimizer (widths allowed in vercel.json "images"). */
-window.pnFirst=window.pnFirst||(()=>{const q=[];let on=false;const ev=["pointerdown","keydown","scroll","touchstart","mouseover"];
+window.pnFirst=window.pnFirst||(()=>{const q=[];let on=false;const ev=["pointerdown","keydown","scroll","touchstart","pointermove"];/* pointermove, not mouseover: mouseover also fires when the layout shifts under a still cursor */
   const go=()=>{if(on)return;on=true;ev.forEach(e=>removeEventListener(e,go,{passive:true,capture:true}));q.splice(0).forEach(f=>{try{f()}catch(e){}})};
   ev.forEach(e=>addEventListener(e,go,{passive:true,capture:true}));return f=>on?f():q.push(f)})();
 window.pnImg=window.pnImg||((u,w)=>/^https:\/\/zacfssfjlmixnqhjuoed\.supabase\.co\/storage\/v1\/object\/public\//.test(u||"")?"/_vercel/image?url="+encodeURIComponent(u)+"&w="+w+"&q=72":u);
@@ -110,7 +110,9 @@ addEventListener("keydown",e=>{if(e.key==="/"&&!/input|textarea|select/i.test(do
 const KL_ID="T9JJzp",ORIGIN="https://www.polynesianmusicnetwork.com";
 if(!window.klaviyo){window._klOnsite=window._klOnsite||[];
   window.klaviyo={push:function(){window._klOnsite.push.apply(window._klOnsite,arguments)}};}
-const s=document.createElement("script");s.async=true;s.src="https://static.klaviyo.com/onsite/js/klaviyo.js?company_id="+KL_ID;document.head.appendChild(s);
+/* klaviyo.js (~200 KB) loads on the visitor's first scroll, tap, key press or mouse-over, not during page load.
+   Calls made before then wait in the klaviyo.push queue above and are sent once it arrives. */
+pnFirst(()=>{const s=document.createElement("script");s.async=true;s.src="https://static.klaviyo.com/onsite/js/klaviyo.js?company_id="+KL_ID;document.head.appendChild(s)});
 const kl=(...a)=>{try{window.klaviyo.push(a)}catch(e){}};
 const emit=(n,d)=>{try{window.pmnTrack&&window.pmnTrack(n,d)}catch(e){}};
 const abs=u=>!u?"":/^https?:/.test(u)?u:ORIGIN+(u[0]==="/"?"":"/")+u;

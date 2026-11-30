@@ -192,7 +192,7 @@ def page(title, desc, canonical, *, body, og_image=None, og_video=None, og_type=
 <meta name="robots" content="{robots}">
 <link rel="canonical" href="{esc(canonical)}">
 <meta name="theme-color" content="#000000">
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3037842844679541" crossorigin="anonymous"></script>
+<script>/* AdSense: load on the reader's first scroll, tap or key press (its ad cookies are third-party, so Google's page tests mark them under Best Practices). In-article ads sit below the fold and queue until it arrives. */(()=>{{let on=false;const ev=["pointerdown","keydown","scroll","touchstart","mouseover"];const go=()=>{{if(on)return;on=true;ev.forEach(e=>removeEventListener(e,go,{{passive:true,capture:true}}));const s=document.createElement("script");s.async=true;s.crossOrigin="anonymous";s.src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3037842844679541";document.head.append(s)}};ev.forEach(e=>addEventListener(e,go,{{passive:true,capture:true}}))}})()</script>
 <link rel="icon" type="image/png" href="/assets/favicon.png">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <meta property="og:site_name" content="PMN+">

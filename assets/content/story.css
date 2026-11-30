@@ -150,7 +150,7 @@ body{font-family:var(--body);color:var(--ink);background:var(--bg)}
 
 /* In-article ad — minimal, muted label, collapses when unfilled */
 .ed-ad{margin:2.4rem 0;text-align:center}
-.ed-ad-label{display:block;font:600 11px/1.2 "Instrument Sans",system-ui,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:#6a6a6e;margin-bottom:.55rem}
+.ed-ad-label{display:block;font:600 11px/1.2 "Instrument Sans",system-ui,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:#8a8a8e;margin-bottom:.55rem}
 .ed-ad ins.adsbygoogle[data-ad-status="unfilled"]{display:none}
 .ed-ad:has(ins.adsbygoogle[data-ad-status="unfilled"]){display:none}
 

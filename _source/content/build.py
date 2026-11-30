@@ -649,11 +649,11 @@ def artist_page(slug, tagged, mentioned, idx):
             f'<p>{esc(a["intro"])}</p></div>')
     grid = lambda ps: '<div class="ed-grid-cards">' + "".join(big_card(p, idx) for p in ps) + '</div>'
     body = ('<div class="ed-wrap">'
-            f'<div class="ed-crumb"><a href="/artists">Artists</a><span class="sep">/</span><span>{esc(a["name"])}</span></div>'
+            f'<div class="ed-crumb"><a href="/artists">Artist Hub</a><span class="sep">/</span><span>{esc(a["name"])}</span></div>'
             + head
             + (f'<h2 class="ed-sec-h">Stories</h2>{grid(tagged)}' if tagged else "")
             + (f'<h2 class="ed-sec-h">Also featured in</h2>{grid(mentioned[:24])}' if mentioned else "")
-            + '<p class="ed-more"><a href="/artists">All artists</a> · <a href="/polynesian-music">Polynesian music guide</a> · <a href="/stories/music">Music stories</a></p>'
+            + '<p class="ed-more"><a href="/artists">Artist Hub</a> · <a href="/polynesian-music">Polynesian music guide</a> · <a href="/stories/music">Music stories</a></p>'
             + '</div>')
     items = tagged + mentioned[:24]
     ld = {"@context": "https://schema.org", "@graph": [
@@ -664,7 +664,7 @@ def artist_page(slug, tagged, mentioned, idx):
         {"@type": "ItemList", "itemListElement": [
             {"@type": "ListItem", "position": i + 1, "url": SITE + "/stories/" + p["slug"]} for i, p in enumerate(items)]},
         {"@type": "BreadcrumbList", "itemListElement": [
-            {"@type": "ListItem", "position": 1, "name": "Artists", "item": SITE + "/artists"},
+            {"@type": "ListItem", "position": 1, "name": "Artist Hub", "item": SITE + "/artists"},
             {"@type": "ListItem", "position": 2, "name": a["name"], "item": url}]},
     ]}
     og = next((p.get("hero_image_url") for p in items if p.get("hero_image_url")), None)
@@ -674,13 +674,13 @@ def artist_page(slug, tagged, mentioned, idx):
 def artists_index(counts, idx):
     rows = "".join(f'<li><a href="/artists/{esc(k)}"><b>{esc(ARTISTS[k]["name"])}</b><span>{n} {"story" if n == 1 else "stories"}</span></a></li>'
                    for k, n in sorted(counts.items(), key=lambda kv: ARTISTS[kv[0]]["name"].lower()))
-    body = ('<div class="ed-wrap"><div class="ed-head"><span class="ey">PMN+ Music</span><h1>Artists</h1>'
+    body = ('<div class="ed-wrap"><div class="ed-head"><span class="ey">PMN+ Music</span><h1>Artist Hub</h1>'
             '<p>The Pacific artists PMN+ covers most: every interview, feature and playlist they appear in.</p></div>'
             f'<ul class="ed-artists">{rows}</ul>'
             '<p class="ed-more"><a href="/polynesian-music">Polynesian music guide</a> · <a href="/stories/music">Music stories</a></p></div>')
-    ld = {"@context": "https://schema.org", "@type": "CollectionPage", "url": SITE + "/artists", "name": "Artists | PMN+",
+    ld = {"@context": "https://schema.org", "@type": "CollectionPage", "url": SITE + "/artists", "name": "Artist Hub | PMN+",
           "publisher": {"@id": ORG_ID}}
-    return page("Pacific & Pasifika Artists | PMN+", "Stories, interviews and playlists for the Pacific and Pasifika artists PMN+ covers, from Josh Tatofi and Aaradhna to Common Kings.",
+    return page("Artist Hub: Pacific & Pasifika Artists | PMN+", "Stories, interviews and playlists for the Pacific and Pasifika artists PMN+ covers, from Josh Tatofi and Aaradhna to Common Kings.",
                 SITE + "/artists", body=body, ld=ld)
 
 

@@ -253,6 +253,9 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 /* ---------- Behaviour log -> Supabase public.events. Every pmnTrack event, page view and content view, signed out (anon id) or in; the account page stitches anon history to the member on sign-in. ---------- */
 (()=>{
 const C=window.PMN_CONFIG||{},SB=C.supabaseUrl,AK=C.supabaseAnonKey;if(!SB||!AK)return;
+/* Don't log crawlers and test robots (Googlebot renders our JS, so it was showing up as ~2,000 "mobile visitors"
+   who opened a product page and left in under 3 s). The Supabase view events_human also filters past rows. */
+if(navigator.webdriver||/bot\b|bot\/|crawl|spider|slurp|google-inspectiontool|googleother|headlesschrome|lighthouse|pagespeed|facebookexternalhit|bytespider|petalbot|ahrefs|semrush|mediapartners/i.test(navigator.userAgent||""))return;
 const g=(s,k)=>{try{return s.getItem(k)}catch(e){return null}},p=(s,k,v)=>{try{s.setItem(k,v)}catch(e){}};
 const uid=()=>(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));
 let aid=g(localStorage,"pmn_aid");if(!aid){aid=uid();p(localStorage,"pmn_aid",aid)}

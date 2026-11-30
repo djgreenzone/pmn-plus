@@ -19,7 +19,7 @@ Output (committed, served by Vercel):
     /assets/content/story.css, shop-this-story.{css,js}   copied
 Build to the SEO contract (claude/pmn-content-seo-contract.md). Never hand-edit the output.
 """
-import os, sys, json, html, re, shutil, urllib.request
+import os, sys, json, html, re, shutil, urllib.request, urllib.parse
 import tempfile
 import hashlib
 from datetime import datetime, timezone
@@ -100,6 +100,19 @@ def story_teams(post):
     if any(t in hay for t in ("mate ma'a tonga", "mate maa tonga", "tongan", "tonga", "mmt")):
         teams.append("tonga")
     return teams
+# Story photos live in Supabase Storage at full size (often 2000px+ JPEGs, the main reason story
+# pages were slow on phones). Vercel's image optimizer serves them resized and as AVIF/WebP;
+# allowed widths and the Supabase host are listed under "images" in vercel.json (keep in sync).
+_SB_MEDIA = SB_URL + "/storage/v1/object/public/"
+def img_src(u, w):
+    if not u or not u.startswith(_SB_MEDIA):
+        return u
+    return "/_vercel/image?url=" + urllib.parse.quote(u, safe="") + f"&w={w}&q=72"
+def img_set(u, widths):
+    if not u or not u.startswith(_SB_MEDIA):
+        return ""
+    return ", ".join(f"{img_src(u, w)} {w}w" for w in widths)
+
 def trim(s, n): s = s or ""; return s if len(s) <= n else s[:n-1].rsplit(" ", 1)[0] + "…"
 
 # ---------- data ----------
@@ -242,7 +255,7 @@ def rail_card(p, idx):
     cat = idx["cat"].get(p.get("category_id"), {})
     au = idx["au"].get(p.get("author_id"), {})
     thumb = p.get("hero_image_url") or ""
-    img = f'<img class="thumb" loading="lazy" src="{esc(thumb)}" alt="{esc(p.get("hero_alt") or p["title"])}">' if thumb else '<div class="thumb"></div>'
+    img = f'<img class="thumb" loading="lazy" decoding="async" src="{esc(img_src(thumb, 320))}" alt="{esc(p.get("hero_alt") or p["title"])}">' if thumb else '<div class="thumb"></div>'
     return (f'<a class="ed-scard" href="/stories/{esc(p["slug"])}">{img}'
             f'<div class="meta"><span class="cat">{esc((cat.get("name") or "").upper())}</span>'
             f'<span class="t">{esc(p["title"])}</span>'
@@ -252,7 +265,7 @@ def big_card(p, idx):
     cat = idx["cat"].get(p.get("category_id"), {})
     au = idx["au"].get(p.get("author_id"), {})
     thumb = p.get("hero_image_url") or ""
-    img = f'<img class="ph" loading="lazy" src="{esc(thumb)}" alt="{esc(p.get("hero_alt") or p["title"])}">' if thumb else '<div class="ph"></div>'
+    img = f'<img class="ph" loading="lazy" decoding="async" src="{esc(img_src(thumb, 640))}" srcset="{esc(img_set(thumb, (320, 640)))}" sizes="(max-width:600px) 100vw, 380px" alt="{esc(p.get("hero_alt") or p["title"])}">' if thumb else '<div class="ph"></div>'
     return (f'<a class="ed-card" href="/stories/{esc(p["slug"])}">{img}<div class="b">'
             f'<span class="cat">{esc((cat.get("name") or "").upper())}</span>'
             f'<span class="t">{esc(p["title"])}</span>'
@@ -270,6 +283,36 @@ def related(post, idx, n=6):
         return s
     ranked = sorted(others, key=lambda q: (-score(q), q.get("published_at") or ""), reverse=False)
     return ranked[:n]
+
+# ---------- quick answers ----------
+# answers.json: a short, sourced "Quick facts" box at the top of stories that rank just off page one
+# for a question ("when did X die", "what was the Mau"). Its FAQ is shown on the page and mirrored
+# in FAQPage schema, so the schema always matches visible content.
+_ANS_PATH = os.path.join(HERE, "answers.json")
+ANSWERS = {k: v for k, v in json.load(open(_ANS_PATH)).items() if not k.startswith("_")} if os.path.exists(_ANS_PATH) else {}
+
+def answer_block(slug):
+    a = ANSWERS.get(slug)
+    if not a:
+        return ""
+    facts = "".join(f"<dt>{esc(k)}</dt><dd>{esc(v)}</dd>" for k, v in a.get("facts", []))
+    return ('<aside class="ed-answer" aria-label="Quick facts"><div class="ey">QUICK FACTS</div>'
+            f'<p class="ed-answer-sum">{esc(a["summary"])}</p>'
+            + (f'<dl>{facts}</dl>' if facts else "") + '</aside>')
+
+def answer_faq_html(slug):
+    a = ANSWERS.get(slug)
+    if not a or not a.get("faq"):
+        return ""
+    faq = "".join(f"<h3>{esc(q)}</h3><p>{esc(ans)}</p>" for q, ans in a["faq"])
+    return f'<section class="ed-faq"><h2>Questions people ask</h2>{faq}</section>'
+
+def answer_faq_ld(slug):
+    a = ANSWERS.get(slug)
+    if not a or not a.get("faq"):
+        return None
+    return {"@type": "FAQPage", "mainEntity": [
+        {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": ans}} for q, ans in a["faq"]]}
 
 # ---------- JSON-LD ----------
 def faq_ld(body_html):
@@ -329,7 +372,7 @@ def post_ld(post, idx):
     _tags = post.get("tags") or []
     if _tags:
         article["about"] = [{"@type": "Thing", "name": t} for t in _tags[:8]]
-    faq = faq_ld(post.get("body_html"))
+    faq = answer_faq_ld(post["slug"]) or faq_ld(post.get("body_html"))
     if faq:
         faq["@id"] = url + "#faq"
         graph.append(faq)
@@ -367,7 +410,7 @@ def post_page(post, idx):
     kicker = (cat.get("name") or "").upper() + (" · COVER STORY" if post.get("is_cover_story") else "")
     hero = ""
     if post.get("hero_image_url"):
-        hero = (f'<div class="ed-hero"><img fetchpriority="high" src="{esc(post["hero_image_url"])}" alt="{esc(post.get("hero_alt") or post["title"])}">'
+        hero = (f'<div class="ed-hero"><img fetchpriority="high" src="{esc(img_src(post["hero_image_url"], 1080))}" srcset="{esc(img_set(post["hero_image_url"], (640, 1080, 1600)))}" sizes="(max-width:1100px) 100vw, 1060px" alt="{esc(post.get("hero_alt") or post["title"])}">'
                 f'<div class="grad"></div><div class="copy"><span class="ed-chip">{esc(kicker)}</span>'
                 f'<h1>{esc(post["title"])}</h1><p class="ed-dek">{esc(post.get("dek") or "")}</p>'
                 f'{byline(post, au)}</div></div>')
@@ -377,7 +420,7 @@ def post_page(post, idx):
     crumb = (f'<div class="ed-crumb"><a href="/stories">Stories</a><span class="sep">/</span>'
              f'<a href="/stories/{esc(cat.get("slug"))}">{esc(cat.get("name"))}</a>'
              f'<span class="sep">/</span><span>{esc(trim(post["title"],40))}</span></div>')
-    tags = "".join(f'<a class="ed-tag" href="/stories/tag/{esc(slugify(t))}">{esc(t)}</a>' for t in (post.get("tags") or []))
+    tags = "".join(f'<a class="ed-tag" href="{esc(tag_href(t))}">{esc(t)}</a>' for t in (post.get("tags") or []))
     _th = [h for h in TEAM_HUBS if h["team"] in story_teams(post)]
     hub_block = ('<div class="ed-tags">More: ' + " \u00b7 ".join('<a class="ed-tag" href="/' + h["slug"] + '">' + esc(h["team_name"]) + '</a>' for h in _th) + '</div>') if _th else ""
     mag_line = ""
@@ -399,8 +442,8 @@ def post_page(post, idx):
 {hero}
 <div class="ed-grid">
 <article class="ed-article">
-{inject_ad(post.get('body_html') or '')}
-{shop}
+{answer_block(post['slug'])}{inject_ad(post.get('body_html') or '')}
+{answer_faq_html(post['slug'])}{shop}
 {hub_block}<div class="ed-tags">{tags}</div>
 <p class="ed-rights">{esc(post.get('rights_note') or '')}{mag_line}</p>
 {strip}
@@ -432,7 +475,7 @@ def fmt_date(iso):
     except Exception:
         return iso or ""
 
-def index_page(title, desc, canonical, heading, eyebrow, posts, idx, *, cats_nav=None, intro="", on=None, og=None, bg_video=None, og_video=None):
+def index_page(title, desc, canonical, heading, eyebrow, posts, idx, *, cats_nav=None, intro="", on=None, og=None, bg_video=None, og_video=None, robots="index,follow"):
     # A hub with its own share card uses it. Tag hubs have none and lead with their newest story,
     # which is genuinely what that page is about.
     og = og or next((p.get("hero_image_url") for p in posts if p.get("hero_image_url")), None)
@@ -459,7 +502,7 @@ def index_page(title, desc, canonical, heading, eyebrow, posts, idx, *, cats_nav
                 f'<div class="ed-wrap">{grid}</div>' + vid)
     else:
         body = f'<div class="ed-wrap">{head}{grid}</div>'
-    return page(title, desc, canonical, body=body, og_image=og, og_video=og_video)
+    return page(title, desc, canonical, body=body, og_image=og, og_video=og_video, robots=robots)
 
 def magazine_page(iss, idx):
     posts = idx["by_issue"].get(iss["id"], [])
@@ -528,6 +571,19 @@ def body_text_len(p):
 # and nothing else. Raise it only with the same check: query the real bodies first.
 THIN_CHARS = 200
 
+# Tag pages. 510 tags, and ~440 of them hold one or two stories: near-empty lists that filled
+# Google's "Discovered - currently not indexed" queue and slowed crawling of real stories and hubs.
+# A tag page with fewer than MIN_TAG_STORIES stories is still built and linked (readers can use it)
+# but is noindex,follow and left out of the sitemap. Tags that repeat a category name (music,
+# sports, culture, community, entertainment) aren't built at all: their chips link to the category
+# page and vercel.json 301s the old /stories/tag/<category> URLs there.
+MIN_TAG_STORIES = 3
+CAT_SLUGS = set()  # filled in main() from the live categories
+
+def tag_href(t):
+    ts = slugify(t)
+    return "/stories/" + ts if ts in CAT_SLUGS else "/stories/tag/" + ts
+
 
 def sitemap(posts, issues, cats, authors, idx):
     now = datetime.now(timezone.utc).strftime("%Y-%m-%d")
@@ -548,13 +604,14 @@ def sitemap(posts, issues, cats, authors, idx):
     for i in issues:
         lm = (i.get("updated_at") or i.get("published_at") or now)[:10]
         urls.append((SITE + "/digital-magazine/" + i["slug"], lm))
-    seen_tags = set()
+    tag_count = {}
     for p in posts:
-        for t in (p.get("tags") or []):
-            ts = slugify(t)
-            if ts and ts not in seen_tags:
-                seen_tags.add(ts)
-                urls.append((SITE + "/stories/tag/" + ts, now))
+        for ts in {slugify(t) for t in (p.get("tags") or [])}:
+            if ts:
+                tag_count[ts] = tag_count.get(ts, 0) + 1
+    for ts, n in tag_count.items():
+        if n >= MIN_TAG_STORIES and ts not in CAT_SLUGS:
+            urls.append((SITE + "/stories/tag/" + ts, now))
     body = "".join(f"<url><loc>{esc(u)}</loc><lastmod>{lm}</lastmod></url>" for u, lm in urls)
     return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + body + "</urlset>"
 
@@ -799,6 +856,7 @@ def main():
     for k in idx["by_issue"]:
         idx["by_issue"][k].sort(key=lambda q: q.get("order_in_issue") or 0)
     newest = sorted(posts, key=lambda q: q.get("published_at") or "", reverse=True)
+    CAT_SLUGS.update(c["slug"] for c in cats if any(p.get("category_id") == c["id"] for p in posts))
 
     out = []
     # copy assets
@@ -883,11 +941,17 @@ def main():
     tags = {}
     for p in newest:
         for t in (p.get("tags") or []):
-            tags.setdefault(slugify(t), {"label": t, "posts": []})["posts"].append(p)
+            bucket = tags.setdefault(slugify(t), {"label": t, "posts": []})["posts"]
+            if p not in bucket:
+                bucket.append(p)
     for tslug, t in tags.items():
+        if tslug in CAT_SLUGS:
+            continue
+        thin = len(t["posts"]) < MIN_TAG_STORIES
         out.append(write(f"stories/tag/{tslug}/index.html", index_page(
-            f"{t['label']} | PMN+ Stories", f"PMN+ stories tagged {t['label']}.",
-            SITE + "/stories/tag/" + tslug, t["label"], "Tagged", t["posts"], idx)))
+            f"{t['label']} Stories | PMN+", f"PMN+ stories about {t['label']}: Pasifika music, sport and culture.",
+            SITE + "/stories/tag/" + tslug, t["label"], "Tagged", t["posts"], idx,
+            robots="noindex,follow" if thin else "index,follow")))
     # magazine
     for i in issues:
         out.append(write(f"digital-magazine/{i['slug']}/index.html", magazine_page(i, idx)))

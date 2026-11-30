@@ -101,6 +101,25 @@
       "</span></a>";
   };
 
+  // Hydrate only when a product block is about to scroll into view: search.json (all products)
+  // and the card rendering stay off the critical path, so story pages paint faster on phones.
+  var started = false;
+  function go() {
+    if (started) return; started = true;
+    if (io) io.disconnect();
+    hydrate();
+  }
+  var io = null;
+  if ("IntersectionObserver" in window) {
+    io = new IntersectionObserver(function (es) {
+      if (es.some(function (e) { return e.isIntersecting; })) go();
+    }, { rootMargin: "800px 0px" });
+    document.querySelectorAll(MOUNTS).forEach(function (el) { io.observe(el); });
+  } else {
+    go();
+  }
+
+  function hydrate() {
   fetch("/shop/search.json", { credentials: "omit" })
     .then(function (r) { return r.ok ? r.json() : []; })
     .then(function (list) {
@@ -167,4 +186,5 @@
     .catch(function () {
       document.querySelectorAll(MOUNTS).forEach(function (el) { el.remove(); });
     });
+  }
 })();

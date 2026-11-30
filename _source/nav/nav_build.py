@@ -46,7 +46,8 @@ def _content_dd(label,all_href,all_label,items):
             '<div class="pn-dd-menu"><div class="pn-dd-scrim"></div>'
             '<div class="pn-dd-inner pn-dd-cinner" role="menu">'
             f'<a class="pn-dd-all" href="{all_href}" role="menuitem">{all_label} →</a>'
-            f'<div class="pn-dd-tiles" data-dd="{label.lower()}"></div></div></div></div>')
+            +('<a class="pn-dd-all" href="/polynesian-music" role="menuitem">Polynesian music guide →</a>' if label=="Music" else '')
+            +f'<div class="pn-dd-tiles" data-dd="{label.lower()}"></div></div></div></div>')
 def header(back_id=None,back_label="Back",bag="button",extra="",shop=False):
     back=f'<button type="button" class="pn-ic icon-btn" id="{back_id}" aria-label="{back_label}">{I_BACK}</button>' if back_id else ''
     bagel=(f'<button type="button" class="pn-ic icon-btn bag" aria-label="Bag">{I_BAG}<span class="bag-count" hidden></span></button>' if bag=="button"
@@ -112,7 +113,7 @@ def build_home(path):
 # was listed, so /about, /contact, the legal pages and 404 still had the pre-October nav — no Stories,
 # no Cover Stories, no Watch. They all use the same <header class="nav"> and already link the assets.
 # sms-terms is deliberately absent: it has no shared header at all.
-STATIC_PAGES=('rlwc-playlists/index.html','about/index.html','shipping/index.html','returns/index.html',
+STATIC_PAGES=('rlwc-playlists/index.html','polynesian-music/index.html','about/index.html','shipping/index.html','returns/index.html',
               'contact/index.html','terms/index.html','privacy-policy/index.html','404.html')
 def build_static(path):
     """standalone hand-edited pages that carry the shared header: replace their <header id="nav"> with the current one"""

@@ -1,3 +1,10 @@
+/* pnFirst(fn): run fn once, on the visitor's first scroll, tap, key press or mouse-over (menu
+   content nobody sees during page load). pnImg(url,w): Supabase Storage photo -> resized copy via
+   Vercel's image optimizer (widths allowed in vercel.json "images"). */
+window.pnFirst=window.pnFirst||(()=>{const q=[];let on=false;const ev=["pointerdown","keydown","scroll","touchstart","mouseover"];
+  const go=()=>{if(on)return;on=true;ev.forEach(e=>removeEventListener(e,go,{passive:true,capture:true}));q.splice(0).forEach(f=>{try{f()}catch(e){}})};
+  ev.forEach(e=>addEventListener(e,go,{passive:true,capture:true}));return f=>on?f():q.push(f)})();
+window.pnImg=window.pnImg||((u,w)=>/^https:\/\/zacfssfjlmixnqhjuoed\.supabase\.co\/storage\/v1\/object\/public\//.test(u||"")?"/_vercel/image?url="+encodeURIComponent(u)+"&w="+w+"&q=72":u);
 /* PMN+ site header behaviour (homepage + shop): menu drawer, product search, bag count.
    Built from _source/nav, copied to /assets by make_shop.py */
 (()=>{
@@ -324,11 +331,13 @@ const tile=i=>`<a href="${MAGP+esc(i.slug)}" role="menuitem">${cov(i,"")}`+
   (i.period_label?`<small>${esc(i.period_label)}</small>`:"")+
   `</a>`;
 
-get("issues?status=eq.published&select=slug,title,period_label,cover_image_url&order=published_at.desc&limit=8")
+/* Menu covers are only seen once someone uses the header, so fetch them on the first
+   scroll/tap/key/hover instead of during page load (keeps phones' main thread free for the page). */
+pnFirst(()=>get("issues?status=eq.published&select=slug,title,period_label,cover_image_url&order=published_at.desc&limit=8")
  .then(issues=>{
    if(!Array.isArray(issues)||!issues.length)return;
    grids.forEach(g=>{g.innerHTML=`<div class="pn-dd-rest">`+issues.map(tile).join("")+`</div>`});
- });
+ }));
 })();
 
 /* Content dropdowns (Music/Sports/Culture/Events): fill image cards from the full content feed. */
@@ -340,10 +349,10 @@ const EV=["holo holo","pacific championships","nrl","nrl vegas","nrl las vegas",
 const F={music:s=>(s.c||"").toLowerCase()==="music",sports:s=>(s.c||"").toLowerCase()==="sports",culture:s=>(s.c||"").toLowerCase()==="culture",events:s=>(s.tg||[]).includes("holo holo")};
 const STP="/stories/";
 const tile=s=>`<a href="${STP+esc(s.s)}" role="menuitem">`+
-  (s.h?`<img loading="lazy" src="${esc(s.h)}" alt="${esc(s.t)}">`:`<span class="pn-ph"></span>`)+
+  (s.h?`<img loading="lazy" src="${esc(pnImg(s.h,320))}" alt="${esc(s.t)}">`:`<span class="pn-ph"></span>`)+
   `<b>${esc(s.t)}</b>`+(s.c?`<small>${esc(s.c)}</small>`:"")+`</a>`;
-fetch("/assets/content/nav-menu.json").then(r=>r.ok?r.json():[]).then(all=>{
+pnFirst(()=>fetch("/assets/content/nav-menu.json").then(r=>r.ok?r.json():[]).then(all=>{
   if(!Array.isArray(all)||!all.length)return;
   grids.forEach(g=>{const f=F[g.dataset.dd];if(!f)return;const picks=all.filter(f).slice(0,4);if(picks.length)g.innerHTML=picks.map(tile).join("")});
-}).catch(()=>{});
+}).catch(()=>{}));
 })();

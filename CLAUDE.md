@@ -22,7 +22,7 @@ Full docs live in `docs/`. Read the one that matches the task before changing an
    - `api/_account.js`, `api/account/*.js` ← `_source/account/api/...` (the build copies them over)
    - `assets/pmn-nav.css`, `assets/pmn-nav.js` and the **site header** on `index.html`, `/shop` and `/account` ← `_source/nav/`
 2. **Hand-edited files** (no build step): `index.html` (homepage, except its header), `about/`, `shipping/`, `returns/`,
-   `contact/`, `terms/`, `privacy-policy/`, `sms-terms/`, `rlwc-playlists/` (header from the build), `404.html`, `api/reels.js`, `assets/pmn-config.js`,
+   `contact/`, `terms/`, `privacy-policy/`, `sms-terms/`, `rlwc-playlists/` and `polynesian-music/` (header from the build), `404.html`, `api/reels.js`, `assets/pmn-config.js`,
    `vercel.json`, `sitemap.xsl`, `robots.txt`. The **footer** markup/CSS is duplicated in each page, so a footer change
    goes to all of them (the account page copies the homepage footer at build time).
 3. **Rebuild after any shop change** (from `_source/`):
@@ -33,6 +33,9 @@ Full docs live in `docs/`. Read the one that matches the task before changing an
    which `seo_build.py` turns into `aggregateRating` JSON-LD (Google star rich-results). It no-ops without
    `KLAVIYO_PRIVATE_KEY` in the shell (keeps the committed summary), so local builds never need the key; run it
    with the key to refresh ratings. No reviews yet => empty summary => no rating emitted (correct).
+   Stories: `_source/content/answers.json` holds the sourced "Quick facts" boxes + FAQ schema on stories that rank just
+   off page one; tag pages with fewer than 3 stories are noindex and out of the sitemap (`MIN_TAG_STORIES` in build.py);
+   story photos are served resized through Vercel's image optimizer (`images` in vercel.json, `img_src()` in build.py).
    `tools/make_sizes.py` makes the -320/-640 phone copies of product photos in `shop/hires/` (cards, grids and search use them;
    originals stay for the 360° viewer and Google Shopping). Skips photos that already have copies.
    `make_shop.py` uses exact-string replacements with asserts. If it fails with an AssertionError, the source text it

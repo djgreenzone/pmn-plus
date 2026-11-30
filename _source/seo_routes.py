@@ -157,6 +157,11 @@ for pid,o in SD['products'].items():
     # faint (14% opacity) background crest: a 360px copy is plenty on phones, desktop gets the full file
     cset=f' srcset="{csrc[:-5]}-360.webp 360w, {csrc} 900w" sizes="(min-width:900px) 560px, 138px"' if o['team']!='pmn' else ''
     pg=sub1(pg,r'<img class="crest" id="pdpCrest" alt="" src="[^"]*">',f'<img class="crest" id="pdpCrest" alt="" src="{csrc}"{cset} fetchpriority="high">')
+    # The crest is what Google times as the product page's main image (LCP): announce it in <head>
+    # so the browser fetches it first, ahead of the product photo and fonts.
+    _cpre=(f'<link rel="preload" as="image" href="{csrc}" imagesrcset="{csrc[:-5]}-360.webp 360w, {csrc} 900w" imagesizes="(min-width:900px) 560px, 138px" fetchpriority="high">'
+           if o['team']!='pmn' else f'<link rel="preload" as="image" href="{csrc}" fetchpriority="high">')
+    pg=pg.replace('<link rel="preload" as="image" href="','\n'.join([_cpre,'<link rel="preload" as="image" href="']),1)
     # visible content in the HTML itself (the app re-renders the same thing)
     pg=sub1(pg,r'<button class="eyebrow team-link" id="pTeam" type="button">[^<]*</button>',f'<button class="eyebrow team-link" id="pTeam" type="button">{E(o["teamName"])}</button>')
     pg=sub1(pg,r'<h2 id="pName">[^<]*</h2>',f'<h1 id="pName">{E(o["h1"])}</h1>')

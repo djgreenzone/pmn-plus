@@ -158,3 +158,15 @@ body{font-family:var(--body);color:var(--ink);background:var(--bg)}
 .ed-bfs{display:block;margin:0 0 28px;border-radius:18px;overflow:hidden;line-height:0;border:1px solid var(--line);transition:transform .25s,border-color .25s}
 .ed-bfs:hover{transform:translateY(-2px);border-color:#36373d}
 .ed-bfs img{display:block;width:100%;height:auto}
+/* Quick facts box (answers.json) — top of a story, answers the question people search for */
+.ed-answer{border:1px solid rgba(34,197,197,.35);background:rgba(34,197,197,.06);border-radius:12px;padding:18px 20px;margin:0 0 28px}
+.ed-answer .ey{font-size:12px;letter-spacing:.14em;color:#22c5c5;margin:0 0 8px}
+.ed-article .ed-answer-sum{font-size:17px;line-height:1.55;margin:0 0 12px;color:var(--ink)}
+.ed-answer dl{display:grid;grid-template-columns:max-content 1fr;gap:6px 16px;margin:0;font-size:15px}
+.ed-answer dt{color:var(--dim,#9aa0a6)}
+.ed-answer dd{margin:0}
+@media (max-width:520px){.ed-answer dl{grid-template-columns:1fr;gap:2px}.ed-answer dd{margin-bottom:8px}}
+.ed-faq{margin:0 0 28px}
+.ed-article .ed-faq h2{margin-top:0}
+.ed-article .ed-faq h3{font-size:20px;margin:18px 0 6px}
+.ed-article .ed-faq p{margin:0 0 12px}

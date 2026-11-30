@@ -44,7 +44,7 @@ function buildDrawer(){
     if(e.key==="Tab"){const f=[...drawer.querySelectorAll("a,button")].filter(x=>x.offsetParent);const a=f[0],z=f[f.length-1];
       if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}});
   load().then(d=>{const pick=d.filter(p=>!p.so).slice(0,2);const f=drawer.querySelector("#pnFeat");
-    f.innerHTML=pick.map(p=>`<a href="/shop/${p.s}"><img loading="lazy" src="${p.i}" alt="${esc(p.n)} in ${esc(p.c.toLowerCase())}"><span>${esc(p.n)}<small>${money(p.p)}</small></span></a>`).join("")});
+    f.innerHTML=pick.map(p=>`<a href="${"/shop/"+p.s}"><img loading="lazy" src="${p.i}" alt="${esc(p.n)} in ${esc(p.c.toLowerCase())}"><span>${esc(p.n)}<small>${money(p.p)}</small></span></a>`).join("")});
 }
 function openDrawer(btn){if(!drawer)buildDrawer();lastFocus=btn||document.activeElement;scrim.hidden=drawer.hidden=false;document.documentElement.classList.add("pn-lock");
   document.querySelectorAll(".pn-menu").forEach(b=>b.setAttribute("aria-expanded","true"));
@@ -64,7 +64,7 @@ function wireSearch(root){
   const mark=()=>res.querySelectorAll("a[data-i]").forEach((a,i)=>a.setAttribute("aria-selected",i===sel));
   function render(){const q=inp.value.trim();if(!q){close();return}
     load().then(()=>{items=search(q).slice(0,6);sel=-1;
-      res.innerHTML=items.length?items.map((p,i)=>`<a data-i="${i}" role="option" href="/shop/${p.s}"><img src="${p.i}" alt=""><span><b>${esc(p.n)}</b><small>${esc(p.c)} · ${esc(p.t)}</small></span><span class="pr${p.so?" so":""}">${p.so?"Sold out":money(p.p)}</span></a>`).join("")+`<a class="pn-all" href="/shop">Shop all</a>`
+      res.innerHTML=items.length?items.map((p,i)=>`<a data-i="${i}" role="option" href="${"/shop/"+p.s}"><img src="${p.i}" alt=""><span><b>${esc(p.n)}</b><small>${esc(p.c)} · ${esc(p.t)}</small></span><span class="pr${p.so?" so":""}">${p.so?"Sold out":money(p.p)}</span></a>`).join("")+`<a class="pn-all" href="/shop">Shop all</a>`
         :`<div class="pn-none">No matches for “${esc(q)}”. Try “685”, “snapback” or “Tonga”, or <a href="/shop">shop everything</a>.</div>`;
       res.hidden=false;inp.setAttribute("aria-expanded","true")})}
   inp.addEventListener("focus",load);inp.addEventListener("input",render);
@@ -155,13 +155,21 @@ window.pmnAdsOptOut=on=>{try{on?localStorage.setItem("pmn_ads_optout","1"):local
   if(on){try{window.fbq&&fbq("consent","revoke")}catch(e){}try{window.ttq&&ttq.disableCookie()}catch(e){}}};
 window.pmnAdsOptedOut=optedOut;
 const load=src=>{const s=document.createElement("script");s.async=true;s.src=src;document.head.appendChild(s)};
+/* Speed: the ad/heatmap tags (Meta, TikTok, Clarity; ~330 KB of script) download after the page is usable:
+   on the first tap/scroll/key, or 3.5 s after the page finishes loading, whichever comes first.
+   Their stubs are set up immediately, so PageView and every pmnTrack() event is queued and sent once they load.
+   GA4 still loads straight away. */
+const lateQ=[];let lateGo=false;const late=src=>lateGo?load(src):lateQ.push(src);
+const goLate=()=>{if(lateGo)return;lateGo=true;lateQ.splice(0).forEach(load);EV.forEach(e=>removeEventListener(e,goLate,true))};
+const EV=["pointerdown","keydown","scroll","touchstart"];EV.forEach(e=>addEventListener(e,goLate,{capture:true,passive:true,once:true}));
+const lateTimer=()=>setTimeout(goLate,3500);document.readyState==="complete"?lateTimer():addEventListener("load",lateTimer,{once:true});
 if(C.ga4){window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};gtag("js",new Date());gtag("config",C.ga4);load("https://www.googletagmanager.com/gtag/js?id="+C.ga4)}
 if(C.meta){!function(f,b,e,v,n){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version="2.0";n.queue=[]}(window,document);
-  load("https://connect.facebook.net/en_US/fbevents.js");fbq("init",C.meta);fbq("track","PageView")}
+  late("https://connect.facebook.net/en_US/fbevents.js");fbq("init",C.meta);fbq("track","PageView")}
 if(C.tiktok){!function(w,t){w.TiktokAnalyticsObject=t;const tt=w[t]=w[t]||[];tt.methods=["page","track","identify","instances","debug","on","off","once","ready","alias","group","enableCookie","disableCookie","holdConsent","revokeConsent","grantConsent"];
   tt.setAndDefer=(o,m)=>{o[m]=function(){o.push([m].concat([].slice.call(arguments,0)))}};tt.methods.forEach(m=>tt.setAndDefer(tt,m));
-  tt.load=id=>{tt._i=tt._i||{};tt._i[id]=[];tt._t=tt._t||{};tt._t[id]=+new Date;tt._o=tt._o||{};load("https://analytics.tiktok.com/i18n/pixel/events.js?sdkid="+id+"&lib="+t)};tt.load(C.tiktok);tt.page()}(window,"ttq")}
-if(C.clarity){!function(c,l,a,r,i){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};load("https://www.clarity.ms/tag/"+i)}(window,document,"clarity","script",C.clarity)}
+  tt.load=id=>{tt._i=tt._i||{};tt._i[id]=[];tt._t=tt._t||{};tt._t[id]=+new Date;tt._o=tt._o||{};late("https://analytics.tiktok.com/i18n/pixel/events.js?sdkid="+id+"&lib="+t)};tt.load(C.tiktok);tt.page()}(window,"ttq")}
+if(C.clarity){!function(c,l,a,r,i){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};late("https://www.clarity.ms/tag/"+i)}(window,document,"clarity","script",C.clarity)}
 /* SPA route changes on /shop (pushState) -> page views */
 let path=location.pathname;const route=()=>{if(location.pathname===path)return;path=location.pathname;
   if(window.gtag)gtag("event","page_view",{page_location:location.href,page_title:document.title});if(window.fbq)fbq("track","PageView");if(window.ttq)ttq.page()};
@@ -310,7 +318,8 @@ const cov=(i,cls)=>(i.cover_image_url
 // One uniform cover tile per issue, lined up in a row — no featured/lead treatment. (A spotlighted
 // first issue is coming back later, but the newest issue isn't necessarily the most relevant one to
 // feature, so for now every issue gets the same tile.)
-const tile=i=>`<a href="/digital-magazine/${esc(i.slug)}" role="menuitem">${cov(i,"")}`+
+const MAGP="/digital-magazine/";
+const tile=i=>`<a href="${MAGP+esc(i.slug)}" role="menuitem">${cov(i,"")}`+
   `<b>${esc(i.title)}</b>`+
   (i.period_label?`<small>${esc(i.period_label)}</small>`:"")+
   `</a>`;
@@ -329,7 +338,8 @@ if(!grids.length)return;
 const esc=t=>String(t==null?"":t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const EV=["holo holo","pacific championships","nrl","nrl vegas","nrl las vegas","las vegas","rlwc 2026"];
 const F={music:s=>(s.c||"").toLowerCase()==="music",sports:s=>(s.c||"").toLowerCase()==="sports",culture:s=>(s.c||"").toLowerCase()==="culture",events:s=>(s.tg||[]).includes("holo holo")};
-const tile=s=>`<a href="/stories/${esc(s.s)}" role="menuitem">`+
+const STP="/stories/";
+const tile=s=>`<a href="${STP+esc(s.s)}" role="menuitem">`+
   (s.h?`<img loading="lazy" src="${esc(s.h)}" alt="${esc(s.t)}">`:`<span class="pn-ph"></span>`)+
   `<b>${esc(s.t)}</b>`+(s.c?`<small>${esc(s.c)}</small>`:"")+`</a>`;
 fetch("/assets/content/nav-menu.json").then(r=>r.ok?r.json():[]).then(all=>{

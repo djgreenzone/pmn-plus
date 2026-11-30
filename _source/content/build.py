@@ -195,6 +195,7 @@ def page(title, desc, canonical, *, body, og_image=None, og_video=None, og_type=
 <link rel="alternate" type="application/rss+xml" title="PMN+ Stories" href="/stories/feed.xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://zacfssfjlmixnqhjuoed.supabase.co">
 <link rel="preload" as="style" href="{FONTS}" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="{FONTS}"></noscript>
 <link rel="stylesheet" href="/assets/pmn-nav.css?v={NAVV}">
 <link rel="stylesheet" href="/assets/content/story.css?v={EDV}">
@@ -366,7 +367,7 @@ def post_page(post, idx):
     kicker = (cat.get("name") or "").upper() + (" · COVER STORY" if post.get("is_cover_story") else "")
     hero = ""
     if post.get("hero_image_url"):
-        hero = (f'<div class="ed-hero"><img src="{esc(post["hero_image_url"])}" alt="{esc(post.get("hero_alt") or post["title"])}">'
+        hero = (f'<div class="ed-hero"><img fetchpriority="high" src="{esc(post["hero_image_url"])}" alt="{esc(post.get("hero_alt") or post["title"])}">'
                 f'<div class="grad"></div><div class="copy"><span class="ed-chip">{esc(kicker)}</span>'
                 f'<h1>{esc(post["title"])}</h1><p class="ed-dek">{esc(post.get("dek") or "")}</p>'
                 f'{byline(post, au)}</div></div>')
@@ -750,7 +751,7 @@ def team_hub_page(cfg, idx):
     url = SITE + "/" + cfg["slug"]
     hero_img = cfg.get("hero_image") or next((p.get("hero_image_url") for p in stories if p.get("hero_image_url")), "")
     if hero_img:
-        hero = ('<div class="ed-hero"><img src="' + esc(hero_img) + '" alt="' + esc(cfg["h1"]) + '">'
+        hero = ('<div class="ed-hero"><img fetchpriority="high" src="' + esc(hero_img) + '" alt="' + esc(cfg["h1"]) + '">'
                 '<div class="grad"></div><div class="copy"><span class="ed-chip">' + esc(cfg["eyebrow"]) + '</span>'
                 '<h1>' + esc(cfg["h1"]) + '</h1><p class="ed-dek">' + esc(cfg["intro"]) + '</p></div></div>')
     else:

@@ -538,6 +538,61 @@
       "source": "/stories/tag/entertainment",
       "destination": "/stories/entertainment",
       "permanent": true
+    },
+    {
+      "source": "/stories/tag/josh-tatofi",
+      "destination": "/artists/josh-tatofi",
+      "permanent": true
+    },
+    {
+      "source": "/stories/tag/aaradhna",
+      "destination": "/artists/aaradhna",
+      "permanent": true
+    },
+    {
+      "source": "/stories/tag/kennyon-brown",
+      "destination": "/artists/kennyon-brown",
+      "permanent": true
+    },
+    {
+      "source": "/stories/tag/common-kings",
+      "destination": "/artists/common-kings",
+      "permanent": true
+    },
+    {
+      "source": "/stories/tag/j-boog",
+      "destination": "/artists/j-boog",
+      "permanent": true
+    },
+    {
+      "source": "/stories/tag/kolohe-kai",
+      "destination": "/artists/kolohe-kai",
+      "permanent": true
+    },
+    {
+      "source": "/stories/tag/wayno",
+      "destination": "/artists/wayno",
+      "permanent": true
+    },
+    {
+      "source": "/stories/tag/spawnbreezie",
+      "destination": "/artists/spawnbreezie",
+      "permanent": true
+    },
+    {
+      "source": "/stories/tag/siaosi",
+      "destination": "/artists/siaosi",
+      "permanent": true
+    },
+    {
+      "source": "/stories/tag/baby-joe",
+      "destination": "/artists/baby-joe",
+      "permanent": true
+    },
+    {
+      "source": "/stories/tag/victor-j-sefo",
+      "destination": "/artists/victor-j-sefo",
+      "permanent": true
     }
   ]
 }

@@ -291,14 +291,51 @@ def related(post, idx, n=6):
 _ANS_PATH = os.path.join(HERE, "answers.json")
 ANSWERS = {k: v for k, v in json.load(open(_ANS_PATH)).items() if not k.startswith("_")} if os.path.exists(_ANS_PATH) else {}
 
+# Lyrics / song stories: an answers.json entry can carry "song": {name, by: [artist names], released,
+# language, listen: [[label, url], ...]}. It renders a "Song facts" box (artists link to their /artists hub)
+# and MusicRecording schema. The lyrics themselves stay in the story body, and only run with the
+# artist's permission.
+def _artist_link(name):
+    k = next((k for k, v in ARTISTS.items() if v["name"].lower() == name.lower()), None)
+    return f'<a href="/artists/{k}">{esc(name)}</a>' if k else esc(name)
+
+def song_block(slug):
+    sg = (ANSWERS.get(slug) or {}).get("song")
+    if not sg:
+        return ""
+    rows = [("Song", esc(sg["name"])), ("By", ", ".join(_artist_link(n) for n in sg.get("by", [])))]
+    if sg.get("released"): rows.append(("Released", esc(sg["released"])))
+    if sg.get("language"): rows.append(("Language", esc(sg["language"])))
+    if sg.get("listen"):
+        rows.append(("Listen", " · ".join(f'<a href="{esc(u)}" rel="noopener" target="_blank">{esc(l)}</a>' for l, u in sg["listen"])))
+    dl = "".join(f"<dt>{k}</dt><dd>{v}</dd>" for k, v in rows)
+    return f'<aside class="ed-answer ed-song" aria-label="Song facts"><div class="ey">SONG FACTS</div><dl>{dl}</dl></aside>'
+
+def song_ld(slug):
+    sg = (ANSWERS.get(slug) or {}).get("song")
+    if not sg:
+        return None
+    by = []
+    for n in sg.get("by", []):
+        k = next((k for k, v in ARTISTS.items() if v["name"].lower() == n.lower()), None)
+        by.append({"@type": ARTISTS[k].get("type", "Person") if k else "Person", "name": n,
+                   **({"url": SITE + "/artists/" + k} if k else {})})
+    node = {"@type": "MusicRecording", "@id": SITE + "/stories/" + slug + "#song", "name": sg["name"], "byArtist": by}
+    if sg.get("released_iso"): node["datePublished"] = sg["released_iso"]
+    if sg.get("language_code"): node["inLanguage"] = sg["language_code"]
+    if sg.get("listen"): node["sameAs"] = [u for _, u in sg["listen"]]
+    return node
+
 def answer_block(slug):
     a = ANSWERS.get(slug)
     if not a:
         return ""
+    if not a.get("summary"):
+        return song_block(slug)
     facts = "".join(f"<dt>{esc(k)}</dt><dd>{esc(v)}</dd>" for k, v in a.get("facts", []))
     return ('<aside class="ed-answer" aria-label="Quick facts"><div class="ey">QUICK FACTS</div>'
             f'<p class="ed-answer-sum">{esc(a["summary"])}</p>'
-            + (f'<dl>{facts}</dl>' if facts else "") + '</aside>')
+            + (f'<dl>{facts}</dl>' if facts else "") + '</aside>' + song_block(slug))
 
 def answer_faq_html(slug):
     a = ANSWERS.get(slug)
@@ -372,6 +409,10 @@ def post_ld(post, idx):
     _tags = post.get("tags") or []
     if _tags:
         article["about"] = [{"@type": "Thing", "name": t} for t in _tags[:8]]
+    _song = song_ld(post["slug"])
+    if _song:
+        graph.append(_song)
+        article["about"] = (article.get("about") or []) + [{"@id": _song["@id"]}]
     faq = answer_faq_ld(post["slug"]) or faq_ld(post.get("body_html"))
     if faq:
         faq["@id"] = url + "#faq"
@@ -580,9 +621,67 @@ THIN_CHARS = 200
 MIN_TAG_STORIES = 3
 CAT_SLUGS = set()  # filled in main() from the live categories
 
+# Artist hubs (artists.json): /artists/<slug>. An artist's tag links to the hub instead of a tag page.
+_ART_PATH = os.path.join(HERE, "artists.json")
+ARTISTS = {k: v for k, v in json.load(open(_ART_PATH)).items() if not k.startswith("_")} if os.path.exists(_ART_PATH) else {}
+ARTIST_TAGS = {v["tag"]: k for k, v in ARTISTS.items()}
+
 def tag_href(t):
     ts = slugify(t)
+    if ts in ARTIST_TAGS:
+        return "/artists/" + ARTIST_TAGS[ts]
     return "/stories/" + ts if ts in CAT_SLUGS else "/stories/tag/" + ts
+
+def artist_posts(slug, posts):
+    """(tagged, mentioned): stories tagged with the artist, then other stories whose text names them."""
+    a = ARTISTS[slug]
+    tagged = [p for p in posts if a["tag"] in {slugify(t) for t in (p.get("tags") or [])}]
+    names = [a["name"]] + a.get("aliases", [])
+    rx = re.compile(r"(?<![\w])(" + "|".join(re.escape(n) for n in names) + r")(?![\w])", re.I)
+    seen = {p["slug"] for p in tagged}
+    mentioned = [p for p in posts if p["slug"] not in seen and rx.search(re.sub(r"<[^>]+>", " ", p.get("body_html") or ""))]
+    return tagged, mentioned
+
+def artist_page(slug, tagged, mentioned, idx):
+    a = ARTISTS[slug]
+    url = SITE + "/artists/" + slug
+    head = (f'<div class="ed-head"><span class="ey">Artist</span><h1>{esc(a["name"])}</h1>'
+            f'<p>{esc(a["intro"])}</p></div>')
+    grid = lambda ps: '<div class="ed-grid-cards">' + "".join(big_card(p, idx) for p in ps) + '</div>'
+    body = ('<div class="ed-wrap">'
+            f'<div class="ed-crumb"><a href="/artists">Artists</a><span class="sep">/</span><span>{esc(a["name"])}</span></div>'
+            + head
+            + (f'<h2 class="ed-sec-h">Stories</h2>{grid(tagged)}' if tagged else "")
+            + (f'<h2 class="ed-sec-h">Also featured in</h2>{grid(mentioned[:24])}' if mentioned else "")
+            + '<p class="ed-more"><a href="/artists">All artists</a> · <a href="/polynesian-music">Polynesian music guide</a> · <a href="/stories/music">Music stories</a></p>'
+            + '</div>')
+    items = tagged + mentioned[:24]
+    ld = {"@context": "https://schema.org", "@graph": [
+        {"@type": "ProfilePage", "@id": url + "#page", "url": url, "name": a["name"] + " | PMN+",
+         "mainEntity": {"@type": a.get("type", "Person"), "@id": url + "#artist", "name": a["name"],
+                        "description": a["intro"], **({"sameAs": a["sameAs"]} if a.get("sameAs") else {})},
+         "publisher": {"@id": ORG_ID}},
+        {"@type": "ItemList", "itemListElement": [
+            {"@type": "ListItem", "position": i + 1, "url": SITE + "/stories/" + p["slug"]} for i, p in enumerate(items)]},
+        {"@type": "BreadcrumbList", "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "Artists", "item": SITE + "/artists"},
+            {"@type": "ListItem", "position": 2, "name": a["name"], "item": url}]},
+    ]}
+    og = next((p.get("hero_image_url") for p in items if p.get("hero_image_url")), None)
+    return page(f'{a["name"]}: Stories, Interviews & Music | PMN+',
+                trim(f'{a["name"]} on PMN+: ' + a["intro"], 155), url, body=body, ld=ld, og_image=og)
+
+def artists_index(counts, idx):
+    rows = "".join(f'<li><a href="/artists/{esc(k)}"><b>{esc(ARTISTS[k]["name"])}</b><span>{n} {"story" if n == 1 else "stories"}</span></a></li>'
+                   for k, n in sorted(counts.items(), key=lambda kv: ARTISTS[kv[0]]["name"].lower()))
+    body = ('<div class="ed-wrap"><div class="ed-head"><span class="ey">PMN+ Music</span><h1>Artists</h1>'
+            '<p>The Pacific artists PMN+ covers most: every interview, feature and playlist they appear in.</p></div>'
+            f'<ul class="ed-artists">{rows}</ul>'
+            '<p class="ed-more"><a href="/polynesian-music">Polynesian music guide</a> · <a href="/stories/music">Music stories</a></p></div>')
+    ld = {"@context": "https://schema.org", "@type": "CollectionPage", "url": SITE + "/artists", "name": "Artists | PMN+",
+          "publisher": {"@id": ORG_ID}}
+    return page("Pacific & Pasifika Artists | PMN+", "Stories, interviews and playlists for the Pacific and Pasifika artists PMN+ covers, from Josh Tatofi and Aaradhna to Common Kings.",
+                SITE + "/artists", body=body, ld=ld)
 
 
 def sitemap(posts, issues, cats, authors, idx):
@@ -610,8 +709,11 @@ def sitemap(posts, issues, cats, authors, idx):
             if ts:
                 tag_count[ts] = tag_count.get(ts, 0) + 1
     for ts, n in tag_count.items():
-        if n >= MIN_TAG_STORIES and ts not in CAT_SLUGS:
+        if n >= MIN_TAG_STORIES and ts not in CAT_SLUGS and ts not in ARTIST_TAGS:
             urls.append((SITE + "/stories/tag/" + ts, now))
+    if ARTISTS:
+        urls.append((SITE + "/artists", now))
+        urls += [(SITE + "/artists/" + k, now) for k in ARTISTS]
     body = "".join(f"<url><loc>{esc(u)}</loc><lastmod>{lm}</lastmod></url>" for u, lm in urls)
     return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + body + "</urlset>"
 
@@ -945,7 +1047,7 @@ def main():
             if p not in bucket:
                 bucket.append(p)
     for tslug, t in tags.items():
-        if tslug in CAT_SLUGS:
+        if tslug in CAT_SLUGS or tslug in ARTIST_TAGS:
             continue
         thin = len(t["posts"]) < MIN_TAG_STORIES
         out.append(write(f"stories/tag/{tslug}/index.html", index_page(
@@ -965,6 +1067,14 @@ def main():
     # team hubs
     for _h in TEAM_HUBS:
         out.append(write(_h["slug"] + "/index.html", team_hub_page(_h, idx)))
+    # artist hubs
+    counts = {}
+    for k in ARTISTS:
+        tagged, mentioned = artist_posts(k, newest)
+        counts[k] = len(tagged) + len(mentioned)
+        out.append(write(f"artists/{k}/index.html", artist_page(k, tagged, mentioned, idx)))
+    if ARTISTS:
+        out.append(write("artists/index.html", artists_index(counts, idx)))
     out.append(write("sitemap-stories.xml", sitemap(posts, issues, live_cats, live_authors, idx)))
 
     print(f"generated {len(out)} files:")

@@ -36,6 +36,8 @@ Full docs live in `docs/`. Read the one that matches the task before changing an
    Stories: `_source/content/answers.json` holds the sourced "Quick facts" boxes + FAQ schema on stories that rank just
    off page one; tag pages with fewer than 3 stories are noindex and out of the sitemap (`MIN_TAG_STORIES` in build.py);
    story photos are served resized through Vercel's image optimizer (`images` in vercel.json, `img_src()` in build.py).
+   Artist hubs (`/artists/<slug>`) come from `_source/content/artists.json`; an artist's tag links/301s to its hub.
+   A `song` entry in answers.json adds a Song facts box + MusicRecording schema (lyrics stories; lyrics only with permission).
    `tools/make_sizes.py` makes the -320/-640 phone copies of product photos in `shop/hires/` (cards, grids and search use them;
    originals stay for the 360° viewer and Google Shopping). Skips photos that already have copies.
    `make_shop.py` uses exact-string replacements with asserts. If it fails with an AssertionError, the source text it

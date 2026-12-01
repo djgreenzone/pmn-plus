@@ -358,24 +358,6 @@ button[disabled]{opacity:.5;cursor:default}
   <div class="hero-top">
   <p class="eyebrow">Polynesian Music Network</p>
   <h1 id="h1"><span>For the culture.</span> <span>By the culture.</span></h1>
-  <p class="line">Music, tradition, sports, culture and more from all across the Pacific Islands.</p>
-
-  <div class="capture">
-    <form id="f" novalidate>
-      <label for="email" class="sr">Email address</label>
-      <input id="email" type="email" name="email" placeholder="you@email.com" autocomplete="email" required>
-      <button class="btn" type="submit" id="btn">Join the movement</button>
-    </form>
-    <p class="fine">Get 10% off your first order, plus first access to drops, interviews and giveaways.</p>
-    <p class="note" id="note" role="status" aria-live="polite"></p>
-    <div class="success" id="success" role="status" aria-live="polite">
-      <div class="tick" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
-      <p class="big">You&rsquo;re in</p>
-      <p class="sub">Welcome to the <b>aiga</b>. Your 10% off code is saved to your bag and comes off at checkout.</p>
-      <div class="code" aria-label="Your code: WELCOME10">WELCOME10</div>
-      <a class="go" href="/shop">Shop now</a>
-    </div>
-  </div>
   </div>
 
   <div class="stz" id="stories" aria-labelledby="stzH">
@@ -408,7 +390,7 @@ button[disabled]{opacity:.5;cursor:default}
 @media(max-width:720px){.news-grid{grid-template-columns:1fr;grid-template-areas:"main" "latest" "chart"}}
 .news-colh{font-family:var(--display);font-weight:400;text-transform:uppercase;letter-spacing:.05em;font-size:clamp(1.2rem,2vw,1.55rem);line-height:1;margin:0 0 1rem;display:flex;align-items:baseline;gap:.5rem}
 .news-colh small{font-family:var(--font);font-weight:600;font-size:.68rem;letter-spacing:.12em;color:var(--dim)}
-.news-kick{font-family:var(--display);font-size:.74rem;letter-spacing:.09em;text-transform:uppercase;color:var(--tonga);display:inline-block}
+.news-kick{font-family:var(--display);font-size:.74rem;letter-spacing:.09em;text-transform:uppercase;color:#22c5c5;display:inline-block}
 .news-meta{display:block;color:var(--dim);font-size:.72rem;letter-spacing:.07em;text-transform:uppercase;margin-top:.35rem}
 .news-lead{display:block;text-decoration:none;color:#fff}
 .news-lead-cov{position:relative;aspect-ratio:16/10;border-radius:14px;overflow:hidden;background:#141418}
@@ -737,25 +719,6 @@ document.getElementById('yr').textContent=new Date().getFullYear();
 try{const n=JSON.parse(localStorage.getItem('pmn_cart')||'[]').reduce((t,i)=>t+(+i.qty||0),0);const b=document.getElementById('bagN');if(n){b.hidden=false;b.textContent=n}}catch(e){}
 const nav=document.getElementById('nav');
 const onScroll=()=>nav.classList.toggle('solid',scrollY>40);addEventListener('scroll',onScroll,{passive:true});onScroll();
-
-const KLAVIYO_COMPANY_ID='T9JJzp',KLAVIYO_LIST_ID='Sggasa'; /* PMN+ Newsletter list (home page). Shop forms stay on SLSsGL. */
-const form=document.getElementById('f'),email=document.getElementById('email'),btn=document.getElementById('btn'),note=document.getElementById('note');
-const say=(m,k)=>{note.textContent=m;note.className='note '+(k||'')};
-async function sub(attrs){
-  const payload={data:{type:'subscription',attributes:{profile:{data:{type:'profile',attributes:attrs}}},relationships:{list:{data:{type:'list',id:KLAVIYO_LIST_ID}}}}};
-  const r=await fetch('https://a.klaviyo.com/client/subscriptions/?company_id='+KLAVIYO_COMPANY_ID,{method:'POST',headers:{'content-type':'application/json','revision':'2026-07-15'},body:JSON.stringify(payload)});
-  if(!(r.status===202||r.ok))throw new Error(r.status)}
-form.addEventListener('submit',async e=>{
-  e.preventDefault();const v=email.value.trim();
-  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)){say('That email address doesn\u2019t look right.','bad');email.focus();return}
-  btn.disabled=true;const label=btn.textContent;btn.textContent='Adding\u2026';
-  try{
-    try{await sub({email:v,properties:{signup_source:'home_newsletter'}})}catch(_){await sub({email:v})}
-    try{localStorage.setItem('pmn_email',v);localStorage.setItem('pmn_code','WELCOME10')}catch(_){}
-    form.style.display='none';document.querySelector('.fine').style.display='none';note.textContent='';
-    document.getElementById('success').classList.add('on');
-  }catch(err){console.error(err);say('That didn\u2019t save. Try again in a moment.','bad');btn.disabled=false;btn.textContent=label}
-});
 
 /* Instagram Reels widget: /api/reels (Vercel function). Loads only when the section is about to
    scroll into view, so ~1 MB of Instagram thumbnails stays off the initial page load. */

@@ -61,6 +61,8 @@
     "toa-player-black",
     "mmt-676-black",
     "toa-685-black",
+    "mmt-snapback",
+    "toa-snapback",
     "mmt-hp-snapback",
     "toa-hp-snapback",
     "mmt-676-tee",
@@ -129,76 +131,86 @@
       {
        "@type": "ListItem",
        "position": 9,
-       "url": "https://www.polynesianmusicnetwork.com/shop/mate-maa-tonga-high-profile-snapback-white-crimson"
+       "url": "https://www.polynesianmusicnetwork.com/shop/mate-maa-tonga-curved-bill-snapback-red"
       },
       {
        "@type": "ListItem",
        "position": 10,
-       "url": "https://www.polynesianmusicnetwork.com/shop/toa-samoa-high-profile-snapback-navy-white"
+       "url": "https://www.polynesianmusicnetwork.com/shop/toa-samoa-curved-bill-snapback-royal-blue"
       },
       {
        "@type": "ListItem",
        "position": 11,
-       "url": "https://www.polynesianmusicnetwork.com/shop/mate-maa-tonga-676-tee-red"
+       "url": "https://www.polynesianmusicnetwork.com/shop/mate-maa-tonga-high-profile-snapback-white-crimson"
       },
       {
        "@type": "ListItem",
        "position": 12,
-       "url": "https://www.polynesianmusicnetwork.com/shop/toa-samoa-685-tee-royal-blue"
+       "url": "https://www.polynesianmusicnetwork.com/shop/toa-samoa-high-profile-snapback-navy-white"
       },
       {
        "@type": "ListItem",
        "position": 13,
-       "url": "https://www.polynesianmusicnetwork.com/shop/mate-maa-tonga-rlwc26-tee-red"
+       "url": "https://www.polynesianmusicnetwork.com/shop/mate-maa-tonga-676-tee-red"
       },
       {
        "@type": "ListItem",
        "position": 14,
-       "url": "https://www.polynesianmusicnetwork.com/shop/toa-samoa-rlwc26-tee-royal-blue"
+       "url": "https://www.polynesianmusicnetwork.com/shop/toa-samoa-685-tee-royal-blue"
       },
       {
        "@type": "ListItem",
        "position": 15,
-       "url": "https://www.polynesianmusicnetwork.com/shop/mate-maa-tonga-player-tee-red"
+       "url": "https://www.polynesianmusicnetwork.com/shop/mate-maa-tonga-rlwc26-tee-red"
       },
       {
        "@type": "ListItem",
        "position": 16,
-       "url": "https://www.polynesianmusicnetwork.com/shop/toa-samoa-player-tee-royal-blue"
+       "url": "https://www.polynesianmusicnetwork.com/shop/toa-samoa-rlwc26-tee-royal-blue"
       },
       {
        "@type": "ListItem",
        "position": 17,
-       "url": "https://www.polynesianmusicnetwork.com/shop/mate-maa-tonga-silver-blackout-tee-black"
+       "url": "https://www.polynesianmusicnetwork.com/shop/mate-maa-tonga-player-tee-red"
       },
       {
        "@type": "ListItem",
        "position": 18,
-       "url": "https://www.polynesianmusicnetwork.com/shop/toa-samoa-silver-blackout-tee-black"
+       "url": "https://www.polynesianmusicnetwork.com/shop/toa-samoa-player-tee-royal-blue"
       },
       {
        "@type": "ListItem",
        "position": 19,
-       "url": "https://www.polynesianmusicnetwork.com/shop/mate-maa-tonga-trucker-snapback-black"
+       "url": "https://www.polynesianmusicnetwork.com/shop/mate-maa-tonga-silver-blackout-tee-black"
       },
       {
        "@type": "ListItem",
        "position": 20,
-       "url": "https://www.polynesianmusicnetwork.com/shop/toa-samoa-trucker-snapback-black"
+       "url": "https://www.polynesianmusicnetwork.com/shop/toa-samoa-silver-blackout-tee-black"
       },
       {
        "@type": "ListItem",
        "position": 21,
-       "url": "https://www.polynesianmusicnetwork.com/shop/pmn-plus-logo-tee-black"
+       "url": "https://www.polynesianmusicnetwork.com/shop/mate-maa-tonga-trucker-snapback-black"
       },
       {
        "@type": "ListItem",
        "position": 22,
-       "url": "https://www.polynesianmusicnetwork.com/shop/pmn-plus-trucker-hat-black"
+       "url": "https://www.polynesianmusicnetwork.com/shop/toa-samoa-trucker-snapback-black"
       },
       {
        "@type": "ListItem",
        "position": 23,
+       "url": "https://www.polynesianmusicnetwork.com/shop/pmn-plus-logo-tee-black"
+      },
+      {
+       "@type": "ListItem",
+       "position": 24,
+       "url": "https://www.polynesianmusicnetwork.com/shop/pmn-plus-trucker-hat-black"
+      },
+      {
+       "@type": "ListItem",
+       "position": 25,
        "url": "https://www.polynesianmusicnetwork.com/shop/pmn-plus-classic-dad-hat-khaki"
       }
      ]
@@ -227,6 +239,8 @@
     "toa-player-black",
     "mmt-676-black",
     "toa-685-black",
+    "mmt-snapback",
+    "toa-snapback",
     "mmt-hp-snapback",
     "toa-hp-snapback",
     "mmt-676-tee",
@@ -295,76 +309,86 @@
       {
        "@type": "ListItem",
        "position": 9,
-       "url": "https://www.polynesianmusicnetwork.com/shop/mate-maa-tonga-high-profile-snapback-white-crimson"
+       "url": "https://www.polynesianmusicnetwork.com/shop/mate-maa-tonga-curved-bill-snapback-red"
       },
       {
        "@type": "ListItem",
        "position": 10,
-       "url": "https://www.polynesianmusicnetwork.com/shop/toa-samoa-high-profile-snapback-navy-white"
+       "url": "https://www.polynesianmusicnetwork.com/shop/toa-samoa-curved-bill-snapback-royal-blue"
       },
       {
        "@type": "ListItem",
        "position": 11,
-       "url": "https://www.polynesianmusicnetwork.com/shop/mate-maa-tonga-676-tee-red"
+       "url": "https://www.polynesianmusicnetwork.com/shop/mate-maa-tonga-high-profile-snapback-white-crimson"
       },
       {
        "@type": "ListItem",
        "position": 12,
-       "url": "https://www.polynesianmusicnetwork.com/shop/toa-samoa-685-tee-royal-blue"
+       "url": "https://www.polynesianmusicnetwork.com/shop/toa-samoa-high-profile-snapback-navy-white"
       },
       {
        "@type": "ListItem",
        "position": 13,
-       "url": "https://www.polynesianmusicnetwork.com/shop/mate-maa-tonga-rlwc26-tee-red"
+       "url": "https://www.polynesianmusicnetwork.com/shop/mate-maa-tonga-676-tee-red"
       },
       {
        "@type": "ListItem",
        "position": 14,
-       "url": "https://www.polynesianmusicnetwork.com/shop/toa-samoa-rlwc26-tee-royal-blue"
+       "url": "https://www.polynesianmusicnetwork.com/shop/toa-samoa-685-tee-royal-blue"
       },
       {
        "@type": "ListItem",
        "position": 15,
-       "url": "https://www.polynesianmusicnetwork.com/shop/mate-maa-tonga-player-tee-red"
+       "url": "https://www.polynesianmusicnetwork.com/shop/mate-maa-tonga-rlwc26-tee-red"
       },
       {
        "@type": "ListItem",
        "position": 16,
-       "url": "https://www.polynesianmusicnetwork.com/shop/toa-samoa-player-tee-royal-blue"
+       "url": "https://www.polynesianmusicnetwork.com/shop/toa-samoa-rlwc26-tee-royal-blue"
       },
       {
        "@type": "ListItem",
        "position": 17,
-       "url": "https://www.polynesianmusicnetwork.com/shop/mate-maa-tonga-silver-blackout-tee-black"
+       "url": "https://www.polynesianmusicnetwork.com/shop/mate-maa-tonga-player-tee-red"
       },
       {
        "@type": "ListItem",
        "position": 18,
-       "url": "https://www.polynesianmusicnetwork.com/shop/toa-samoa-silver-blackout-tee-black"
+       "url": "https://www.polynesianmusicnetwork.com/shop/toa-samoa-player-tee-royal-blue"
       },
       {
        "@type": "ListItem",
        "position": 19,
-       "url": "https://www.polynesianmusicnetwork.com/shop/mate-maa-tonga-trucker-snapback-black"
+       "url": "https://www.polynesianmusicnetwork.com/shop/mate-maa-tonga-silver-blackout-tee-black"
       },
       {
        "@type": "ListItem",
        "position": 20,
-       "url": "https://www.polynesianmusicnetwork.com/shop/toa-samoa-trucker-snapback-black"
+       "url": "https://www.polynesianmusicnetwork.com/shop/toa-samoa-silver-blackout-tee-black"
       },
       {
        "@type": "ListItem",
        "position": 21,
-       "url": "https://www.polynesianmusicnetwork.com/shop/pmn-plus-logo-tee-black"
+       "url": "https://www.polynesianmusicnetwork.com/shop/mate-maa-tonga-trucker-snapback-black"
       },
       {
        "@type": "ListItem",
        "position": 22,
-       "url": "https://www.polynesianmusicnetwork.com/shop/pmn-plus-trucker-hat-black"
+       "url": "https://www.polynesianmusicnetwork.com/shop/toa-samoa-trucker-snapback-black"
       },
       {
        "@type": "ListItem",
        "position": 23,
+       "url": "https://www.polynesianmusicnetwork.com/shop/pmn-plus-logo-tee-black"
+      },
+      {
+       "@type": "ListItem",
+       "position": 24,
+       "url": "https://www.polynesianmusicnetwork.com/shop/pmn-plus-trucker-hat-black"
+      },
+      {
+       "@type": "ListItem",
+       "position": 25,
        "url": "https://www.polynesianmusicnetwork.com/shop/pmn-plus-classic-dad-hat-khaki"
       }
      ]
@@ -393,6 +417,8 @@
     "toa-player-black",
     "mmt-676-black",
     "toa-685-black",
+    "mmt-snapback",
+    "toa-snapback",
     "mmt-hp-snapback",
     "toa-hp-snapback",
     "mmt-676-tee",
@@ -461,76 +487,86 @@
       {
        "@type": "ListItem",
        "position": 9,
-       "url": "https://www.polynesianmusicnetwork.com/shop/mate-maa-tonga-high-profile-snapback-white-crimson"
+       "url": "https://www.polynesianmusicnetwork.com/shop/mate-maa-tonga-curved-bill-snapback-red"
       },
       {
        "@type": "ListItem",
        "position": 10,
-       "url": "https://www.polynesianmusicnetwork.com/shop/toa-samoa-high-profile-snapback-navy-white"
+       "url": "https://www.polynesianmusicnetwork.com/shop/toa-samoa-curved-bill-snapback-royal-blue"
       },
       {
        "@type": "ListItem",
        "position": 11,
-       "url": "https://www.polynesianmusicnetwork.com/shop/mate-maa-tonga-676-tee-red"
+       "url": "https://www.polynesianmusicnetwork.com/shop/mate-maa-tonga-high-profile-snapback-white-crimson"
       },
       {
        "@type": "ListItem",
        "position": 12,
-       "url": "https://www.polynesianmusicnetwork.com/shop/toa-samoa-685-tee-royal-blue"
+       "url": "https://www.polynesianmusicnetwork.com/shop/toa-samoa-high-profile-snapback-navy-white"
       },
       {
        "@type": "ListItem",
        "position": 13,
-       "url": "https://www.polynesianmusicnetwork.com/shop/mate-maa-tonga-rlwc26-tee-red"
+       "url": "https://www.polynesianmusicnetwork.com/shop/mate-maa-tonga-676-tee-red"
       },
       {
        "@type": "ListItem",
        "position": 14,
-       "url": "https://www.polynesianmusicnetwork.com/shop/toa-samoa-rlwc26-tee-royal-blue"
+       "url": "https://www.polynesianmusicnetwork.com/shop/toa-samoa-685-tee-royal-blue"
       },
       {
        "@type": "ListItem",
        "position": 15,
-       "url": "https://www.polynesianmusicnetwork.com/shop/mate-maa-tonga-player-tee-red"
+       "url": "https://www.polynesianmusicnetwork.com/shop/mate-maa-tonga-rlwc26-tee-red"
       },
       {
        "@type": "ListItem",
        "position": 16,
-       "url": "https://www.polynesianmusicnetwork.com/shop/toa-samoa-player-tee-royal-blue"
+       "url": "https://www.polynesianmusicnetwork.com/shop/toa-samoa-rlwc26-tee-royal-blue"
       },
       {
        "@type": "ListItem",
        "position": 17,
-       "url": "https://www.polynesianmusicnetwork.com/shop/mate-maa-tonga-silver-blackout-tee-black"
+       "url": "https://www.polynesianmusicnetwork.com/shop/mate-maa-tonga-player-tee-red"
       },
       {
        "@type": "ListItem",
        "position": 18,
-       "url": "https://www.polynesianmusicnetwork.com/shop/toa-samoa-silver-blackout-tee-black"
+       "url": "https://www.polynesianmusicnetwork.com/shop/toa-samoa-player-tee-royal-blue"
       },
       {
        "@type": "ListItem",
        "position": 19,
-       "url": "https://www.polynesianmusicnetwork.com/shop/mate-maa-tonga-trucker-snapback-black"
+       "url": "https://www.polynesianmusicnetwork.com/shop/mate-maa-tonga-silver-blackout-tee-black"
       },
       {
        "@type": "ListItem",
        "position": 20,
-       "url": "https://www.polynesianmusicnetwork.com/shop/toa-samoa-trucker-snapback-black"
+       "url": "https://www.polynesianmusicnetwork.com/shop/toa-samoa-silver-blackout-tee-black"
       },
       {
        "@type": "ListItem",
        "position": 21,
-       "url": "https://www.polynesianmusicnetwork.com/shop/pmn-plus-logo-tee-black"
+       "url": "https://www.polynesianmusicnetwork.com/shop/mate-maa-tonga-trucker-snapback-black"
       },
       {
        "@type": "ListItem",
        "position": 22,
-       "url": "https://www.polynesianmusicnetwork.com/shop/pmn-plus-trucker-hat-black"
+       "url": "https://www.polynesianmusicnetwork.com/shop/toa-samoa-trucker-snapback-black"
       },
       {
        "@type": "ListItem",
        "position": 23,
+       "url": "https://www.polynesianmusicnetwork.com/shop/pmn-plus-logo-tee-black"
+      },
+      {
+       "@type": "ListItem",
+       "position": 24,
+       "url": "https://www.polynesianmusicnetwork.com/shop/pmn-plus-trucker-hat-black"
+      },
+      {
+       "@type": "ListItem",
+       "position": 25,
        "url": "https://www.polynesianmusicnetwork.com/shop/pmn-plus-classic-dad-hat-khaki"
       }
      ]
@@ -554,6 +590,7 @@
     "mmt-rlwc26-black",
     "mmt-player-black",
     "mmt-676-black",
+    "mmt-snapback",
     "mmt-hp-snapback",
     "mmt-676-tee",
     "mmt-rlwc26-red",
@@ -593,31 +630,36 @@
       {
        "@type": "ListItem",
        "position": 5,
-       "url": "https://www.polynesianmusicnetwork.com/shop/mate-maa-tonga-high-profile-snapback-white-crimson"
+       "url": "https://www.polynesianmusicnetwork.com/shop/mate-maa-tonga-curved-bill-snapback-red"
       },
       {
        "@type": "ListItem",
        "position": 6,
-       "url": "https://www.polynesianmusicnetwork.com/shop/mate-maa-tonga-676-tee-red"
+       "url": "https://www.polynesianmusicnetwork.com/shop/mate-maa-tonga-high-profile-snapback-white-crimson"
       },
       {
        "@type": "ListItem",
        "position": 7,
-       "url": "https://www.polynesianmusicnetwork.com/shop/mate-maa-tonga-rlwc26-tee-red"
+       "url": "https://www.polynesianmusicnetwork.com/shop/mate-maa-tonga-676-tee-red"
       },
       {
        "@type": "ListItem",
        "position": 8,
-       "url": "https://www.polynesianmusicnetwork.com/shop/mate-maa-tonga-player-tee-red"
+       "url": "https://www.polynesianmusicnetwork.com/shop/mate-maa-tonga-rlwc26-tee-red"
       },
       {
        "@type": "ListItem",
        "position": 9,
-       "url": "https://www.polynesianmusicnetwork.com/shop/mate-maa-tonga-silver-blackout-tee-black"
+       "url": "https://www.polynesianmusicnetwork.com/shop/mate-maa-tonga-player-tee-red"
       },
       {
        "@type": "ListItem",
        "position": 10,
+       "url": "https://www.polynesianmusicnetwork.com/shop/mate-maa-tonga-silver-blackout-tee-black"
+      },
+      {
+       "@type": "ListItem",
+       "position": 11,
        "url": "https://www.polynesianmusicnetwork.com/shop/mate-maa-tonga-trucker-snapback-black"
       }
      ]
@@ -641,6 +683,7 @@
     "toa-rlwc26-black",
     "toa-player-black",
     "toa-685-black",
+    "toa-snapback",
     "toa-hp-snapback",
     "toa-685-tee",
     "toa-rlwc26-royal",
@@ -680,31 +723,36 @@
       {
        "@type": "ListItem",
        "position": 5,
-       "url": "https://www.polynesianmusicnetwork.com/shop/toa-samoa-high-profile-snapback-navy-white"
+       "url": "https://www.polynesianmusicnetwork.com/shop/toa-samoa-curved-bill-snapback-royal-blue"
       },
       {
        "@type": "ListItem",
        "position": 6,
-       "url": "https://www.polynesianmusicnetwork.com/shop/toa-samoa-685-tee-royal-blue"
+       "url": "https://www.polynesianmusicnetwork.com/shop/toa-samoa-high-profile-snapback-navy-white"
       },
       {
        "@type": "ListItem",
        "position": 7,
-       "url": "https://www.polynesianmusicnetwork.com/shop/toa-samoa-rlwc26-tee-royal-blue"
+       "url": "https://www.polynesianmusicnetwork.com/shop/toa-samoa-685-tee-royal-blue"
       },
       {
        "@type": "ListItem",
        "position": 8,
-       "url": "https://www.polynesianmusicnetwork.com/shop/toa-samoa-player-tee-royal-blue"
+       "url": "https://www.polynesianmusicnetwork.com/shop/toa-samoa-rlwc26-tee-royal-blue"
       },
       {
        "@type": "ListItem",
        "position": 9,
-       "url": "https://www.polynesianmusicnetwork.com/shop/toa-samoa-silver-blackout-tee-black"
+       "url": "https://www.polynesianmusicnetwork.com/shop/toa-samoa-player-tee-royal-blue"
       },
       {
        "@type": "ListItem",
        "position": 10,
+       "url": "https://www.polynesianmusicnetwork.com/shop/toa-samoa-silver-blackout-tee-black"
+      },
+      {
+       "@type": "ListItem",
+       "position": 11,
        "url": "https://www.polynesianmusicnetwork.com/shop/toa-samoa-trucker-snapback-black"
       }
      ]
@@ -3399,6 +3447,630 @@
         "acceptedAnswer": {
          "@type": "Answer",
          "text": "The front carries a small Six·Eight·Five badge on the chest. The large TOA SAMOA 685 print is on the back."
+        }
+       },
+       {
+        "@type": "Question",
+        "name": "What sizes do you carry?",
+        "acceptedAnswer": {
+         "@type": "Answer",
+         "text": "Every PMN+ tee comes in S to 6XL at one price, so big and tall sizes (4XL, 5XL and 6XL) cost the same as a medium. Hats are one size with an adjustable strap. Check the size guide on each tee for chest and length."
+        }
+       },
+       {
+        "@type": "Question",
+        "name": "When will my order arrive?",
+        "acceptedAnswer": {
+         "@type": "Answer",
+         "text": "Each piece is printed to order. Printing takes 2–4 business days, then shipping takes 1–5 business days to the contiguous US, so about 3–9 business days in total. Hawaii, Alaska, territories and APO can take a few days longer. You'll get a tracking link by email when it ships."
+        }
+       },
+       {
+        "@type": "Question",
+        "name": "Is shipping free?",
+        "acceptedAnswer": {
+         "@type": "Answer",
+         "text": "Yes. Every order ships free to the 48 contiguous US states and Washington, DC, with no minimum. Hawaii, Alaska, US territories (including Guam) and APO/FPO addresses are not included in free shipping and pay a flat $15 for standard shipping."
+        }
+       },
+       {
+        "@type": "Question",
+        "name": "Do you ship outside the USA?",
+        "acceptedAnswer": {
+         "@type": "Answer",
+         "text": "Not yet. We ship within the USA only. We're working on New Zealand and Australia."
+        }
+       },
+       {
+        "@type": "Question",
+        "name": "What payment methods do you take?",
+        "acceptedAnswer": {
+         "@type": "Answer",
+         "text": "Visa, Mastercard, Amex, Apple Pay, Google Pay and Shop Pay at secure checkout. You can also pay in 4 interest-free installments with Afterpay."
+        }
+       },
+       {
+        "@type": "Question",
+        "name": "What's your return policy?",
+        "acceptedAnswer": {
+         "@type": "Answer",
+         "text": "Every PMN+ piece is made to order, just for you, so all sales are final: no returns or exchanges for size, colour or change of mind. If your item arrives damaged, misprinted or incorrect, email photos within 7 days of delivery and we'll review it and make it right."
+        }
+       },
+       {
+        "@type": "Question",
+        "name": "How do I wash it?",
+        "acceptedAnswer": {
+         "@type": "Answer",
+         "text": "Machine wash cold, inside out, with similar colours. Tumble dry low or hang dry. Do not iron directly on the print. Do not dry clean."
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "mmt-snapback": {
+   "slug": "mate-maa-tonga-curved-bill-snapback-red",
+   "url": "https://www.polynesianmusicnetwork.com/shop/mate-maa-tonga-curved-bill-snapback-red",
+   "title": "Mate Ma'a Tonga Curved Bill Snapback – Red | PMN+",
+   "meta": "Red Mate Ma'a Tonga curved-bill snapback with script and crest, Mafana! patch and Tonga flag. $55. Printed to order and shipped across the USA by PMN+.",
+   "h1": "Mate Ma'a Tonga Curved Bill Snapback",
+   "colour": "Red",
+   "price": 55,
+   "team": "tonga",
+   "keyword": "Mate Ma'a Tonga snapback",
+   "description": [
+    "A red curved-bill snapback with Mate Ma'a Tonga script and crest across the front, a Mafana! patch on the left side, PMN+ and the Tonga flag on the right, and Tonga script on the back.",
+    "Embroidered on all four sides. 5-panel mid-profile structured cap in a 65/35 polyester-cotton twill with a seamless buckram front panel, curved bill with six rows of stitching, matching undervisor and sweatband, four sewn eyelets and an adjustable plastic snap closure. OSFA (one size fits all)."
+   ],
+   "faq": [
+    {
+     "q": "Will it fit me?",
+     "a": "It's OSFA with an adjustable snap strap, sized for most adult heads (about 22.8 in / 58 cm around)."
+    },
+    {
+     "q": "Is it structured?",
+     "a": "Yes. The front panel is fully backed with buckram, so it holds its shape and gives the embroidery a firm, smooth base."
+    },
+    {
+     "q": "What sizes do you carry?",
+     "a": "Every PMN+ tee comes in S to 6XL at one price, so big and tall sizes (4XL, 5XL and 6XL) cost the same as a medium. Hats are one size with an adjustable strap. Check the size guide on each tee for chest and length."
+    },
+    {
+     "q": "When will my order arrive?",
+     "a": "Each piece is printed to order. Printing takes 2–4 business days, then shipping takes 1–5 business days to the contiguous US, so about 3–9 business days in total. Hawaii, Alaska, territories and APO can take a few days longer. You'll get a tracking link by email when it ships."
+    },
+    {
+     "q": "Is shipping free?",
+     "a": "Yes. Every order ships free to the 48 contiguous US states and Washington, DC, with no minimum. Hawaii, Alaska, US territories (including Guam) and APO/FPO addresses are not included in free shipping and pay a flat $15 for standard shipping."
+    },
+    {
+     "q": "Do you ship outside the USA?",
+     "a": "Not yet. We ship within the USA only. We're working on New Zealand and Australia."
+    },
+    {
+     "q": "What payment methods do you take?",
+     "a": "Visa, Mastercard, Amex, Apple Pay, Google Pay and Shop Pay at secure checkout. You can also pay in 4 interest-free installments with Afterpay."
+    },
+    {
+     "q": "What's your return policy?",
+     "a": "Every PMN+ piece is made to order, just for you, so all sales are final: no returns or exchanges for size, colour or change of mind. If your item arrives damaged, misprinted or incorrect, email photos within 7 days of delivery and we'll review it and make it right."
+    },
+    {
+     "q": "How do I wash it?",
+     "a": "Machine wash cold, inside out, with similar colours. Tumble dry low or hang dry. Do not iron directly on the print. Do not dry clean."
+    }
+   ],
+   "sizes": [
+    "One size"
+   ],
+   "images": [
+    "https://www.polynesianmusicnetwork.com/shop/hires/mmt-snapback/mate-maa-tonga-curved-bill-snapback-red-front.webp",
+    "https://www.polynesianmusicnetwork.com/shop/hires/mmt-snapback/mate-maa-tonga-curved-bill-snapback-red-front-right.webp",
+    "https://www.polynesianmusicnetwork.com/shop/hires/mmt-snapback/mate-maa-tonga-curved-bill-snapback-red-right.webp",
+    "https://www.polynesianmusicnetwork.com/shop/hires/mmt-snapback/mate-maa-tonga-curved-bill-snapback-red-back.webp",
+    "https://www.polynesianmusicnetwork.com/shop/hires/mmt-snapback/mate-maa-tonga-curved-bill-snapback-red-front-left.webp"
+   ],
+   "og": "https://www.polynesianmusicnetwork.com/shop/og/mate-maa-tonga-curved-bill-snapback-red.jpg",
+   "sold": false,
+   "kind": "hat",
+   "teamName": "Mate Ma'a Tonga",
+   "alt": [
+    "Mate Ma'a Tonga Curved Bill Snapback in red, front view",
+    "Mate Ma'a Tonga Curved Bill Snapback in red, front right view",
+    "Mate Ma'a Tonga Curved Bill Snapback in red, right view",
+    "Mate Ma'a Tonga Curved Bill Snapback in red, back view",
+    "Mate Ma'a Tonga Curved Bill Snapback in red, front left view"
+   ],
+   "jsonld": {
+    "@context": "https://schema.org",
+    "@graph": [
+     {
+      "@type": "Organization",
+      "@id": "https://www.polynesianmusicnetwork.com/#org",
+      "name": "PMN+",
+      "alternateName": "Polynesian Music Network Plus",
+      "url": "https://www.polynesianmusicnetwork.com",
+      "logo": "https://www.polynesianmusicnetwork.com/shop/brand/pmn-plus-logo-black.png",
+      "legalName": "Polynesian Music"
+     },
+     {
+      "@type": "Product",
+      "@id": "https://www.polynesianmusicnetwork.com/shop/mate-maa-tonga-curved-bill-snapback-red#product",
+      "name": "Mate Ma'a Tonga Curved Bill Snapback – Red",
+      "sku": "mate-maa-tonga-curved-bill-snapback-red",
+      "brand": {
+       "@type": "Brand",
+       "name": "PMN+"
+      },
+      "color": "Red",
+      "size": [
+       "One size"
+      ],
+      "category": "Apparel & Accessories > Clothing Accessories > Hats",
+      "image": [
+       "https://www.polynesianmusicnetwork.com/shop/hires/mmt-snapback/mate-maa-tonga-curved-bill-snapback-red-front.webp",
+       "https://www.polynesianmusicnetwork.com/shop/hires/mmt-snapback/mate-maa-tonga-curved-bill-snapback-red-front-right.webp",
+       "https://www.polynesianmusicnetwork.com/shop/hires/mmt-snapback/mate-maa-tonga-curved-bill-snapback-red-right.webp",
+       "https://www.polynesianmusicnetwork.com/shop/hires/mmt-snapback/mate-maa-tonga-curved-bill-snapback-red-back.webp",
+       "https://www.polynesianmusicnetwork.com/shop/hires/mmt-snapback/mate-maa-tonga-curved-bill-snapback-red-front-left.webp"
+      ],
+      "description": "A red curved-bill snapback with Mate Ma'a Tonga script and crest across the front, a Mafana! patch on the left side, PMN+ and the Tonga flag on the right, and Tonga script on the back. Embroidered on all four sides. 5-panel mid-profile structured cap in a 65/35 polyester-cotton twill with a seamless buckram front panel, curved bill with six rows of stitching, matching undervisor and sweatband, four sewn eyelets and an adjustable plastic snap closure. OSFA (one size fits all).",
+      "url": "https://www.polynesianmusicnetwork.com/shop/mate-maa-tonga-curved-bill-snapback-red",
+      "audience": {
+       "@type": "PeopleAudience",
+       "suggestedGender": "unisex"
+      },
+      "offers": {
+       "@type": "Offer",
+       "url": "https://www.polynesianmusicnetwork.com/shop/mate-maa-tonga-curved-bill-snapback-red",
+       "price": "55.00",
+       "priceCurrency": "USD",
+       "validFrom": "2026-10-01",
+       "priceValidUntil": "2027-12-31",
+       "availability": "https://schema.org/InStock",
+       "itemCondition": "https://schema.org/NewCondition",
+       "seller": {
+        "@id": "https://www.polynesianmusicnetwork.com/#org"
+       },
+       "hasMerchantReturnPolicy": {
+        "@type": "MerchantReturnPolicy",
+        "applicableCountry": "US",
+        "returnPolicyCategory": "https://schema.org/MerchantReturnNotPermitted"
+       },
+       "shippingDetails": {
+        "@type": "OfferShippingDetails",
+        "shippingRate": {
+         "@type": "MonetaryAmount",
+         "value": "0.00",
+         "currency": "USD"
+        },
+        "shippingDestination": {
+         "@type": "DefinedRegion",
+         "addressCountry": "US",
+         "addressRegion": [
+          "AL",
+          "AZ",
+          "AR",
+          "CA",
+          "CO",
+          "CT",
+          "DE",
+          "DC",
+          "FL",
+          "GA",
+          "ID",
+          "IL",
+          "IN",
+          "IA",
+          "KS",
+          "KY",
+          "LA",
+          "ME",
+          "MD",
+          "MA",
+          "MI",
+          "MN",
+          "MS",
+          "MO",
+          "MT",
+          "NE",
+          "NV",
+          "NH",
+          "NJ",
+          "NM",
+          "NY",
+          "NC",
+          "ND",
+          "OH",
+          "OK",
+          "OR",
+          "PA",
+          "RI",
+          "SC",
+          "SD",
+          "TN",
+          "TX",
+          "UT",
+          "VT",
+          "VA",
+          "WA",
+          "WV",
+          "WI",
+          "WY"
+         ]
+        },
+        "deliveryTime": {
+         "@type": "ShippingDeliveryTime",
+         "handlingTime": {
+          "@type": "QuantitativeValue",
+          "minValue": 2,
+          "maxValue": 4,
+          "unitCode": "DAY"
+         },
+         "transitTime": {
+          "@type": "QuantitativeValue",
+          "minValue": 1,
+          "maxValue": 5,
+          "unitCode": "DAY"
+         }
+        }
+       }
+      }
+     },
+     {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+       {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "Shop",
+        "item": "https://www.polynesianmusicnetwork.com/shop"
+       },
+       {
+        "@type": "ListItem",
+        "position": 2,
+        "name": "Mate Ma'a Tonga",
+        "item": "https://www.polynesianmusicnetwork.com/shop/mate-maa-tonga"
+       },
+       {
+        "@type": "ListItem",
+        "position": 3,
+        "name": "Mate Ma'a Tonga Curved Bill Snapback",
+        "item": "https://www.polynesianmusicnetwork.com/shop/mate-maa-tonga-curved-bill-snapback-red"
+       }
+      ]
+     },
+     {
+      "@type": "FAQPage",
+      "mainEntity": [
+       {
+        "@type": "Question",
+        "name": "Will it fit me?",
+        "acceptedAnswer": {
+         "@type": "Answer",
+         "text": "It's OSFA with an adjustable snap strap, sized for most adult heads (about 22.8 in / 58 cm around)."
+        }
+       },
+       {
+        "@type": "Question",
+        "name": "Is it structured?",
+        "acceptedAnswer": {
+         "@type": "Answer",
+         "text": "Yes. The front panel is fully backed with buckram, so it holds its shape and gives the embroidery a firm, smooth base."
+        }
+       },
+       {
+        "@type": "Question",
+        "name": "What sizes do you carry?",
+        "acceptedAnswer": {
+         "@type": "Answer",
+         "text": "Every PMN+ tee comes in S to 6XL at one price, so big and tall sizes (4XL, 5XL and 6XL) cost the same as a medium. Hats are one size with an adjustable strap. Check the size guide on each tee for chest and length."
+        }
+       },
+       {
+        "@type": "Question",
+        "name": "When will my order arrive?",
+        "acceptedAnswer": {
+         "@type": "Answer",
+         "text": "Each piece is printed to order. Printing takes 2–4 business days, then shipping takes 1–5 business days to the contiguous US, so about 3–9 business days in total. Hawaii, Alaska, territories and APO can take a few days longer. You'll get a tracking link by email when it ships."
+        }
+       },
+       {
+        "@type": "Question",
+        "name": "Is shipping free?",
+        "acceptedAnswer": {
+         "@type": "Answer",
+         "text": "Yes. Every order ships free to the 48 contiguous US states and Washington, DC, with no minimum. Hawaii, Alaska, US territories (including Guam) and APO/FPO addresses are not included in free shipping and pay a flat $15 for standard shipping."
+        }
+       },
+       {
+        "@type": "Question",
+        "name": "Do you ship outside the USA?",
+        "acceptedAnswer": {
+         "@type": "Answer",
+         "text": "Not yet. We ship within the USA only. We're working on New Zealand and Australia."
+        }
+       },
+       {
+        "@type": "Question",
+        "name": "What payment methods do you take?",
+        "acceptedAnswer": {
+         "@type": "Answer",
+         "text": "Visa, Mastercard, Amex, Apple Pay, Google Pay and Shop Pay at secure checkout. You can also pay in 4 interest-free installments with Afterpay."
+        }
+       },
+       {
+        "@type": "Question",
+        "name": "What's your return policy?",
+        "acceptedAnswer": {
+         "@type": "Answer",
+         "text": "Every PMN+ piece is made to order, just for you, so all sales are final: no returns or exchanges for size, colour or change of mind. If your item arrives damaged, misprinted or incorrect, email photos within 7 days of delivery and we'll review it and make it right."
+        }
+       },
+       {
+        "@type": "Question",
+        "name": "How do I wash it?",
+        "acceptedAnswer": {
+         "@type": "Answer",
+         "text": "Machine wash cold, inside out, with similar colours. Tumble dry low or hang dry. Do not iron directly on the print. Do not dry clean."
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "toa-snapback": {
+   "slug": "toa-samoa-curved-bill-snapback-royal-blue",
+   "url": "https://www.polynesianmusicnetwork.com/shop/toa-samoa-curved-bill-snapback-royal-blue",
+   "title": "Toa Samoa Curved Bill Snapback – Royal Blue | PMN+",
+   "meta": "Royal blue Toa Samoa curved-bill snapback with script and crest, O ai le toa patch and Samoa flag. $55. Printed to order and shipped across the USA.",
+   "h1": "Toa Samoa Curved Bill Snapback",
+   "colour": "Royal Blue",
+   "price": 55,
+   "team": "samoa",
+   "keyword": "Toa Samoa snapback",
+   "description": [
+    "A royal blue curved-bill snapback with Toa Samoa script and crest across the front, an O ai le toa patch on the left side, PMN+ and the Samoa flag on the right, and Samoa script on the back.",
+    "Embroidered on all four sides. 5-panel mid-profile structured cap in a 65/35 polyester-cotton twill with a seamless buckram front panel, curved bill with six rows of stitching, matching undervisor and sweatband, four sewn eyelets and an adjustable plastic snap closure. OSFA (one size fits all)."
+   ],
+   "faq": [
+    {
+     "q": "Will it fit me?",
+     "a": "It's OSFA with an adjustable snap strap, sized for most adult heads (about 22.8 in / 58 cm around)."
+    },
+    {
+     "q": "Is it structured?",
+     "a": "Yes. The front panel is fully backed with buckram, so it holds its shape and gives the embroidery a firm, smooth base."
+    },
+    {
+     "q": "What sizes do you carry?",
+     "a": "Every PMN+ tee comes in S to 6XL at one price, so big and tall sizes (4XL, 5XL and 6XL) cost the same as a medium. Hats are one size with an adjustable strap. Check the size guide on each tee for chest and length."
+    },
+    {
+     "q": "When will my order arrive?",
+     "a": "Each piece is printed to order. Printing takes 2–4 business days, then shipping takes 1–5 business days to the contiguous US, so about 3–9 business days in total. Hawaii, Alaska, territories and APO can take a few days longer. You'll get a tracking link by email when it ships."
+    },
+    {
+     "q": "Is shipping free?",
+     "a": "Yes. Every order ships free to the 48 contiguous US states and Washington, DC, with no minimum. Hawaii, Alaska, US territories (including Guam) and APO/FPO addresses are not included in free shipping and pay a flat $15 for standard shipping."
+    },
+    {
+     "q": "Do you ship outside the USA?",
+     "a": "Not yet. We ship within the USA only. We're working on New Zealand and Australia."
+    },
+    {
+     "q": "What payment methods do you take?",
+     "a": "Visa, Mastercard, Amex, Apple Pay, Google Pay and Shop Pay at secure checkout. You can also pay in 4 interest-free installments with Afterpay."
+    },
+    {
+     "q": "What's your return policy?",
+     "a": "Every PMN+ piece is made to order, just for you, so all sales are final: no returns or exchanges for size, colour or change of mind. If your item arrives damaged, misprinted or incorrect, email photos within 7 days of delivery and we'll review it and make it right."
+    },
+    {
+     "q": "How do I wash it?",
+     "a": "Machine wash cold, inside out, with similar colours. Tumble dry low or hang dry. Do not iron directly on the print. Do not dry clean."
+    }
+   ],
+   "sizes": [
+    "One size"
+   ],
+   "images": [
+    "https://www.polynesianmusicnetwork.com/shop/hires/toa-snapback/toa-samoa-curved-bill-snapback-royal-blue-front-right.webp",
+    "https://www.polynesianmusicnetwork.com/shop/hires/toa-snapback/toa-samoa-curved-bill-snapback-royal-blue-front.webp",
+    "https://www.polynesianmusicnetwork.com/shop/hires/toa-snapback/toa-samoa-curved-bill-snapback-royal-blue-right.webp",
+    "https://www.polynesianmusicnetwork.com/shop/hires/toa-snapback/toa-samoa-curved-bill-snapback-royal-blue-back.webp",
+    "https://www.polynesianmusicnetwork.com/shop/hires/toa-snapback/toa-samoa-curved-bill-snapback-royal-blue-front-left.webp"
+   ],
+   "og": "https://www.polynesianmusicnetwork.com/shop/og/toa-samoa-curved-bill-snapback-royal-blue.jpg",
+   "sold": false,
+   "kind": "hat",
+   "teamName": "Toa Samoa",
+   "alt": [
+    "Toa Samoa Curved Bill Snapback in royal blue, front right view",
+    "Toa Samoa Curved Bill Snapback in royal blue, front view",
+    "Toa Samoa Curved Bill Snapback in royal blue, right view",
+    "Toa Samoa Curved Bill Snapback in royal blue, back view",
+    "Toa Samoa Curved Bill Snapback in royal blue, front left view"
+   ],
+   "jsonld": {
+    "@context": "https://schema.org",
+    "@graph": [
+     {
+      "@type": "Organization",
+      "@id": "https://www.polynesianmusicnetwork.com/#org",
+      "name": "PMN+",
+      "alternateName": "Polynesian Music Network Plus",
+      "url": "https://www.polynesianmusicnetwork.com",
+      "logo": "https://www.polynesianmusicnetwork.com/shop/brand/pmn-plus-logo-black.png",
+      "legalName": "Polynesian Music"
+     },
+     {
+      "@type": "Product",
+      "@id": "https://www.polynesianmusicnetwork.com/shop/toa-samoa-curved-bill-snapback-royal-blue#product",
+      "name": "Toa Samoa Curved Bill Snapback – Royal Blue",
+      "sku": "toa-samoa-curved-bill-snapback-royal-blue",
+      "brand": {
+       "@type": "Brand",
+       "name": "PMN+"
+      },
+      "color": "Royal Blue",
+      "size": [
+       "One size"
+      ],
+      "category": "Apparel & Accessories > Clothing Accessories > Hats",
+      "image": [
+       "https://www.polynesianmusicnetwork.com/shop/hires/toa-snapback/toa-samoa-curved-bill-snapback-royal-blue-front-right.webp",
+       "https://www.polynesianmusicnetwork.com/shop/hires/toa-snapback/toa-samoa-curved-bill-snapback-royal-blue-front.webp",
+       "https://www.polynesianmusicnetwork.com/shop/hires/toa-snapback/toa-samoa-curved-bill-snapback-royal-blue-right.webp",
+       "https://www.polynesianmusicnetwork.com/shop/hires/toa-snapback/toa-samoa-curved-bill-snapback-royal-blue-back.webp",
+       "https://www.polynesianmusicnetwork.com/shop/hires/toa-snapback/toa-samoa-curved-bill-snapback-royal-blue-front-left.webp"
+      ],
+      "description": "A royal blue curved-bill snapback with Toa Samoa script and crest across the front, an O ai le toa patch on the left side, PMN+ and the Samoa flag on the right, and Samoa script on the back. Embroidered on all four sides. 5-panel mid-profile structured cap in a 65/35 polyester-cotton twill with a seamless buckram front panel, curved bill with six rows of stitching, matching undervisor and sweatband, four sewn eyelets and an adjustable plastic snap closure. OSFA (one size fits all).",
+      "url": "https://www.polynesianmusicnetwork.com/shop/toa-samoa-curved-bill-snapback-royal-blue",
+      "audience": {
+       "@type": "PeopleAudience",
+       "suggestedGender": "unisex"
+      },
+      "offers": {
+       "@type": "Offer",
+       "url": "https://www.polynesianmusicnetwork.com/shop/toa-samoa-curved-bill-snapback-royal-blue",
+       "price": "55.00",
+       "priceCurrency": "USD",
+       "validFrom": "2026-10-01",
+       "priceValidUntil": "2027-12-31",
+       "availability": "https://schema.org/InStock",
+       "itemCondition": "https://schema.org/NewCondition",
+       "seller": {
+        "@id": "https://www.polynesianmusicnetwork.com/#org"
+       },
+       "hasMerchantReturnPolicy": {
+        "@type": "MerchantReturnPolicy",
+        "applicableCountry": "US",
+        "returnPolicyCategory": "https://schema.org/MerchantReturnNotPermitted"
+       },
+       "shippingDetails": {
+        "@type": "OfferShippingDetails",
+        "shippingRate": {
+         "@type": "MonetaryAmount",
+         "value": "0.00",
+         "currency": "USD"
+        },
+        "shippingDestination": {
+         "@type": "DefinedRegion",
+         "addressCountry": "US",
+         "addressRegion": [
+          "AL",
+          "AZ",
+          "AR",
+          "CA",
+          "CO",
+          "CT",
+          "DE",
+          "DC",
+          "FL",
+          "GA",
+          "ID",
+          "IL",
+          "IN",
+          "IA",
+          "KS",
+          "KY",
+          "LA",
+          "ME",
+          "MD",
+          "MA",
+          "MI",
+          "MN",
+          "MS",
+          "MO",
+          "MT",
+          "NE",
+          "NV",
+          "NH",
+          "NJ",
+          "NM",
+          "NY",
+          "NC",
+          "ND",
+          "OH",
+          "OK",
+          "OR",
+          "PA",
+          "RI",
+          "SC",
+          "SD",
+          "TN",
+          "TX",
+          "UT",
+          "VT",
+          "VA",
+          "WA",
+          "WV",
+          "WI",
+          "WY"
+         ]
+        },
+        "deliveryTime": {
+         "@type": "ShippingDeliveryTime",
+         "handlingTime": {
+          "@type": "QuantitativeValue",
+          "minValue": 2,
+          "maxValue": 4,
+          "unitCode": "DAY"
+         },
+         "transitTime": {
+          "@type": "QuantitativeValue",
+          "minValue": 1,
+          "maxValue": 5,
+          "unitCode": "DAY"
+         }
+        }
+       }
+      }
+     },
+     {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+       {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "Shop",
+        "item": "https://www.polynesianmusicnetwork.com/shop"
+       },
+       {
+        "@type": "ListItem",
+        "position": 2,
+        "name": "Toa Samoa",
+        "item": "https://www.polynesianmusicnetwork.com/shop/toa-samoa"
+       },
+       {
+        "@type": "ListItem",
+        "position": 3,
+        "name": "Toa Samoa Curved Bill Snapback",
+        "item": "https://www.polynesianmusicnetwork.com/shop/toa-samoa-curved-bill-snapback-royal-blue"
+       }
+      ]
+     },
+     {
+      "@type": "FAQPage",
+      "mainEntity": [
+       {
+        "@type": "Question",
+        "name": "Will it fit me?",
+        "acceptedAnswer": {
+         "@type": "Answer",
+         "text": "It's OSFA with an adjustable snap strap, sized for most adult heads (about 22.8 in / 58 cm around)."
+        }
+       },
+       {
+        "@type": "Question",
+        "name": "Is it structured?",
+        "acceptedAnswer": {
+         "@type": "Answer",
+         "text": "Yes. The front panel is fully backed with buckram, so it holds its shape and gives the embroidery a firm, smooth base."
         }
        },
        {

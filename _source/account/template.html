@@ -333,6 +333,8 @@ main{flex:1;width:min(1180px,100% - 2*clamp(1rem,5vw,2.5rem));margin:clamp(1.5re
         <p class="sub">Enter your email and we'll send you a 6-digit code. No password needed.</p>
         <div class="field"><label for="aEmail">Email</label><input id="aEmail" type="email" autocomplete="email" inputmode="email" placeholder="you@email.com" required></div>
         <label class="chk"><input type="checkbox" id="aNews" checked><span>Email me new drops, stories and giveaways from PMN+. Unsubscribe anytime.</span></label>
+        <div class="field"><label for="aPhone">Mobile number <span style="color:var(--dim);font-weight:400">(optional — for text alerts)</span></label><input id="aPhone" type="tel" autocomplete="tel" inputmode="tel" placeholder="(555) 123-4567"></div>
+        <label class="chk"><input type="checkbox" id="aSms"><span>Text me new drops &amp; stories from PMN+. Msg &amp; data rates may apply, about 4/month. Reply STOP to opt out, HELP for help. See <a href="/sms-terms">SMS terms</a>.</span></label>
         <button class="btn red" type="submit" id="aGo">Send my code</button>
         <p class="msg" id="aMsg" role="status" aria-live="polite"></p>
         <div id="aSocial" class="social" hidden>
@@ -483,16 +485,18 @@ if(!(C.supabaseUrl&&C.supabaseAnonKey&&window.supabase)){show("vSoon");return}
 const sb=window.supabase.createClient(C.supabaseUrl,C.supabaseAnonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:"pkce"}});
 const back=location.origin+"/account";
 let email="",user=null,session=null;
+const normPhone=v=>{const d=String(v||"").replace(/\D/g,"").replace(/^1(?=\d{10}$)/,"");return d.length===10?"+1"+d:""};
 
 /* ---------- sign in ---------- */
-const social=p=>{store.set("pmn_optin",$("aNews").checked?"1":"0");sb.auth.signInWithOAuth({provider:p,options:{redirectTo:back}})};
+const social=p=>{store.set("pmn_optin",$("aNews").checked?"1":"0");store.set("pmn_sms",$("aSms").checked?"1":"0");store.set("pmn_phone",normPhone($("aPhone").value));sb.auth.signInWithOAuth({provider:p,options:{redirectTo:back}})};
 if(C.google||C.apple){$("aSocial").hidden=false;$("aGoogle").hidden=!C.google;$("aApple").hidden=!C.apple;
   $("aGoogle").onclick=()=>social("google");$("aApple").onclick=()=>social("apple")}
 const friendly=e=>{const m=String(e&&e.message||e||"");if(/rate|seconds|too many/i.test(m))return"Too many tries. Wait a minute, then try again.";
   if(/expired|invalid|token/i.test(m))return"That code didn't work. Check it, or send a new one.";return"Something went wrong. Please try again."};
-async function sendCode(){store.set("pmn_optin",$("aNews").checked?"1":"0");const {error}=await sb.auth.signInWithOtp({email,options:{shouldCreateUser:true,emailRedirectTo:back,data:{marketing_opt_in:$("aNews").checked,signup_source:"account"}}});if(error)throw error}
+async function sendCode(){store.set("pmn_optin",$("aNews").checked?"1":"0");store.set("pmn_sms",$("aSms").checked?"1":"0");store.set("pmn_phone",normPhone($("aPhone").value));const {error}=await sb.auth.signInWithOtp({email,options:{shouldCreateUser:true,emailRedirectTo:back,data:{marketing_opt_in:$("aNews").checked,sms_opt_in:$("aSms").checked,signup_source:"account"}}});if(error)throw error}
 $("fEmail").addEventListener("submit",async e=>{e.preventDefault();const v=$("aEmail").value.trim().toLowerCase();
   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)){$("aMsg").textContent="Enter a valid email, like name@example.com.";$("aEmail").focus();return}
+  if($("aSms").checked&&!normPhone($("aPhone").value)){$("aMsg").textContent="Add a valid US mobile number for texts, or uncheck text alerts.";$("aPhone").focus();return}
   email=v;$("aGo").disabled=true;$("aMsg").textContent="";
   try{await sendCode();$("cEmail").textContent=email;$("fEmail").hidden=true;$("fCode").hidden=false;$("cCode").value="";$("cCode").focus()}
   catch(err){$("aMsg").textContent=friendly(err)}finally{$("aGo").disabled=false}});
@@ -510,15 +514,18 @@ const KL_CO="T9JJzp",KL_LIST="Sggasa";
 const kl=(...a)=>{try{window.klaviyo&&window.klaviyo.push(a)}catch(e){}};
 const klProps=p=>({pmn_account:true,pmn_member_tier:(p&&p.tier)||"member",signup_source:"account",
   ...(p&&p.country?{pmn_country:p.country}:{}),...(p&&p.favourite_team?{pmn_team:p.favourite_team}:{})});
-async function klSubscribe(p){
-  const attrs={email:user.email,...(p&&p.first_name?{first_name:p.first_name}:{}),...(p&&p.last_name?{last_name:p.last_name}:{}),properties:klProps(p)};
+async function klSubscribe(p,emailOpt,smsOpt,phone){
+  const subs={};if(emailOpt)subs.email={marketing:{consent:"SUBSCRIBED"}};if(smsOpt)subs.sms={marketing:{consent:"SUBSCRIBED"}};
+  const attrs={email:user.email,...(smsOpt&&phone?{phone_number:phone}:{}),...(p&&p.first_name?{first_name:p.first_name}:{}),...(p&&p.last_name?{last_name:p.last_name}:{}),subscriptions:subs,properties:klProps(p)};
   const r=await fetch("https://a.klaviyo.com/client/subscriptions/?company_id="+KL_CO,{method:"POST",headers:{"content-type":"application/json",revision:"2026-07-15"},
     body:JSON.stringify({data:{type:"subscription",attributes:{custom_source:"PMN+ Account",profile:{data:{type:"profile",attributes:attrs}}},relationships:{list:{data:{type:"list",id:KL_LIST}}}}})});
   if(!(r.status===202||r.ok))throw new Error("klaviyo "+r.status)}
 function klIdentify(p){kl("identify",{email:user.email,...(p&&p.first_name?{first_name:p.first_name}:{}),...(p&&p.last_name?{last_name:p.last_name}:{}),...klProps(p)})}
 async function klSync(p){klIdentify(p);
   const key="pmn_kl_acct_"+user.id;if(store.get(key))return;
-  if(p&&p.marketing_opt_in!==false&&store.get("pmn_optin")!=="0"){try{await klSubscribe(p);store.set(key,"1");if(!store.get("pmn_code"))store.set("pmn_code","WELCOME10")}catch(e){console.warn(e)}}
+  const wantEmail=!!(p&&p.marketing_opt_in!==false&&store.get("pmn_optin")!=="0");
+  const phone=store.get("pmn_phone")||"",wantSms=store.get("pmn_sms")==="1"&&!!phone;
+  if(wantEmail||wantSms){try{await klSubscribe(p,wantEmail,wantSms,phone);store.set(key,"1");if(wantEmail&&!store.get("pmn_code"))store.set("pmn_code","WELCOME10")}catch(e){console.warn(e)}}
   else store.set(key,"0")}
 
 /* ---------- account ---------- */

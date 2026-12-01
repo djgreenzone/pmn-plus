@@ -783,6 +783,7 @@ $("pTeam").onclick=()=>{const c=PDP.current(),t=BY[c]?BY[c].team:"tonga";documen
     b.setAttribute("aria-label",`${cardTitle(p)}, ${p.colourName}, ${SALE?`was ${money(p.price)}, now ${money(salePx(p.price))}`:money(p.price)}${BADGE[p.id]?", "+BADGE[p.id].toLowerCase():""}`);queueMicrotask(()=>decorate(b,p));
     pmnNav(b,()=>PDP.open(p.id,b.querySelector("img"),"home"));return b};
   BEST.map(id=>BY[id]).filter(Boolean).forEach(p=>$("hRail").append(card(p,"card")));
+  ["mmt-snapback","toa-snapback"].map(id=>BY[id]).filter(Boolean).forEach(p=>$("naRail").append(card(p,"card")));
   // full grid of every piece, with quick filters
   const hg=$("hGridEl"),hc=$("hChips");let hf="all";
   const hgrid=()=>{hg.innerHTML="";const L=PRODUCTS.filter(p=>hf==="all"||p.kind===hf||p.team===hf);L.forEach(p=>hg.append(card(p,"gcard hcard")));$("hGridN").textContent=L.length+(L.length===1?" piece":" pieces")};
@@ -799,6 +800,7 @@ $("pTeam").onclick=()=>{const c=PDP.current(),t=BY[c]?BY[c].team:"tonga";documen
     v.addEventListener("error",()=>v.remove());
     new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting?v.play().catch(()=>{}):v.pause()),{threshold:.15}).observe(v)})();
   $("hAll").onclick=()=>Coll.open("all");
+  $("hNewAll").onclick=()=>Coll.open("all");
   document.querySelectorAll("[data-coll]").forEach(b=>b.onclick=e=>{e.preventDefault();Coll.open(b.dataset.coll,b.dataset.f)});
   $("signup").addEventListener("submit",e=>{e.preventDefault();const v=$("suEmail").value.trim(),ok=/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v);
     const ph=$("suPhone").value.replace(/\D/g,""),phOk=!ph||ph.length===10||(ph.length===11&&ph[0]==="1");
@@ -1017,7 +1019,7 @@ if(HLIVE)Hero.init();
 {const h=new URLSearchParams(location.search).get("hero");if(h&&PRODUCTS.some(p=>p.id===h)){Hero.jumpTo(h);history.replaceState(null,"",location.pathname+location.hash)}}
 $("arcPrev").onclick=()=>Hero.step(-1);$("arcNext").onclick=()=>Hero.step(1);
 /* desktop rail arrows: scroll by a page of cards */
-document.querySelectorAll("#hRail,#hHatRail,#hPmnRail,#pAlso,#hSamoaRail,#hTongaRail").forEach(r=>{const w=document.createElement("div");w.className="rail-wrap"+(r.classList.contains("big-rail")?" big-wrap":"");r.parentNode.insertBefore(w,r);w.append(r);
+document.querySelectorAll("#naRail,#hRail,#hHatRail,#hPmnRail,#pAlso,#hSamoaRail,#hTongaRail").forEach(r=>{const w=document.createElement("div");w.className="rail-wrap"+(r.classList.contains("big-rail")?" big-wrap":"");r.parentNode.insertBefore(w,r);w.append(r);
   const mk=(cls,d,label,path)=>{const b=document.createElement("button");b.type="button";b.className="rail-btn "+cls;b.setAttribute("aria-label",label);b.innerHTML=`<svg viewBox="0 0 24 24"><path d="${path}"></path></svg>`;b.onclick=()=>r.scrollBy({left:d*r.clientWidth*0.9,behavior:reduceMotion?"auto":"smooth"});w.append(b);return b};
   const p=mk("prev",-1,"Scroll left","M15 5l-7 7 7 7"),n=mk("next",1,"Scroll right","M9 5l7 7-7 7");
   const sync=()=>{p.disabled=r.scrollLeft<4;n.disabled=r.scrollLeft+r.clientWidth>=r.scrollWidth-4};

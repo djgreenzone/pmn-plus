@@ -395,6 +395,126 @@ button[disabled]{opacity:.5;cursor:default}
   </div>
 </section>
 
+<style>
+.news{background:#000;color:#fff;padding:clamp(2.2rem,4.5vw,3.8rem) 0;border-top:1px solid var(--line)}
+.news-grid{display:grid;gap:clamp(1.4rem,2.4vw,2.2rem);grid-template-columns:270px minmax(0,1fr) 330px;grid-template-areas:"chart main latest";align-items:start}
+.news-chart{grid-area:chart}.news-main{grid-area:main}.news-latest{grid-area:latest}
+@media(max-width:1080px){.news-grid{grid-template-columns:minmax(0,1fr) 300px;grid-template-areas:"main latest" "chart chart"}}
+@media(max-width:720px){.news-grid{grid-template-columns:1fr;grid-template-areas:"main" "latest" "chart"}}
+.news-colh{font-family:var(--display);font-weight:400;text-transform:uppercase;letter-spacing:.05em;font-size:clamp(1.2rem,2vw,1.55rem);line-height:1;margin:0 0 1rem;display:flex;align-items:baseline;gap:.5rem}
+.news-colh small{font-family:var(--font);font-weight:600;font-size:.68rem;letter-spacing:.12em;color:var(--dim)}
+.news-kick{font-family:var(--display);font-size:.74rem;letter-spacing:.09em;text-transform:uppercase;color:var(--tonga);display:inline-block}
+.news-meta{display:block;color:var(--dim);font-size:.72rem;letter-spacing:.07em;text-transform:uppercase;margin-top:.35rem}
+.news-lead{display:block;text-decoration:none;color:#fff}
+.news-lead-cov{position:relative;aspect-ratio:16/10;border-radius:14px;overflow:hidden;background:#141418}
+.news-lead-cov img{width:100%;height:100%;object-fit:cover;transition:transform .45s cubic-bezier(.2,.7,.2,1)}
+.news-lead:hover .news-lead-cov img{transform:scale(1.03)}
+.news-lead .news-kick{margin-top:.95rem}
+.news-lead-h{font-family:var(--display);font-weight:400;text-transform:uppercase;letter-spacing:.01em;font-size:clamp(1.75rem,3.3vw,2.75rem);line-height:1.02;margin:.45rem 0 0}
+.news-lead:hover .news-lead-h{color:#efeff1}
+.news-under{display:grid;grid-template-columns:1fr 1fr;gap:clamp(1rem,1.8vw,1.5rem);margin-top:1.5rem;padding-top:1.4rem;border-top:1px solid var(--line)}
+@media(max-width:520px){.news-under{grid-template-columns:1fr}}
+.news-card{display:block;text-decoration:none;color:#fff}
+.news-card-cov{position:relative;aspect-ratio:16/10;border-radius:12px;overflow:hidden;background:#141418}
+.news-card-cov img{width:100%;height:100%;object-fit:cover;transition:transform .4s}
+.news-card:hover .news-card-cov img{transform:scale(1.04)}
+.news-card .news-kick{margin-top:.7rem}
+.news-card h4{font-family:var(--font);font-weight:700;font-size:1.02rem;line-height:1.24;margin:.35rem 0 0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.news-list{display:flex;flex-direction:column}
+.news-row{display:grid;grid-template-columns:84px 1fr;gap:.85rem;align-items:center;text-decoration:none;color:#fff;padding:.95rem 0;border-top:1px solid var(--line)}
+.news-row:first-child{border-top:0;padding-top:0}
+.news-row-cov{aspect-ratio:1/1;border-radius:9px;overflow:hidden;background:#141418}
+.news-row-cov img{width:100%;height:100%;object-fit:cover;transition:transform .35s}
+.news-row:hover .news-row-cov img{transform:scale(1.05)}
+.news-row-h{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-weight:600;font-size:.93rem;line-height:1.22}
+.news-row:hover .news-row-h{color:#c9c9cf}
+.news-row .news-kick{font-size:.66rem}
+.news-row .news-meta{margin-top:.3rem;font-size:.68rem}
+.news-chart{border:1px solid var(--line);border-radius:14px;padding:clamp(1rem,1.5vw,1.25rem)}
+.news-chart .news-colh{margin-bottom:.7rem}
+.news-chrow{display:grid;grid-template-columns:26px 44px 1fr;gap:.7rem;align-items:center;text-decoration:none;color:#fff;padding:.62rem 0;border-top:1px solid var(--line)}
+.news-chrow:first-child{border-top:0;padding-top:.15rem}
+.news-rank{font-family:var(--display);font-size:1.3rem;line-height:1;color:var(--dim);text-align:center}
+.news-chcov{aspect-ratio:1/1;border-radius:7px;overflow:hidden;background:linear-gradient(135deg,#1c1c22,#111115);display:grid;place-items:center}
+.news-chcov img{width:100%;height:100%;object-fit:cover}
+.news-chcov svg{width:17px;height:17px;fill:rgba(255,255,255,.4)}
+.news-chtxt{min-width:0}
+.news-song{display:block;font-weight:600;font-size:.9rem;line-height:1.18;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.news-artist{display:block;color:var(--dim);font-size:.75rem;margin-top:.14rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.news-chnote{display:block;margin-top:.85rem;font-size:.68rem;color:var(--dim);letter-spacing:.04em}
+.news-sk{background:linear-gradient(100deg,#141418 30%,#1d1d22 50%,#141418 70%);background-size:200% 100%;animation:sk 1.2s linear infinite}
+</style>
+<section class="news" id="newsSec" aria-label="Latest from PMN+">
+  <div class="wrap">
+    <div class="news-grid">
+      <aside class="news-chart" aria-label="Top 10 Pasifika music chart">
+        <h2 class="news-colh">Top 10 <small>PASIFIKA MUSIC</small></h2>
+        <div id="newsChart"></div>
+        <span class="news-chnote">Chart updates weekly.</span>
+      </aside>
+      <div class="news-main">
+        <div id="newsLead"><div class="news-lead-cov news-sk" style="aspect-ratio:16/10"></div></div>
+        <div class="news-under" id="newsUnder"></div>
+      </div>
+      <aside class="news-latest">
+        <h2 class="news-colh">Latest</h2>
+        <div class="news-list" id="newsList"></div>
+      </aside>
+    </div>
+  </div>
+</section>
+<script>
+(function(){
+  var sec=document.getElementById('newsSec'); if(!sec) return;
+  var esc=function(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]});};
+  var rz=function(u,w){return /^https:\/\/zacfssfjlmixnqhjuoed\.supabase\.co\/storage\/v1\/object\/public\//.test(u||'')?'/_vercel/image?url='+encodeURIComponent(u)+'&w='+w+'&q=72':(u||'');};
+  var fmt=function(s){var d=new Date(s);return isNaN(d)?'':d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'}).toUpperCase();};
+  var SP="/stories/";
+  var img=function(u,w,alt){return u?'<img src="'+esc(rz(u,w))+'" alt="'+esc(alt)+'" loading="lazy" decoding="async">':'';};
+  var kick=function(c){return c?'<span class="news-kick">'+esc(c)+'</span>':'';};
+  var meta=function(d){return d?'<span class="news-meta">'+fmt(d)+'</span>':'';};
+
+  fetch('/assets/content/stories.json',{cache:'no-store'})
+   .then(function(r){return r.ok?r.json():null;})
+   .then(function(list){
+     if(!Array.isArray(list)||!list.length){sec.style.display='none';return;}
+     var items=list.filter(function(p){return p&&p.s;}).sort(function(a,b){return String(b.d||'').localeCompare(String(a.d||''));});
+     if(!items.length){sec.style.display='none';return;}
+     var lead=items[0], under=items.slice(1,3), latest=items.slice(3,11);
+     document.getElementById('newsLead').innerHTML=
+       '<a class="news-lead" href="'+SP+esc(lead.s)+'" aria-label="'+esc(lead.t)+'">'+
+         '<div class="news-lead-cov">'+img(lead.h,1280,lead.t)+'</div>'+
+         kick(lead.c)+'<h3 class="news-lead-h">'+esc(lead.t)+'</h3>'+meta(lead.d)+
+       '</a>';
+     document.getElementById('newsUnder').innerHTML=under.map(function(p){
+       return '<a class="news-card" href="'+SP+esc(p.s)+'" aria-label="'+esc(p.t)+'">'+
+         '<div class="news-card-cov">'+img(p.h,640,p.t)+'</div>'+
+         kick(p.c)+'<h4>'+esc(p.t)+'</h4>'+meta(p.d)+'</a>';
+     }).join('');
+     document.getElementById('newsList').innerHTML=latest.map(function(p){
+       return '<a class="news-row" href="'+SP+esc(p.s)+'" aria-label="'+esc(p.t)+'">'+
+         '<div class="news-row-cov">'+img(p.h,220,p.t)+'</div>'+
+         '<div class="news-row-txt">'+kick(p.c)+'<div class="news-row-h">'+esc(p.t)+'</div>'+meta(p.d)+'</div></a>';
+     }).join('');
+   })
+   .catch(function(){sec.style.display='none';});
+
+  var NOTE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>';
+  fetch('/assets/content/music-chart.json',{cache:'no-store'})
+   .then(function(r){return r.ok?r.json():null;})
+   .then(function(rows){
+     var el=document.getElementById('newsChart'); if(!el)return;
+     if(!Array.isArray(rows)||!rows.length){el.closest('.news-chart').style.display='none';return;}
+     el.innerHTML=rows.slice(0,10).map(function(x,i){
+       var rank=('0'+(x.r||i+1)).slice(-2);
+       var cov='<span class="news-chcov">'+(x.img?'<img src="'+esc(x.img)+'" alt="'+esc(x.t)+'" loading="lazy">':NOTE)+'</span>';
+       var inner='<span class="news-rank">'+rank+'</span>'+cov+'<span class="news-chtxt"><span class="news-song">'+esc(x.t||'')+'</span><span class="news-artist">'+esc(x.a||'')+'</span></span>';
+       return x.u?'<a class="news-chrow" href="'+esc(x.u)+'">'+inner+'</a>':'<div class="news-chrow">'+inner+'</div>';
+     }).join('');
+   })
+   .catch(function(){var c=document.querySelector('.news-chart');if(c)c.style.display='none';});
+})();
+</script>
 <section class="bf-slide" aria-label="Black Friday sale">
   <div class="wrap"><a href="/shop/?utm_source=home&amp;utm_medium=banner&amp;utm_campaign=bf2026"><picture><source media="(max-width:700px)" srcset="/assets/promo/bf26-wide-sm.webp" width="750" height="250"><img src="/assets/promo/bf26-wide.webp" width="1500" height="500" alt="Black Friday at the PMN+ Shop: up to 30% off. Get all products. For the culture." loading="lazy" decoding="async"></picture></a></div>
 </section>

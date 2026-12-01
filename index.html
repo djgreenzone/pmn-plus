@@ -385,7 +385,7 @@ button[disabled]{opacity:.5;cursor:default}
 .news{background:#000;color:#fff;padding:clamp(2.2rem,4.5vw,3.8rem) 0}
 .news-head{font-family:var(--display);font-weight:400;text-transform:uppercase;letter-spacing:.04em;font-size:clamp(1.6rem,3vw,2.3rem);line-height:1;margin:0 0 clamp(1.25rem,2.3vw,1.8rem)}
 .news-grid{display:grid;gap:clamp(1.4rem,2.4vw,2.2rem);grid-template-columns:270px minmax(0,1fr) 330px;grid-template-areas:"chart main latest";align-items:start}
-.news-promo{grid-area:chart}.news-main{grid-area:main}.news-latest{grid-area:latest}
+.news-chart{grid-area:chart}.news-main{grid-area:main}.news-latest{grid-area:latest}
 @media(max-width:1080px){.news-grid{grid-template-columns:minmax(0,1fr) 300px;grid-template-areas:"main latest" "chart chart"}}
 @media(max-width:720px){.news-grid{grid-template-columns:1fr;grid-template-areas:"main" "latest" "chart"}}
 .news-colh{font-family:var(--display);font-weight:400;text-transform:uppercase;letter-spacing:.05em;font-size:clamp(1.2rem,2vw,1.55rem);line-height:1;margin:0 0 1rem;display:flex;align-items:baseline;gap:.5rem}
@@ -417,23 +417,38 @@ button[disabled]{opacity:.5;cursor:default}
 .news-row:hover .news-row-h{color:#c9c9cf}
 .news-row .news-kick{font-size:.66rem}
 .news-row .news-meta{margin-top:.3rem;font-size:.68rem}
-.news-promo{grid-area:chart;position:relative;overflow:hidden;border:1px solid var(--line);border-radius:16px;background:radial-gradient(130% 80% at 50% 0,#17171c 0,#050506 72%);padding:clamp(1.8rem,2.6vw,2.4rem) clamp(1.2rem,2vw,1.6rem);text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center}
-.news-promo-h{font-family:var(--display);font-weight:400;text-transform:uppercase;letter-spacing:.02em;line-height:.97;font-size:clamp(1.75rem,2.3vw,2.25rem);margin:0}
-.news-promo-logo{width:clamp(96px,9vw,124px);height:auto;margin:clamp(1.4rem,2.6vw,2rem) 0 clamp(1.1rem,2.2vw,1.5rem);filter:drop-shadow(0 10px 30px rgba(0,0,0,.6))}
-.news-promo-sub{color:var(--dim);font-size:.9rem;line-height:1.42;margin:0 auto 1.4rem;max-width:24ch}
-.news-promo-cta{display:inline-block;background:#fff;color:#000;font-family:var(--display);font-size:1.08rem;letter-spacing:.05em;text-transform:uppercase;text-decoration:none;padding:.74rem 2.3rem;border-radius:999px;transition:transform .15s,background .15s}
-.news-promo-cta:hover{transform:translateY(-1px);background:#ececec}
+.news-chart{grid-area:chart;align-self:start;border:1px solid var(--line);border-radius:16px;background:radial-gradient(130% 80% at 50% 0,#141418 0,#050506 72%);padding:clamp(1.1rem,1.8vw,1.5rem) clamp(1rem,1.6vw,1.3rem)}
+.news-chart .news-colh{margin:0 0 .3rem}
+.chart{list-style:none;margin:.5rem 0 0;padding:0}
+.chart li{display:grid;grid-template-columns:34px 1fr;gap:.7rem;align-items:baseline;padding:.72rem 0;border-top:1px solid var(--line)}
+.chart li:first-child{border-top:0;padding-top:.2rem}
+.chart-rank{font-family:var(--display);font-size:1.5rem;line-height:1;color:#22c5c5;text-align:center;font-variant-numeric:tabular-nums}
+.chart li:first-child .chart-rank{font-size:1.95rem}
+.chart-info{min-width:0}
+.chart-song{display:block;font-weight:600;font-size:.92rem;line-height:1.2}
+.chart-art{display:block;color:var(--dim);font-size:.78rem;margin-top:.12rem;line-height:1.25}
+.news-chnote{display:block;margin-top:.9rem;font-size:.68rem;color:var(--dim);letter-spacing:.04em}
 .news-sk{background:linear-gradient(100deg,#141418 30%,#1d1d22 50%,#141418 70%);background-size:200% 100%;animation:sk 1.2s linear infinite}
 </style>
 <section class="news" id="newsSec" aria-label="Top stories from PMN+">
   <div class="wrap">
     <h2 class="news-head">Top Stories</h2>
     <div class="news-grid">
-      <aside class="news-promo" aria-label="Subscribe to PMN+">
-        <h2 class="news-promo-h">For the culture.<br>By the culture.</h2>
-        <img class="news-promo-logo" src="/shop/brand/pmn-plus-logo-white.svg" alt="PMN+ Polynesian Music Network Plus" width="124" height="134" loading="lazy" decoding="async">
-        <p class="news-promo-sub">Pasifika music, sports and culture — straight from the source.</p>
-        <a class="news-promo-cta" href="/account">Subscribe</a>
+      <aside class="news-chart" aria-label="PMN+ Top 10 music chart">
+        <h2 class="news-colh">Top 10 <small>PASIFIKA MUSIC</small></h2>
+        <ol class="chart">
+          <li><span class="chart-rank">1</span><span class="chart-info"><span class="chart-song">Hoki Mai Rā Koe</span><span class="chart-art">Stan Walker × Te Wehi</span></span></li>
+          <li><span class="chart-rank">2</span><span class="chart-info"><span class="chart-song">No Fefe</span><span class="chart-art">Revus × Wayno</span></span></li>
+          <li><span class="chart-rank">3</span><span class="chart-info"><span class="chart-song">The Blessed Life</span><span class="chart-art">Jansen Opiana</span></span></li>
+          <li><span class="chart-rank">4</span><span class="chart-info"><span class="chart-song">Love My Lonely</span><span class="chart-art">Dinah Jane</span></span></li>
+          <li><span class="chart-rank">5</span><span class="chart-info"><span class="chart-song">ʻOfa Moe Manako</span><span class="chart-art">K'Nova</span></span></li>
+          <li><span class="chart-rank">6</span><span class="chart-info"><span class="chart-song">Deserve You</span><span class="chart-art">Johnny Suite ft. Fia × Chante</span></span></li>
+          <li><span class="chart-rank">7</span><span class="chart-info"><span class="chart-song">Siva Samoa 2k26 Remix</span><span class="chart-art">Wayno</span></span></li>
+          <li><span class="chart-rank">8</span><span class="chart-info"><span class="chart-song">Thru The Fire</span><span class="chart-art">Wavvy × Topshakaz</span></span></li>
+          <li><span class="chart-rank">9</span><span class="chart-info"><span class="chart-song">Test My Luck</span><span class="chart-art">Lelz × Ooklah the Moc</span></span></li>
+          <li><span class="chart-rank">10</span><span class="chart-info"><span class="chart-song">Still Burning</span><span class="chart-art">Son &amp; Water</span></span></li>
+        </ol>
+        <span class="news-chnote">Updated weekly.</span>
       </aside>
       <div class="news-main">
         <div id="newsLead"><div class="news-lead-cov news-sk" style="aspect-ratio:16/10"></div></div>

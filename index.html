@@ -395,8 +395,13 @@ button[disabled]{opacity:.5;cursor:default}
   </div>
 </section>
 
+<section class="bf-slide" aria-label="Black Friday sale">
+  <div class="wrap"><a href="/shop/?utm_source=home&amp;utm_medium=banner&amp;utm_campaign=bf2026"><picture><source media="(max-width:700px)" srcset="/assets/promo/bf26-wide-sm.webp" width="750" height="250"><img src="/assets/promo/bf26-wide.webp" width="1500" height="500" alt="Black Friday at the PMN+ Shop: up to 30% off. Get all products. For the culture." loading="lazy" decoding="async"></picture></a></div>
+</section>
+
 <style>
-.news{background:#000;color:#fff;padding:clamp(2.2rem,4.5vw,3.8rem) 0;border-top:1px solid var(--line)}
+.news{background:#000;color:#fff;padding:clamp(2.2rem,4.5vw,3.8rem) 0}
+.news-head{font-family:var(--display);font-weight:400;text-transform:uppercase;letter-spacing:.04em;font-size:clamp(1.6rem,3vw,2.3rem);line-height:1;margin:0 0 clamp(1.25rem,2.3vw,1.8rem)}
 .news-grid{display:grid;gap:clamp(1.4rem,2.4vw,2.2rem);grid-template-columns:270px minmax(0,1fr) 330px;grid-template-areas:"chart main latest";align-items:start}
 .news-promo{grid-area:chart}.news-main{grid-area:main}.news-latest{grid-area:latest}
 @media(max-width:1080px){.news-grid{grid-template-columns:minmax(0,1fr) 300px;grid-template-areas:"main latest" "chart chart"}}
@@ -438,8 +443,9 @@ button[disabled]{opacity:.5;cursor:default}
 .news-promo-cta:hover{transform:translateY(-1px);background:#ececec}
 .news-sk{background:linear-gradient(100deg,#141418 30%,#1d1d22 50%,#141418 70%);background-size:200% 100%;animation:sk 1.2s linear infinite}
 </style>
-<section class="news" id="newsSec" aria-label="Latest from PMN+">
+<section class="news" id="newsSec" aria-label="Top stories from PMN+">
   <div class="wrap">
+    <h2 class="news-head">Top Stories</h2>
     <div class="news-grid">
       <aside class="news-promo" aria-label="Subscribe to PMN+">
         <h2 class="news-promo-h">For the culture.<br>By the culture.</h2>
@@ -496,9 +502,6 @@ button[disabled]{opacity:.5;cursor:default}
 
 })();
 </script>
-<section class="bf-slide" aria-label="Black Friday sale">
-  <div class="wrap"><a href="/shop/?utm_source=home&amp;utm_medium=banner&amp;utm_campaign=bf2026"><picture><source media="(max-width:700px)" srcset="/assets/promo/bf26-wide-sm.webp" width="750" height="250"><img src="/assets/promo/bf26-wide.webp" width="1500" height="500" alt="Black Friday at the PMN+ Shop: up to 30% off. Get all products. For the culture." loading="lazy" decoding="async"></picture></a></div>
-</section>
 
 <section class="wyr" id="reppin" aria-labelledby="wyrH">
   <div class="wrap">

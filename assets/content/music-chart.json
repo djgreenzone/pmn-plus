@@ -1,0 +1,88 @@
+{
+  "week": "December 1, 2026",
+  "playlist": "",
+  "playlistEmbed": "",
+  "note": "Edit this file weekly: reorder tracks, set move (new/up/down/same), add art (cover image URL) and url (Spotify track link). Set playlist (Spotify playlist URL) + playlistEmbed (https://open.spotify.com/embed/playlist/ID?utm_source=generator&theme=0) to turn on the Listen button and the player.",
+  "tracks": [
+    {
+      "rank": 1,
+      "title": "Hoki Mai Rā Koe",
+      "artist": "Stan Walker × Te Wehi",
+      "move": "new",
+      "art": "",
+      "url": ""
+    },
+    {
+      "rank": 2,
+      "title": "No Fefe",
+      "artist": "Revus × Wayno",
+      "move": "new",
+      "art": "",
+      "url": ""
+    },
+    {
+      "rank": 3,
+      "title": "The Blessed Life",
+      "artist": "Jansen Opiana",
+      "move": "new",
+      "art": "",
+      "url": ""
+    },
+    {
+      "rank": 4,
+      "title": "Love My Lonely",
+      "artist": "Dinah Jane",
+      "move": "new",
+      "art": "",
+      "url": ""
+    },
+    {
+      "rank": 5,
+      "title": "ʻOfa Moe Manako",
+      "artist": "K'Nova",
+      "move": "new",
+      "art": "",
+      "url": ""
+    },
+    {
+      "rank": 6,
+      "title": "Deserve You",
+      "artist": "Johnny Suite ft. Fia × Chante",
+      "move": "new",
+      "art": "",
+      "url": ""
+    },
+    {
+      "rank": 7,
+      "title": "Siva Samoa 2k26 Remix",
+      "artist": "Wayno",
+      "move": "new",
+      "art": "",
+      "url": ""
+    },
+    {
+      "rank": 8,
+      "title": "Thru The Fire",
+      "artist": "Wavvy × Topshakaz",
+      "move": "new",
+      "art": "",
+      "url": ""
+    },
+    {
+      "rank": 9,
+      "title": "Test My Luck",
+      "artist": "Lelz × Ooklah the Moc",
+      "move": "new",
+      "art": "",
+      "url": ""
+    },
+    {
+      "rank": 10,
+      "title": "Still Burning",
+      "artist": "Son & Water",
+      "move": "new",
+      "art": "",
+      "url": ""
+    }
+  ]
+}

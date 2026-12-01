@@ -420,7 +420,12 @@ button[disabled]{opacity:.5;cursor:default}
 .news-chart{grid-area:chart;align-self:start;border:1px solid var(--line);border-radius:16px;background:radial-gradient(130% 80% at 50% 0,#141418 0,#050506 72%);padding:clamp(1.1rem,1.8vw,1.5rem) clamp(1rem,1.6vw,1.3rem)}
 .news-chart .news-colh{margin:0 0 .3rem}
 .chart{list-style:none;margin:.5rem 0 0;padding:0}
-.chart li{display:grid;grid-template-columns:34px 1fr;gap:.7rem;align-items:baseline;padding:.72rem 0;border-top:1px solid var(--line)}
+.chart li{display:grid;grid-template-columns:34px 1fr 34px;gap:.7rem;align-items:center;padding:.72rem 0;border-top:1px solid var(--line)}
+.chart-move{display:inline-block;font-family:var(--display);font-size:.6rem;letter-spacing:.05em;padding:.02em .4em;border-radius:3px;vertical-align:middle;margin-left:.4rem;line-height:1.5}
+.chart-move.new{background:var(--accent);color:#042c2b}
+.chart-play{width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.07);display:grid;place-items:center;color:#fff;text-decoration:none;transition:background .15s,color .15s}
+.chart-play:hover{background:#1DB954;color:#04140a}
+.chart-play svg{width:12px;height:12px;fill:currentColor}
 .chart li:first-child{border-top:0;padding-top:.2rem}
 .chart-rank{font-family:var(--display);font-size:1.5rem;line-height:1;color:#22c5c5;text-align:center;font-variant-numeric:tabular-nums}
 .chart li:first-child .chart-rank{font-size:1.95rem}
@@ -436,19 +441,8 @@ button[disabled]{opacity:.5;cursor:default}
     <div class="news-grid">
       <aside class="news-chart" aria-label="PMN+ Top 10 music chart">
         <h2 class="news-colh">Top 10 <small>PASIFIKA MUSIC</small></h2>
-        <ol class="chart">
-          <li><span class="chart-rank">1</span><span class="chart-info"><span class="chart-song">Hoki Mai Rā Koe</span><span class="chart-art">Stan Walker × Te Wehi</span></span></li>
-          <li><span class="chart-rank">2</span><span class="chart-info"><span class="chart-song">No Fefe</span><span class="chart-art">Revus × Wayno</span></span></li>
-          <li><span class="chart-rank">3</span><span class="chart-info"><span class="chart-song">The Blessed Life</span><span class="chart-art">Jansen Opiana</span></span></li>
-          <li><span class="chart-rank">4</span><span class="chart-info"><span class="chart-song">Love My Lonely</span><span class="chart-art">Dinah Jane</span></span></li>
-          <li><span class="chart-rank">5</span><span class="chart-info"><span class="chart-song">ʻOfa Moe Manako</span><span class="chart-art">K'Nova</span></span></li>
-          <li><span class="chart-rank">6</span><span class="chart-info"><span class="chart-song">Deserve You</span><span class="chart-art">Johnny Suite ft. Fia × Chante</span></span></li>
-          <li><span class="chart-rank">7</span><span class="chart-info"><span class="chart-song">Siva Samoa 2k26 Remix</span><span class="chart-art">Wayno</span></span></li>
-          <li><span class="chart-rank">8</span><span class="chart-info"><span class="chart-song">Thru The Fire</span><span class="chart-art">Wavvy × Topshakaz</span></span></li>
-          <li><span class="chart-rank">9</span><span class="chart-info"><span class="chart-song">Test My Luck</span><span class="chart-art">Lelz × Ooklah the Moc</span></span></li>
-          <li><span class="chart-rank">10</span><span class="chart-info"><span class="chart-song">Still Burning</span><span class="chart-art">Son &amp; Water</span></span></li>
-        </ol>
-        <span class="news-chnote">Updated weekly.</span>
+        <ol class="chart" id="homeChart"></ol>
+        <a class="news-chnote" href="/charts" style="text-decoration:none">Updated weekly · See the full Top 10 →</a>
       </aside>
       <div class="news-main">
         <div id="newsLead"><div class="news-lead-cov news-sk" style="aspect-ratio:16/10"></div></div>
@@ -883,6 +877,23 @@ const go=()=>setTimeout(()=>{v.src=innerWidth>=1100?'/assets/home/home-hero-bg-1
 v.play().then(()=>v.classList.add('on')).catch(()=>{});
 v.addEventListener('playing',()=>v.classList.add('on'),{once:true})},1200);
 document.readyState==='complete'?go():addEventListener('load',go,{once:true})})();
+</script>
+<script>
+(function(){
+  var ol=document.getElementById('homeChart'); if(!ol) return;
+  var PLAY='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
+  var esc=function(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});};
+  var badge=function(m){return (m||'')==='new'?'<span class="chart-move new">NEW</span>':'';};
+  fetch('/assets/content/music-chart.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(d){
+    if(!d||!Array.isArray(d.tracks)) return;
+    ol.innerHTML=d.tracks.map(function(x){
+      return '<li><span class="chart-rank">'+x.rank+'</span>'+
+        '<span class="chart-info"><span class="chart-song">'+esc(x.title)+badge(x.move)+'</span>'+
+        '<span class="chart-art">'+esc(x.artist)+'</span></span>'+
+        '<a class="chart-play" href="/charts" aria-label="Play '+esc(x.title)+'">'+PLAY+'</a></li>';
+    }).join('');
+  }).catch(function(){});
+})();
 </script>
 </body>
 </html>

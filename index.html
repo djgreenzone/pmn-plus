@@ -398,7 +398,7 @@ button[disabled]{opacity:.5;cursor:default}
 <style>
 .news{background:#000;color:#fff;padding:clamp(2.2rem,4.5vw,3.8rem) 0;border-top:1px solid var(--line)}
 .news-grid{display:grid;gap:clamp(1.4rem,2.4vw,2.2rem);grid-template-columns:270px minmax(0,1fr) 330px;grid-template-areas:"chart main latest";align-items:start}
-.news-chart{grid-area:chart}.news-main{grid-area:main}.news-latest{grid-area:latest}
+.news-promo{grid-area:chart}.news-main{grid-area:main}.news-latest{grid-area:latest}
 @media(max-width:1080px){.news-grid{grid-template-columns:minmax(0,1fr) 300px;grid-template-areas:"main latest" "chart chart"}}
 @media(max-width:720px){.news-grid{grid-template-columns:1fr;grid-template-areas:"main" "latest" "chart"}}
 .news-colh{font-family:var(--display);font-weight:400;text-transform:uppercase;letter-spacing:.05em;font-size:clamp(1.2rem,2vw,1.55rem);line-height:1;margin:0 0 1rem;display:flex;align-items:baseline;gap:.5rem}
@@ -430,27 +430,22 @@ button[disabled]{opacity:.5;cursor:default}
 .news-row:hover .news-row-h{color:#c9c9cf}
 .news-row .news-kick{font-size:.66rem}
 .news-row .news-meta{margin-top:.3rem;font-size:.68rem}
-.news-chart{border:1px solid var(--line);border-radius:14px;padding:clamp(1rem,1.5vw,1.25rem)}
-.news-chart .news-colh{margin-bottom:.7rem}
-.news-chrow{display:grid;grid-template-columns:26px 44px 1fr;gap:.7rem;align-items:center;text-decoration:none;color:#fff;padding:.62rem 0;border-top:1px solid var(--line)}
-.news-chrow:first-child{border-top:0;padding-top:.15rem}
-.news-rank{font-family:var(--display);font-size:1.3rem;line-height:1;color:var(--dim);text-align:center}
-.news-chcov{aspect-ratio:1/1;border-radius:7px;overflow:hidden;background:linear-gradient(135deg,#1c1c22,#111115);display:grid;place-items:center}
-.news-chcov img{width:100%;height:100%;object-fit:cover}
-.news-chcov svg{width:17px;height:17px;fill:rgba(255,255,255,.4)}
-.news-chtxt{min-width:0}
-.news-song{display:block;font-weight:600;font-size:.9rem;line-height:1.18;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.news-artist{display:block;color:var(--dim);font-size:.75rem;margin-top:.14rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.news-chnote{display:block;margin-top:.85rem;font-size:.68rem;color:var(--dim);letter-spacing:.04em}
+.news-promo{grid-area:chart;position:relative;overflow:hidden;border:1px solid var(--line);border-radius:16px;background:radial-gradient(130% 80% at 50% 0,#17171c 0,#050506 72%);padding:clamp(1.8rem,2.6vw,2.4rem) clamp(1.2rem,2vw,1.6rem);text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.news-promo-h{font-family:var(--display);font-weight:400;text-transform:uppercase;letter-spacing:.02em;line-height:.97;font-size:clamp(1.75rem,2.3vw,2.25rem);margin:0}
+.news-promo-logo{width:clamp(96px,9vw,124px);height:auto;margin:clamp(1.4rem,2.6vw,2rem) 0 clamp(1.1rem,2.2vw,1.5rem);filter:drop-shadow(0 10px 30px rgba(0,0,0,.6))}
+.news-promo-sub{color:var(--dim);font-size:.9rem;line-height:1.42;margin:0 auto 1.4rem;max-width:24ch}
+.news-promo-cta{display:inline-block;background:#fff;color:#000;font-family:var(--display);font-size:1.08rem;letter-spacing:.05em;text-transform:uppercase;text-decoration:none;padding:.74rem 2.3rem;border-radius:999px;transition:transform .15s,background .15s}
+.news-promo-cta:hover{transform:translateY(-1px);background:#ececec}
 .news-sk{background:linear-gradient(100deg,#141418 30%,#1d1d22 50%,#141418 70%);background-size:200% 100%;animation:sk 1.2s linear infinite}
 </style>
 <section class="news" id="newsSec" aria-label="Latest from PMN+">
   <div class="wrap">
     <div class="news-grid">
-      <aside class="news-chart" aria-label="Top 10 Pasifika music chart">
-        <h2 class="news-colh">Top 10 <small>PASIFIKA MUSIC</small></h2>
-        <div id="newsChart"></div>
-        <span class="news-chnote">Chart updates weekly.</span>
+      <aside class="news-promo" aria-label="Subscribe to PMN+">
+        <h2 class="news-promo-h">For the culture.<br>By the culture.</h2>
+        <img class="news-promo-logo" src="/shop/brand/pmn-plus-logo-white.svg" alt="PMN+ Polynesian Music Network Plus" width="124" height="134" loading="lazy" decoding="async">
+        <p class="news-promo-sub">Pasifika music, sports and culture — straight from the source.</p>
+        <a class="news-promo-cta" href="/account">Subscribe</a>
       </aside>
       <div class="news-main">
         <div id="newsLead"><div class="news-lead-cov news-sk" style="aspect-ratio:16/10"></div></div>
@@ -499,20 +494,6 @@ button[disabled]{opacity:.5;cursor:default}
    })
    .catch(function(){sec.style.display='none';});
 
-  var NOTE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>';
-  fetch('/assets/content/music-chart.json',{cache:'no-store'})
-   .then(function(r){return r.ok?r.json():null;})
-   .then(function(rows){
-     var el=document.getElementById('newsChart'); if(!el)return;
-     if(!Array.isArray(rows)||!rows.length){el.closest('.news-chart').style.display='none';return;}
-     el.innerHTML=rows.slice(0,10).map(function(x,i){
-       var rank=('0'+(x.r||i+1)).slice(-2);
-       var cov='<span class="news-chcov">'+(x.img?'<img src="'+esc(x.img)+'" alt="'+esc(x.t)+'" loading="lazy">':NOTE)+'</span>';
-       var inner='<span class="news-rank">'+rank+'</span>'+cov+'<span class="news-chtxt"><span class="news-song">'+esc(x.t||'')+'</span><span class="news-artist">'+esc(x.a||'')+'</span></span>';
-       return x.u?'<a class="news-chrow" href="'+esc(x.u)+'">'+inner+'</a>':'<div class="news-chrow">'+inner+'</div>';
-     }).join('');
-   })
-   .catch(function(){var c=document.querySelector('.news-chart');if(c)c.style.display='none';});
 })();
 </script>
 <section class="bf-slide" aria-label="Black Friday sale">

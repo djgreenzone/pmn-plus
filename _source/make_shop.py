@@ -157,9 +157,9 @@ s=_re.sub(r'<meta name="description" content="[^"]*">','<meta name="description"
 open(sys.argv[1],'w').write(s)
 print('og ok')
 
-# ---------- HIDE: products not yet in Shopify (curved-bill snapbacks) ----------
+# ---------- HIDE: products not yet in Shopify ----------
 import re as _re, json as _json
-HIDE=["mmt-snapback","toa-snapback"]
+HIDE=[]
 s=open(sys.argv[1]).read()
 def rep(a,b,n=1):
     global s

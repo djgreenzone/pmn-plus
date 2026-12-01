@@ -12,8 +12,8 @@ const SHOPIFY_MAP={
   "mmt-silver-blackout":["mmt-silver-blackout","Black"],"toa-silver-blackout":["toa-samoa-silver-blackout","Black"],
   "mmt-trucker":["tonga-trucker-snapback",null],"toa-trucker":["samoa-trucker-snapback",null],
   "pmn-tee":["pmn-tee","Black"],"pmn-trucker":["pmn-retro-trucker-hat-blk",null],"pmn-dad-hat":["pmn-classic-dad-hat-khaki",null],
-  "mmt-hp-snapback":["toa-samoa-snapback-red-wht",null],"toa-hp-snapback":["toa-samoa-snapback-nvy-wht",null]
-  /* add when published: mmt-snapback, toa-snapback (curved bill) */
+  "mmt-hp-snapback":["toa-samoa-snapback-red-wht",null],"toa-hp-snapback":["toa-samoa-snapback-nvy-wht",null],
+  "mmt-snapback":["mate-maa-tonga-snapback-red",null],"toa-snapback":["toa-samoa-snapback-royal",null]
 };
 /* sold out on the site regardless of Shopify stock */
 var SOLD=new Set(["toa-hp-snapback"]);

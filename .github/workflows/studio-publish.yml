@@ -1,0 +1,34 @@
+name: Studio publish -> rebuild stories
+# Fired by PMN+ Studio (repository_dispatch) after a story is published; rebuilds the
+# static story pages from Supabase and commits them to main, which Vercel deploys.
+on:
+  repository_dispatch:
+    types: [studio-publish]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: studio-publish
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - name: Build stories
+        working-directory: _source/content
+        run: python3 build.py
+      - name: Commit and push
+        run: |
+          git config user.name "PMN+ Studio"
+          git config user.email "studio@polynesianmusicnetwork.com"
+          git add -A stories artists digital-magazine sitemap-stories.xml assets/content
+          if git diff --cached --quiet; then echo "nothing changed"; exit 0; fi
+          git commit -m "Studio publish: rebuild stories from Supabase"
+          for i in 1 2 3; do git pull --rebase origin main && git push origin HEAD:main && break || sleep 5; done

@@ -5,6 +5,12 @@ on:
   repository_dispatch:
     types: [studio-publish]
   workflow_dispatch:
+  # Also rebuild when the story renderer itself changes on main, so new output files
+  # (e.g. assets/content/latest.json) exist without waiting for the next Studio publish.
+  # The bot's own push uses GITHUB_TOKEN, which doesn't re-trigger workflows.
+  push:
+    branches: [main]
+    paths: ['_source/content/**']
 permissions:
   contents: write
 concurrency:

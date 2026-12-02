@@ -28,7 +28,11 @@ jobs:
         run: |
           git config user.name "PMN+ Studio"
           git config user.email "studio@polynesianmusicnetwork.com"
-          git add -A stories artists digital-magazine sitemap-stories.xml assets/content
+          git add -A
           if git diff --cached --quiet; then echo "nothing changed"; exit 0; fi
           git commit -m "Studio publish: rebuild stories from Supabase"
-          for i in 1 2 3; do git pull --rebase origin main && git push origin HEAD:main && break || sleep 5; done
+          for i in 1 2 3; do
+            git pull --rebase --autostash origin main && git push origin HEAD:main && exit 0
+            sleep 5
+          done
+          echo "push failed after 3 attempts"; exit 1

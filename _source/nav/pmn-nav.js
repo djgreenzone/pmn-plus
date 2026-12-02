@@ -4,7 +4,7 @@
 window.pnFirst=window.pnFirst||(()=>{const q=[];let on=false;const ev=["pointerdown","keydown","scroll","touchstart","pointermove"];/* pointermove, not mouseover: mouseover also fires when the layout shifts under a still cursor */
   const go=()=>{if(on)return;on=true;ev.forEach(e=>removeEventListener(e,go,{passive:true,capture:true}));q.splice(0).forEach(f=>{try{f()}catch(e){}})};
   ev.forEach(e=>addEventListener(e,go,{passive:true,capture:true}));return f=>on?f():q.push(f)})();
-window.pnImg=window.pnImg||((u,w)=>/^https:\/\/zacfssfjlmixnqhjuoed\.supabase\.co\/storage\/v1\/object\/public\//.test(u||"")?"/_vercel/image?url="+encodeURIComponent(u)+"&w="+w+"&q=72":u);
+window.pnImg=window.pnImg||((u,w)=>/^https:\/\/(zacfssfjlmixnqhjuoed|yftkewrumhfugcuvxmpl)\.supabase\.co\/storage\/v1\/object\/public\//.test(u||"")?"/_vercel/image?url="+encodeURIComponent(u)+"&w="+w+"&q=72":u);
 /* PMN+ site header behaviour (homepage + shop): menu drawer, product search, bag count.
    Built from _source/nav, copied to /assets by make_shop.py */
 (()=>{

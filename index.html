@@ -450,14 +450,14 @@ button[disabled]{opacity:.5;cursor:default}
 (function(){
   var sec=document.getElementById('newsSec'); if(!sec) return;
   var esc=function(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]});};
-  var rz=function(u,w){return /^https:\/\/zacfssfjlmixnqhjuoed\.supabase\.co\/storage\/v1\/object\/public\//.test(u||'')?'/_vercel/image?url='+encodeURIComponent(u)+'&w='+w+'&q=72':(u||'');};
+  var rz=function(u,w){return /^https:\/\/(zacfssfjlmixnqhjuoed|yftkewrumhfugcuvxmpl)\.supabase\.co\/storage\/v1\/object\/public\//.test(u||'')?'/_vercel/image?url='+encodeURIComponent(u)+'&w='+w+'&q=72':(u||'');};
   var fmt=function(s){var d=new Date(s);return isNaN(d)?'':d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'}).toUpperCase();};
   var SP="/stories/";
   var img=function(u,w,alt){return u?'<img src="'+esc(rz(u,w))+'" alt="'+esc(alt)+'" loading="lazy" decoding="async">':'';};
   var kick=function(c){return c?'<span class="news-kick">'+esc(c)+'</span>':'';};
   var meta=function(d){return d?'<span class="news-meta">'+fmt(d)+'</span>':'';};
 
-  fetch('/assets/content/stories.json',{cache:'no-store'})
+  fetch('/assets/content/latest.json',{cache:'no-store'}).then(function(r){return r.ok?r:fetch('/assets/content/stories.json',{cache:'no-store'});})
    .then(function(r){return r.ok?r.json():null;})
    .then(function(list){
      if(!Array.isArray(list)||!list.length){sec.style.display='none';return;}
@@ -801,7 +801,7 @@ let x0=null;lb.addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passi
    .then(r=>r.ok?r.json():null)
    .then(list=>{
      if(!Array.isArray(list)||!list.length){hide();return}
-     const rz=(u,w)=>/^https:\/\/zacfssfjlmixnqhjuoed\.supabase\.co\/storage\/v1\/object\/public\//.test(u||'')?'/_vercel/image?url='+encodeURIComponent(u)+'&w='+w+'&q=72':u;/* full-size Supabase photo -> resized AVIF/WebP (widths in vercel.json "images") */
+     const rz=(u,w)=>/^https:\/\/(zacfssfjlmixnqhjuoed|yftkewrumhfugcuvxmpl)\.supabase\.co\/storage\/v1\/object\/public\//.test(u||'')?'/_vercel/image?url='+encodeURIComponent(u)+'&w='+w+'&q=72':u;/* full-size Supabase photo -> resized AVIF/WebP (widths in vercel.json "images") */
      box.innerHTML=list.map(i=>`<a class="mag-card" href="${MP+esc(i.slug)}" aria-label="Read ${esc(i.title)}"><span class="cov">${i.cover_image_url?`<img src="${esc(rz(i.cover_image_url,640))}" alt="PMN+ ${esc(i.title)} cover" loading="lazy" decoding="async">`:''}</span><b>${esc(i.title)}</b>${i.period_label?`<small>${esc(i.period_label)}</small>`:''}</a>`).join('');
      const prev=document.getElementById('magPrev'),next=document.getElementById('magNext');
      const step=()=>{const c=box.querySelector('.mag-card');return c?c.getBoundingClientRect().width+parseFloat(getComputedStyle(box).columnGap||0):box.clientWidth};
@@ -814,17 +814,17 @@ let x0=null;lb.addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passi
 })();
 </script><script>
 /* Latest stories carousel: newest posts from the static stories feed, with Born From
-   Culture and JuJu pinned to the front. New posts added to stories.json on each content
+   Culture and JuJu pinned to the front. New posts added to latest.json on each content
    build appear here automatically. Arrows + a draggable progress bar signal the scroll. */
 (function(){
   const rail=document.getElementById('stzRail');if(!rail)return;
   const sec=document.getElementById('stories');
   const esc=t=>String(t||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-  const SP="/stories/";const rz=(u,w)=>/^https:\/\/zacfssfjlmixnqhjuoed\.supabase\.co\/storage\/v1\/object\/public\//.test(u||'')?'/_vercel/image?url='+encodeURIComponent(u)+'&w='+w+'&q=72':u;/* full-size Supabase photo -> resized AVIF/WebP (widths in vercel.json "images") */
+  const SP="/stories/";const rz=(u,w)=>/^https:\/\/(zacfssfjlmixnqhjuoed|yftkewrumhfugcuvxmpl)\.supabase\.co\/storage\/v1\/object\/public\//.test(u||'')?'/_vercel/image?url='+encodeURIComponent(u)+'&w='+w+'&q=72':u;/* full-size Supabase photo -> resized AVIF/WebP (widths in vercel.json "images") */
   const hide=()=>{if(sec)sec.style.display='none'};
   const PINS=[],LIMIT=12;
   const fmt=s=>{const d=new Date(s);return isNaN(d)?'':d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'}).toUpperCase()};
-  fetch('/assets/content/stories.json',{cache:'no-store'})
+  fetch('/assets/content/latest.json',{cache:'no-store'}).then(function(r){return r.ok?r:fetch('/assets/content/stories.json',{cache:'no-store'});})
    .then(r=>r.ok?r.json():null)
    .then(list=>{
      if(!Array.isArray(list)||!list.length){hide();return}

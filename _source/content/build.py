@@ -103,7 +103,9 @@ def story_teams(post):
 # Story photos live in Supabase Storage at full size (often 2000px+ JPEGs, the main reason story
 # pages were slow on phones). Vercel's image optimizer serves them resized and as AVIF/WebP;
 # allowed widths and the Supabase host are listed under "images" in vercel.json (keep in sync).
-_SB_MEDIA = SB_URL + "/storage/v1/object/public/"
+# Studio (pmn-studio-live) uploads live in a second Supabase project; both hosts are optimized.
+_SB_MEDIA = (SB_URL + "/storage/v1/object/public/",
+             "https://yftkewrumhfugcuvxmpl.supabase.co/storage/v1/object/public/")
 def img_src(u, w):
     if not u or not u.startswith(_SB_MEDIA):
         return u
@@ -995,6 +997,22 @@ def main():
         })
     out.append(write("assets/content/stories.json",
                      json.dumps(stories_feed, ensure_ascii=False, separators=(",", ":"))))
+    # latest.json — newest stories of every category for the homepage "Top Stories" and
+    # "Latest stories" sections, so anything published in Studio shows there on the next build.
+    # (stories.json above is team-tagged only and stays for the shop team pages.)
+    latest_feed = []
+    for p in newest_posts:
+        if not p.get("hero_image_url"):
+            continue
+        cat = idx["cat"].get(p.get("category_id"), {})
+        latest_feed.append({
+            "s": p["slug"], "t": p["title"], "h": p["hero_image_url"],
+            "d": p.get("published_at") or "", "c": cat.get("name") or "",
+        })
+        if len(latest_feed) >= 40:
+            break
+    out.append(write("assets/content/latest.json",
+                     json.dumps(latest_feed, ensure_ascii=False, separators=(",", ":"))))
     # nav-menu.json — full content feed (all sections, with tags) for the header dropdown image cards
     nav_feed = []
     for p in newest_posts:

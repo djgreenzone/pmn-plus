@@ -594,5 +594,11 @@
       "destination": "/artists/victor-j-sefo",
       "permanent": true
     }
+  ],
+  "rewrites": [
+    {
+      "source": "/stories/:slug",
+      "destination": "https://studio.polynesianmusicnetwork.com/stories/:slug?public=1"
+    }
   ]
 }

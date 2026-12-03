@@ -17,7 +17,7 @@ const ic={
   bag:'<svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>',
   home:'<svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>',
   play:'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.5v5l4.5-2.5z"/></svg>'};
-const LINKS=[["Shop","/shop"],["Stories","/stories"],["Cover Stories","/digital-magazine"],["Music","/stories/music"],["Sports","/stories/sports"],["Culture","/stories/culture"],["Events","/stories/tag/holo-holo"],["Watch","https://www.youtube.com/@polynesianmusicnetwork"]];
+const LINKS=[["Shop","/shop"],["Stories","/stories"],["Charts","/charts",[["Top 10 Music","/charts"],["Top 10 Videos","/top-10-music-videos"]]],["Cover Stories","/digital-magazine"],["Music","/stories/music"],["Sports","/stories/sports"],["Culture","/stories/culture"],["Events","/stories/tag/holo-holo"],["Watch","https://www.youtube.com/@polynesianmusicnetwork"]];
 const onShop=()=>/^\/shop(\/|$)/.test(location.pathname);
 let data=null,loading=null;
 const load=()=>data?Promise.resolve(data):loading||(loading=fetch("/shop/search.json").then(r=>r.json()).then(j=>data=j).catch(()=>data=[]));
@@ -39,14 +39,14 @@ function buildDrawer(){
   scrim=document.createElement("div");scrim.className="pn-scrim";scrim.hidden=true;
   drawer=document.createElement("nav");drawer.className="pn-drawer";drawer.id="pnDrawer";drawer.hidden=true;drawer.setAttribute("aria-label","Menu");
   drawer.innerHTML=`<div class="pn-dh">${LIVE?`<a href="/account">${INI?"My account":"Sign in / Join"} ${ic.chev}</a>`:`<b class="pn-dtitle">Menu</b>`}<button type="button" class="pn-ic pn-dx" aria-label="Close menu">${ic.x}</button></div>
-  <div class="pn-db"><ul class="pn-dl">${LINKS.map(([t,h])=>`<li><a href="${h}"${/^https?:/.test(h)?' target="_blank" rel="noopener"':""}><span>${esc(t)}</span>${ic.chev}</a></li>`).join("")}</ul>
+  <div class="pn-db"><ul class="pn-dl">${LINKS.map(([t,h,sub])=>sub?`<li class="pn-dsub"><button type="button" class="pn-dsb" aria-expanded="false"><span>${esc(t)}</span>${ic.chev}</button><ul>${sub.map(([st,sh])=>`<li><a href="${sh}"><span>${esc(st)}</span></a></li>`).join("")}</ul></li>`:`<li><a href="${h}"${/^https?:/.test(h)?' target="_blank" rel="noopener"':""}><span>${esc(t)}</span>${ic.chev}</a></li>`).join("")}</ul>
   <div class="pn-dsec"><b>Featured</b><div class="pn-feat" id="pnFeat"></div></div>
   <div class="pn-dsec"><b>Game day</b><div class="pn-help"><a href="/rlwc-playlists">RLWC playlists &amp; how to watch</a></div></div>
   <div class="pn-dsec"><b>Help</b><div class="pn-help"><a href="/about">About PMN+</a><a href="/shipping">Shipping</a><a href="/returns">Returns</a><a href="/contact">Contact</a></div></div></div>
   <div class="pn-dt"><a href="/shop" class="${onShop()?"on":""}">${ic.bag}Shop</a><a href="/" class="${location.pathname==="/"?"on":""}">${ic.home}Home</a><a href="${IG}" target="_blank" rel="noopener">${ic.play}Watch</a></div>`;
   document.body.append(scrim,drawer);
   scrim.onclick=closeDrawer;drawer.querySelector(".pn-dx").onclick=closeDrawer;
-  drawer.addEventListener("click",e=>{const a=e.target.closest("a");if(a)go(e,a.getAttribute("href"))});
+  drawer.addEventListener("click",e=>{const b=e.target.closest(".pn-dsb");if(b){const o=b.parentNode.classList.toggle("open");b.setAttribute("aria-expanded",o)}const a=e.target.closest("a");if(a)go(e,a.getAttribute("href"))});
   drawer.addEventListener("keydown",e=>{if(e.key==="Escape")closeDrawer();
     if(e.key==="Tab"){const f=[...drawer.querySelectorAll("a,button")].filter(x=>x.offsetParent);const a=f[0],z=f[f.length-1];
       if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}});

@@ -63,6 +63,11 @@
 .pn-dl a{display:flex;align-items:center;justify-content:space-between;height:62px;font-family:"Bebas Neue",Impact,sans-serif;font-size:27px;letter-spacing:.04em;text-transform:uppercase;line-height:1}
 .pn-dl a:hover{color:rgba(255,255,255,.75)}
 .pn-dl a span{padding-top:3px}
+.pn-dsb{all:unset;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;width:100%;height:62px;cursor:pointer;font-family:"Bebas Neue",Impact,sans-serif;font-size:27px;letter-spacing:.04em;text-transform:uppercase;line-height:1;color:inherit}
+.pn-dsb span{padding-top:3px}.pn-dsb svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
+.pn-dsub.open>.pn-dsb svg{transform:rotate(90deg)}
+.pn-dsub ul{list-style:none;margin:0;padding:0;display:none}.pn-dsub.open ul{display:block}
+.pn-dsub ul a{height:48px;font-size:22px;padding-left:16px;color:rgba(255,255,255,.8)}
 .pn-dsec{margin:14px 22px 0;padding-top:16px;border-top:1px solid rgba(255,255,255,.14)}
 .pn-dsec>b{display:block;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.55);margin-bottom:12px}
 .pn-feat{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}

@@ -26,7 +26,7 @@ ld={"@context":"https://schema.org","@graph":[
   "description":"The PMN+ Hot 10: this week's biggest Pasifika songs. Play every track, see who's #1 and read the stories behind the music. Updated weekly.",
   "inLanguage":"en","dateModified":mod,"isPartOf":{"@type":"WebSite","name":"PMN+","url":D+"/"},
   "publisher":{"@type":"Organization","name":"PMN+ (Polynesian Music Network Plus)","url":D+"/","logo":{"@type":"ImageObject","url":D+"/assets/pmn-logo.png"}},
-  "primaryImageOfPage":{"@type":"ImageObject","url":D+"/assets/og/charts-hot10.jpg","width":1200,"height":630},
+  "primaryImageOfPage":{"@type":"ImageObject","url":D+"/assets/pmn-plus-og-music-culture-tradition-sports.jpg","width":1200,"height":630},
   "mainEntity":{"@id":D+"/charts#list"}},
  {"@type":"ItemList","@id":D+"/charts#list","name":"PMN+ Hot 10","itemListOrder":"https://schema.org/ItemListOrderAscending","numberOfItems":len(T),"itemListElement":items},
  {"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"PMN+","item":D+"/"},{"@type":"ListItem","position":2,"name":"PMN+ Hot 10","item":D+"/charts"}]}]}

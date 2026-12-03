@@ -169,7 +169,7 @@ TOP=V[0]
 TITLE='PMN+ Top 10 Music Videos %d — Best Pasifika Music Videos'%YEAR
 DESC=('The PMN+ Top 10 Music Videos of %d, ranked: %s by %s leads the best Pasifika music videos. Watch every video on PMN+.'%(YEAR,TOP['title'],TOP['artist']))
 if len(DESC)>158: DESC=('The PMN+ Top 10 Music Videos of %d, ranked: the best Pasifika music videos, led by %s. Watch them all on PMN+.'%(YEAR,TOP['title']))
-URL=D+'/top-10-music-videos'; OG=D+'/assets/og/music-videos-top10.jpg'
+URL=D+'/top-10-music-videos'; OG=D+'/assets/pmn-plus-og-music-culture-tradition-sports.jpg'
 ORG={"@type":"Organization","@id":D+"/#org","name":"PMN+ (Polynesian Music Network Plus)","url":D+"/","logo":{"@type":"ImageObject","url":D+"/assets/pmn-logo.png"}}
 def vobj(x):
     o={"@type":"VideoObject","name":"%s — %s"%(x['title'],x['artist']),
@@ -214,12 +214,12 @@ extra_css=MV_CSS+'''
 head=('<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
  '<title>%s</title>\n<meta name="description" content="%s">\n<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">\n<link rel="canonical" href="%s">\n'
  '<meta property="og:site_name" content="PMN+">\n<meta property="og:locale" content="en_US">\n<meta property="og:type" content="website">\n<meta property="og:title" content="%s">\n<meta property="og:description" content="%s">\n<meta property="og:url" content="%s">\n'
- '<meta property="og:image" content="%s">\n<meta property="og:image:secure_url" content="%s">\n<meta property="og:image:type" content="image/jpeg">\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n<meta property="og:image:alt" content="PMN+ Top 10 Music Videos — the best Pasifika music videos of %d">\n'
- '<meta name="twitter:card" content="summary_large_image">\n<meta name="twitter:title" content="%s">\n<meta name="twitter:description" content="%s">\n<meta name="twitter:image" content="%s">\n<meta name="twitter:image:alt" content="PMN+ Top 10 Music Videos">\n'
+ '<meta property="og:image" content="%s">\n<meta property="og:image:secure_url" content="%s">\n<meta property="og:image:type" content="image/jpeg">\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n<meta property="og:image:alt" content="PMN+ logo over Pasifika music, sports and culture scenes: Music, Culture, Tradition, Sports">\n'
+ '<meta name="twitter:card" content="summary_large_image">\n<meta name="twitter:title" content="%s">\n<meta name="twitter:description" content="%s">\n<meta name="twitter:image" content="%s">\n<meta name="twitter:image:alt" content="PMN+ logo over Pasifika music, sports and culture scenes: Music, Culture, Tradition, Sports">\n'
  '<link rel="alternate" type="application/rss+xml" title="PMN+ Stories" href="/stories/feed.xml">\n<script type="application/ld+json">%s</script>\n<meta name="theme-color" content="#000000">\n'
  '<link rel="stylesheet" href="/assets/content/shop-this-story.css">\n<link rel="icon" type="image/png" href="/assets/favicon.png">\n<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">\n'
  '<link rel="preload" as="image" href="/assets/home/home-hero-poster-640.webp" fetchpriority="high">\n<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n<link rel="preconnect" href="https://i.ytimg.com">\n'
- )%(e(TITLE),e(DESC),URL,e(TITLE),e(DESC),URL,OG,OG,YEAR,e(TITLE),e(DESC),OG,json.dumps(ld,ensure_ascii=False,separators=(',',':')))
+ )%(e(TITLE),e(DESC),URL,e(TITLE),e(DESC),URL,OG,OG,e(TITLE),e(DESC),OG,json.dumps(ld,ensure_ascii=False,separators=(',',':')))
 # font links copied from charts
 head+=''.join(re.findall(r'<link rel="preload" as="style" href="https://fonts[^\n]*\n',ch)[:1])
 head+='<style>'+css+extra_css+'</style>\n<link rel="stylesheet" href="/assets/pmn-nav.css?v=620ede5c">\n</head>\n<body>\n'

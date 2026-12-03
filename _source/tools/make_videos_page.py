@@ -193,7 +193,7 @@ ld={"@context":"https://schema.org","@graph":[
  {"@type":"FAQPage","@id":URL+"#faq","mainEntity":[{"@type":"Question","name":q,"acceptedAnswer":{"@type":"Answer","text":a}} for q,a in FAQ]},
  {"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"PMN+","item":D+"/"},{"@type":"ListItem","position":2,"name":"Top 10 Music Videos","item":URL}]}]}
 def _slug(x): return '%d-%s'%(x['rank'],re.sub(r'[^a-z0-9]+','-',x['title'].lower()).strip('-'))
-INTRO=('<p class="mv-intro">The PMN+ editorial team\'s pick of the best Pasifika music videos of %d, from <strong>%s</strong> by %s at number one on down. Press play on any video, then dig into the stories behind the artists. Want songs instead? See the weekly <a href="/charts">PMN+ Hot 10</a>, or browse <a href="/stories/music">more music stories</a>.</p>'%(YEAR,e(TOP['title']),e(TOP['artist'])))
+INTRO=('<p class="mv-intro">The PMN+ editorial team\'s pick of the best Pasifika music videos of %d. Press play on any video, then dig into the stories behind the artists. Want songs instead? See the weekly <a href="/charts">PMN+ Hot 10</a>, or browse <a href="/stories/music">more music stories</a>.</p>'%YEAR)
 GLANCE=('<h2>The %d PMN+ Top 10 Music Videos at a glance</h2><ol class="mv-gl">'%YEAR
  +''.join('<li id="%s"><strong>%s</strong> — %s<span class="mv-gl-m"> · %s%s · <a href="https://www.youtube.com/watch?v=%s" target="_blank" rel="noopener">Watch on YouTube</a></span></li>'%(_slug(x),e(x['title']),e(x['artist']),('Uploaded %s'%_long(x['uploaded'])) if x.get('uploaded') else 'Music video',(' · '+_mmss(x['secs'])) if x.get('secs') else '',x['yt']) for x in V)
  +'</ol>')

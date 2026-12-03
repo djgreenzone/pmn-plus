@@ -2,7 +2,7 @@
   "week": "December 1, 2026",
   "playlist": "",
   "playlistEmbed": "",
-  "note": "Weekly edit: reorder tracks, set move (new/up/down/same). Paste each song's Spotify track link (or ID) into 'spotify' - it plays inside the page and cover art loads automatically (optional 'art' overrides). Songs with no 'spotify' show no play button. 'playlistEmbed' (https://open.spotify.com/embed/playlist/ID) preloads an in-page player on /charts. No Spotify version? Paste a YouTube link in 'youtube' - it plays in-page too (thumbnail used as art).",
+  "note": "Weekly edit: reorder tracks, set move (new/up/down/same). Paste each song's Spotify track link (or ID) into 'spotify' - it plays inside the page and cover art loads automatically (optional 'art' overrides). Songs with no 'spotify' show no play button. spotify.com/embed/playlist/ID) preloads an in-page player on /charts. No Spotify version? Paste a YouTube link in 'youtube' - it plays in-page too (thumbnail used as art).",
   "tracks": [
     {
       "rank": 1,

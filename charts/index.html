@@ -64,10 +64,17 @@ a{color:inherit}
 .cp-badge{display:inline-block;font-family:var(--display);letter-spacing:.08em;text-transform:uppercase;background:var(--accent);color:#042c2b;font-size:.82rem;padding:.25em .9em;border-radius:999px}
 .cp-one-song{font-family:var(--display);text-transform:uppercase;font-weight:400;line-height:.98;font-size:clamp(1.9rem,4.4vw,3.1rem);margin:.5rem 0 .15rem}
 .cp-one-artist{color:var(--dim);font-size:1.05rem}
-.cp-play{display:inline-flex;align-items:center;gap:.5rem;margin-top:1.1rem;background:var(--spotify);color:#04140a;font-family:var(--display);letter-spacing:.05em;text-transform:uppercase;font-size:1rem;border:0;border-radius:999px;padding:.62rem 1.4rem;text-decoration:none;cursor:pointer}
+.cp-play{display:inline-flex;align-items:center;justify-content:center;gap:.55rem;margin-top:1.1rem;background:var(--spotify);color:#04140a;font-family:var(--display);letter-spacing:.05em;text-transform:uppercase;font-size:1rem;border:0;border-radius:999px;padding:.62rem 1.4rem;text-decoration:none;cursor:pointer}
 .cp-play svg{width:16px;height:16px;fill:currentColor}
 .cp-embed{margin:clamp(1.3rem,2.5vw,1.9rem) 0 0}.cp-embed[hidden]{display:none}
-.cp-play,.cp-rowplay{border:0;padding:0;cursor:pointer;font-family:inherit}.cp-list li.is-playing{background:rgba(34,197,197,.08)}
+.cp-play,.cp-rowplay{cursor:pointer}.cp-rowplay{border:0;padding:0}
+.cp-play{line-height:1;white-space:nowrap}.cp-play:hover{filter:brightness(1.08)}
+.cp-list li.is-playing{background:rgba(34,197,197,.08)}
+.cp-rowplay.on{background:var(--spotify);color:#04140a}
+.cp-slot{grid-column:1/-1;margin-top:.8rem}.cp-slot[hidden]{display:none}
+.cp-slot:not([hidden]){animation:cpIn .25s ease}
+.cp-slot iframe{width:100%;border:0;border-radius:12px;display:block}
+@keyframes cpIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
 .cp-embed iframe{width:100%;border:0;border-radius:12px;display:block}
 .cp-list{list-style:none;margin:clamp(1.3rem,2.5vw,1.9rem) 0 0;padding:0;border-top:1px solid var(--line)}
 .cp-list li{display:grid;grid-template-columns:36px 54px minmax(0,1fr) auto;gap:clamp(.55rem,1.4vw,.95rem);align-items:center;padding:.8rem 0;border-bottom:1px solid var(--line)}
@@ -122,7 +129,6 @@ a{color:inherit}
 .cp-mc-t{display:block;font-weight:600;font-size:1.05rem;line-height:1.3;margin-top:.15rem}
 .cp-mc:hover .cp-mc-t{color:#fff;text-decoration:underline;text-underline-offset:3px}
 .cp-mc-d{display:block;color:var(--dim);font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;margin-top:.35rem}
-.cp-shop .sts-head{display:none}
 </style>
 <link rel="stylesheet" href="/assets/pmn-nav.css?v=620ede5c">
 </head>
@@ -141,7 +147,7 @@ a{color:inherit}
     <div class="cp-grid" id="cpRoot">
       <div class="cp-main">
         <article class="cp-one" id="cpOne"><h2 class="cp-one-song">Hoki Mai Rā Koe</h2><p class="cp-one-artist">Stan Walker × Te Wehi</p></article>
-        <div class="cp-embed" id="cpEmbed" hidden><div id="cpEmbedEl"></div></div>
+        
         <ol class="cp-list" id="cpList"><li><span class="cp-rank">2</span><span class="cp-info"><span class="cp-song">No Fefe</span><span class="cp-artist">Revus × Wayno</span></span></li><li><span class="cp-rank">3</span><span class="cp-info"><span class="cp-song">The Blessed Life</span><span class="cp-artist">Jansen Opiana</span></span></li><li><span class="cp-rank">4</span><span class="cp-info"><span class="cp-song">Love My Lonely</span><span class="cp-artist">EDYONTHEBEAT &amp; Dinah Jane</span></span></li><li><span class="cp-rank">5</span><span class="cp-info"><span class="cp-song">Reflection of My Love</span><span class="cp-artist">K&#x27;Nova</span></span></li><li><span class="cp-rank">6</span><span class="cp-info"><span class="cp-song">Deserve You</span><span class="cp-artist">Johnny Suite ft. Fia × Chante</span></span></li><li><span class="cp-rank">7</span><span class="cp-info"><span class="cp-song">Siva Samoa 2K26</span><span class="cp-artist">Wayno</span></span></li><li><span class="cp-rank">8</span><span class="cp-info"><span class="cp-song">Thru The Fire</span><span class="cp-artist">Wavvy × Topshakaz</span></span></li><li><span class="cp-rank">9</span><span class="cp-info"><span class="cp-song">Test My Luck</span><span class="cp-artist">Lelz × Ooklah the Moc</span></span></li><li><span class="cp-rank">10</span><span class="cp-info"><span class="cp-song">Still Burning</span><span class="cp-artist">Son &amp; Water</span></span></li></ol>
       </div>
       <aside class="cp-side">
@@ -150,8 +156,7 @@ a{color:inherit}
         <a class="cp-browse" href="/stories/music">Browse all stories →</a>
       </aside>
     </div>
-    <section class="cp-sec cp-shop" aria-labelledby="cpShopH">
-      <h2 class="cp-sec-h" id="cpShopH">Rep the Culture</h2>
+    <section class="ed-shop cp-shop" aria-label="Shop PMN+ merch">
       <div class="shop-this-story sts-grid" data-products="pmn-tee,pmn-trucker,pmn-dad-hat,toa-oversized,mmt-oversized,toa-player-black"></div>
     </section>
     <section class="cp-sec" aria-labelledby="cpMoreH">
@@ -186,29 +191,44 @@ a{color:inherit}
   var rz=function(u){return /supabase\.co\/storage\/v1\/object\/public\//.test(u||'')?'/_vercel/image?url='+encodeURIComponent(u)+'&w=320&q=72':(u||'');};
   var badge=function(m){m=m||'';return m==='new'?'<span class="cp-move new">NEW</span>':m==='up'?'<span class="cp-move up">▲</span>':m==='down'?'<span class="cp-move down">▼</span>':m==='same'?'<span class="cp-move same">–</span>':'';};
   var tid=function(v){var m=String(v||'').match(/(?:track[\/:])?([A-Za-z0-9]{22})(?![A-Za-z0-9])/);return m?m[1]:'';};
-  var box=document.getElementById('cpEmbed'), boxEl=document.getElementById('cpEmbedEl');
   var yid=function(v){v=String(v||'');var m=v.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([A-Za-z0-9_-]{11})/)||v.match(/^([A-Za-z0-9_-]{11})$/);return m?m[1]:'';};
   var pid=function(x){var s=tid(x.spotify),y=yid(x.youtube);return s||(y?'yt:'+y:'');};
   var artOf=function(x){return x.art||(!tid(x.spotify)&&yid(x.youtube)?'https://i.ytimg.com/vi/'+yid(x.youtube)+'/hqdefault.jpg':'');};
   var YT=function(id){return '<iframe title="YouTube player" src="https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen style="width:100%;aspect-ratio:16/9;border:0;border-radius:12px;display:block"></iframe>';};
-  var ytEl=document.createElement('div'); box.insertBefore(ytEl,boxEl);
-  function sp(){return box.querySelector('iframe[src*="spotify"]');}
-  var ctrl=null,pending='',loading=false,autoplay=false;
-  function mark(id){[].forEach.call(document.querySelectorAll('#cpList li'),function(li){var b=li.querySelector('[data-id]');li.classList.toggle('is-playing',!!id&&!!b&&b.getAttribute('data-id')===id);});}
-  function open(uri,doPlay){
-    box.hidden=false; autoplay=doPlay;
-    if(ctrl){ctrl.loadUri(uri); if(doPlay) ctrl.play(); return;}
-    pending=uri; if(loading) return; loading=true;
-    window.onSpotifyIframeApiReady=function(API){
-      API.createController(boxEl,{uri:pending,width:'100%',height:152},function(c){ctrl=c;c.addListener('ready',function(){if(autoplay)c.play();});});
-    };
+  var PAUSE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>';
+  var cur=null,ctrl=null,apiReady=null,apiQ=[],apiLoading=false;
+  function withAPI(fn){
+    if(apiReady) return fn(apiReady); apiQ.push(fn); if(apiLoading) return; apiLoading=true;
+    window.onSpotifyIframeApiReady=function(API){apiReady=API;apiQ.splice(0).forEach(function(f){f(API);});};
     var sc=document.createElement('script'); sc.src='https://open.spotify.com/embed/iframe-api/v1'; sc.async=true; document.body.appendChild(sc);
   }
-  function playTrack(id){
-    if(id.indexOf('yt:')===0){box.hidden=false;if(ctrl)ctrl.pause();if(sp())sp().style.display='none';ytEl.innerHTML=YT(id.slice(3));mark(id);box.scrollIntoView({behavior:'smooth',block:'nearest'});return;}
-    ytEl.innerHTML='';if(sp())sp().style.display='';
-    open('spotify:track:'+id,true); mark(id); box.scrollIntoView({behavior:'smooth',block:'nearest'});}
-  root.addEventListener('click',function(e){var t=e.target.closest('[data-id]'); if(!t||!root.contains(t)) return; e.preventDefault(); playTrack(t.getAttribute('data-id'));});
+  function setBtn(owner,on){
+    var b=owner.querySelector('[data-id]'); if(!b) return;
+    b.classList.toggle('on',on); b.setAttribute('aria-pressed',on?'true':'false');
+    if(b.classList.contains('cp-play')) b.innerHTML=(on?PAUSE+' Stop':PLAY+' Play'); else b.innerHTML=on?PAUSE:PLAY;
+  }
+  function closeCur(){
+    if(!cur) return; var o=cur, slot=o.querySelector('.cp-slot'); cur=null;
+    if(ctrl){try{ctrl.destroy();}catch(e){} ctrl=null;}
+    if(slot){slot.innerHTML='';slot.hidden=true;}
+    o.classList.remove('is-playing'); setBtn(o,false);
+  }
+  function playIn(owner,id){
+    if(cur===owner){closeCur();return;}      // same song again = collapse + stop
+    closeCur(); cur=owner;
+    var slot=owner.querySelector('.cp-slot'); slot.hidden=false; slot.innerHTML='';
+    owner.classList.add('is-playing'); setBtn(owner,true);
+    if(id.indexOf('yt:')===0){ slot.innerHTML=YT(id.slice(3)); }
+    else{
+      var host=document.createElement('div'); slot.appendChild(host);
+      withAPI(function(API){API.createController(host,{uri:'spotify:track:'+id,width:'100%',height:152},function(c){
+        if(cur!==owner){try{c.destroy();}catch(e){} return;}
+        ctrl=c; c.addListener('ready',function(){c.play();});
+      });});
+    }
+    setTimeout(function(){owner.scrollIntoView({behavior:'smooth',block:'nearest'});},60);
+  }
+  root.addEventListener('click',function(e){var t=e.target.closest('[data-id]'); if(!t||!root.contains(t)) return; e.preventDefault(); var o=t.closest('li,.cp-one'); if(o) playIn(o,t.getAttribute('data-id'));});
   function oembed(id,cb){fetch('https://open.spotify.com/oembed?url='+encodeURIComponent('https://open.spotify.com/track/'+id)).then(function(r){return r.ok?r.json():null;}).then(function(j){if(j&&j.thumbnail_url)cb(j.thumbnail_url);}).catch(function(){});}
   var playBtn=function(x,cls,label){var id=pid(x);
     return id?'<button type="button" class="'+cls+'" data-id="'+id+'" aria-label="Play '+esc(x.title)+'">'+PLAY+(label||'')+'</button>':'';};
@@ -220,18 +240,16 @@ a{color:inherit}
     document.getElementById('cpOne').innerHTML=
       '<div class="cp-one-art">'+(artOf(one)?'<img src="'+esc(rz(artOf(one)))+'" alt="'+esc(one.title)+'">':'')+'<span class="cp-one-rankbig">1</span></div>'+
       '<div class="cp-one-body"><div class="cp-one-top"><span class="cp-badge">#1 this week</span>'+badge(one.move)+'</div>'+
-      '<h2 class="cp-one-song">'+esc(one.title)+'</h2><p class="cp-one-artist">'+esc(one.artist)+'</p>'+playBtn(one,'cp-play',' Play')+'</div>';
+      '<h2 class="cp-one-song">'+esc(one.title)+'</h2><p class="cp-one-artist">'+esc(one.artist)+'</p>'+playBtn(one,'cp-play',' Play')+'</div>'+'<div class="cp-slot" hidden></div>';
     document.getElementById('cpList').innerHTML=t.slice(1).map(function(x){
       var thumb=artOf(x)?'<img src="'+esc(rz(artOf(x)))+'" alt="'+esc(x.title)+'" loading="lazy">':'<em>'+x.rank+'</em>';
       return '<li><span class="cp-rank">'+x.rank+'</span><span class="cp-thumb">'+thumb+'</span>'+
-        '<span class="cp-info"><span class="cp-song">'+esc(x.title)+badge(x.move)+'</span><span class="cp-artist">'+esc(x.artist)+'</span></span>'+playBtn(x,'cp-rowplay')+'</li>';
+        '<span class="cp-info"><span class="cp-song">'+esc(x.title)+badge(x.move)+'</span><span class="cp-artist">'+esc(x.artist)+'</span></span>'+playBtn(x,'cp-rowplay')+'<div class="cp-slot" hidden></div></li>';
     }).join('');
     t.forEach(function(x,i){var id=tid(x.spotify); if(!id||x.art) return;
       oembed(id,function(u){var img='<img src="'+esc(u)+'" alt="'+esc(x.title)+'">';
         if(i===0){var a=document.querySelector('.cp-one-art'); if(a) a.insertAdjacentHTML('afterbegin',img);}
         else{var th=document.querySelectorAll('#cpList .cp-thumb')[i-1]; if(th) th.innerHTML=img;}});});
-    var pe=String(d.playlistEmbed||'').match(/playlist\/([A-Za-z0-9]{22})/);
-    if(pe) open('spotify:playlist:'+pe[1],false);
   }).catch(function(){});
   var el=document.getElementById('cpStories'), more=document.getElementById('cpMore');
   var fd=function(d){try{return new Date(d).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'}).toUpperCase();}catch(e){return '';}};

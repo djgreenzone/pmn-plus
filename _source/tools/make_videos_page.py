@@ -42,6 +42,7 @@ MV_CSS='''/*mv-css*/
 .mv-more{display:inline-flex;align-items:center;gap:.5rem;margin:1rem 0 0 .55rem;background:#fff;color:#000;font-family:var(--display,'Bebas Neue',sans-serif);letter-spacing:.06em;text-transform:uppercase;font-size:1rem;border-radius:999px;padding:.6rem 1.5rem;text-decoration:none}
 .mv-more:hover{background:#22c5c5}
 @media(max-width:900px){.mv-grid{grid-template-columns:minmax(0,1fr)}.mv-player{position:static;order:-1}.mv-row{grid-template-columns:1.6rem 104px minmax(0,1fr);gap:.7rem}}
+/*mvblk*/.mv-blocked{cursor:default}.mv-blocked img{opacity:.35}.mv-blk{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.9rem;padding:1rem;text-align:center}.mv-blk p{margin:0;font-size:1rem;color:#fff;max-width:26ch}.mv-yt{display:inline-flex;background:#fff;color:#000;font-family:var(--display,'Bebas Neue',sans-serif);letter-spacing:.06em;text-transform:uppercase;font-size:1rem;border-radius:999px;padding:.6rem 1.5rem;text-decoration:none}.mv-yt:hover{background:#22c5c5}/*/mvblk*/
 /*/mv-css*/'''
 
 MV_JS='''(function(){var root=document.getElementById('mvRoot');if(!root)return;
@@ -49,7 +50,8 @@ var rows=[].slice.call(root.querySelectorAll('.mv-row')),frame=document.getEleme
 var PL='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
 function poster(r){return '<button type="button" class="mv-poster" aria-label="Play '+r.dataset.t.replace(/"/g,'&quot;')+'"><img src="https://i.ytimg.com/vi/'+r.dataset.yt+'/hqdefault.jpg" alt="" width="480" height="360"><span class="mv-bigplay">'+PL+'</span></button>';}
 function sel(i,play){var r=rows[i];if(!r)return;rows.forEach(function(x){x.classList.remove('on');x.removeAttribute('aria-current');});r.classList.add('on');r.setAttribute('aria-current','true');cur=i;T.textContent=r.dataset.t;A.textContent=r.dataset.a;
-if(play){frame.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+r.dataset.yt+'?autoplay=1&rel=0&playsinline=1" title="'+r.dataset.t.replace(/"/g,'&quot;')+' — '+r.dataset.a.replace(/"/g,'&quot;')+'" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>';
+if(play&&r.dataset.embed==='0'){frame.innerHTML='<div class="mv-poster mv-blocked"><img src="https://i.ytimg.com/vi/'+r.dataset.yt+'/hqdefault.jpg" alt="" width="480" height="360"><div class="mv-blk"><p>This video can\'t be played on other websites.</p><a class="mv-yt" href="https://www.youtube.com/watch?v='+r.dataset.yt+'" target="_blank" rel="noopener">Watch on YouTube &#8599;</a></div></div>';}
+else if(play){frame.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+r.dataset.yt+'?autoplay=1&rel=0&playsinline=1" title="'+r.dataset.t.replace(/"/g,'&quot;')+' — '+r.dataset.a.replace(/"/g,'&quot;')+'" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>';
  if(innerWidth<=900){var y=frame.getBoundingClientRect().top+pageYOffset-80;scrollTo({top:y,behavior:'smooth'});}}
 else frame.innerHTML=poster(r);}
 root.addEventListener('click',function(ev){var b=ev.target.closest('.mv-row');if(b){sel(rows.indexOf(b),true);return;}
@@ -60,8 +62,8 @@ def rows_html(items):
     out=[]
     for x in items:
         tag='<span class="mv-tag">VISUALISER</span>' if x.get('note','').lower().startswith('visual') else ''
-        out.append('<li><button type="button" class="mv-row%s" data-yt="%s" data-t="%s" data-a="%s"><span class="mv-n">%d</span><span class="mv-th"><img src="https://i.ytimg.com/vi/%s/mqdefault.jpg" alt="" loading="%s" width="320" height="180"></span><span class="mv-tx"><span class="mv-t">%s%s</span><span class="mv-a">%s</span></span></button></li>'
-          %(' on' if x['rank']==1 else '',e(x['yt']),e(x['title']),e(x['artist']),x['rank'],e(x['yt']),'eager' if x['rank']<=3 else 'lazy',e(x['title']),tag,e(x['artist'])))
+        out.append('<li><button type="button" class="mv-row%s" data-yt="%s" data-t="%s" data-a="%s"%s><span class="mv-n">%d</span><span class="mv-th"><img src="https://i.ytimg.com/vi/%s/mqdefault.jpg" alt="" loading="%s" width="320" height="180"></span><span class="mv-tx"><span class="mv-t">%s%s</span><span class="mv-a">%s</span></span></button></li>'
+          %(' on' if x['rank']==1 else '',e(x['yt']),e(x['title']),e(x['artist']),' data-embed="0"' if x.get('embed') is False else '',x['rank'],e(x['yt']),'eager' if x['rank']<=3 else 'lazy',e(x['title']),tag,e(x['artist'])))
     return ''.join(out)
 
 def player_html(first):

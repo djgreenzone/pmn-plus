@@ -120,8 +120,8 @@ def feat_html(items):
 
 # ---------- homepage block ----------
 home_block=('<!--mv-home--><div class="chartbar mvbar"><div class="chartbar-top"><h2 class="chartbar-h">PMN+ Top 10 Music Videos <small>PASIFIKA ARTISTS</small></h2><a class="chartbar-link" href="/top-10-music-videos">More →</a></div>'
- '<div class="mv-grid" id="mvRoot"><div class="mv-col"><ol class="mv-list" aria-label="PMN+ Top 10 Music Videos">'+rows_html(V[:5])+'</ol><a class="mv-more" href="/top-10-music-videos">More videos →</a></div>'
- +player_html(V[0],V[:5])+'</div><script>'+MV_JS+'</script></div><!--/mv-home-->')
+ '<div class="mv-grid" id="mvRoot"><div class="mv-col"><ol class="mv-list" aria-label="PMN+ Top 10 Music Videos">'+rows_html(V[:6])+'</ol><a class="mv-more" href="/top-10-music-videos">More videos →</a></div>'
+ +player_html(V[0],V[:6])+'</div><script>'+MV_JS+'</script></div><!--/mv-home-->')
 hp=R+'/index.html'; h=open(hp,encoding='utf-8').read()
 if '<!--mv-home-->' in h:
     h,n=re.subn(r'<!--mv-home-->.*?<!--/mv-home-->',lambda m:home_block,h,flags=re.S); assert n==1

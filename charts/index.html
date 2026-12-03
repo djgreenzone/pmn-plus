@@ -46,7 +46,8 @@ a{color:inherit}
 .cp-one-artist{color:var(--dim);font-size:1.05rem}
 .cp-play{display:inline-flex;align-items:center;gap:.5rem;margin-top:1.1rem;background:var(--spotify);color:#04140a;font-family:var(--display);letter-spacing:.05em;text-transform:uppercase;font-size:1rem;border:0;border-radius:999px;padding:.62rem 1.4rem;text-decoration:none;cursor:pointer}
 .cp-play svg{width:16px;height:16px;fill:currentColor}
-.cp-embed{margin:clamp(1.3rem,2.5vw,1.9rem) 0 0}
+.cp-embed{margin:clamp(1.3rem,2.5vw,1.9rem) 0 0}.cp-embed[hidden]{display:none}
+.cp-play,.cp-rowplay{border:0;padding:0;cursor:pointer;font-family:inherit}.cp-list li.is-playing{background:rgba(34,197,197,.08)}
 .cp-embed iframe{width:100%;border:0;border-radius:12px;display:block}
 .cp-list{list-style:none;margin:clamp(1.3rem,2.5vw,1.9rem) 0 0;padding:0;border-top:1px solid var(--line)}
 .cp-list li{display:grid;grid-template-columns:36px 54px minmax(0,1fr) auto;gap:clamp(.55rem,1.4vw,.95rem);align-items:center;padding:.8rem 0;border-bottom:1px solid var(--line)}
@@ -88,7 +89,7 @@ a{color:inherit}
     <div class="cp-grid" id="cpRoot">
       <div class="cp-main">
         <article class="cp-one" id="cpOne"></article>
-        <div class="cp-embed" id="cpEmbed"></div>
+        <div class="cp-embed" id="cpEmbed" hidden><div id="cpEmbedEl"></div></div>
         <ol class="cp-list" id="cpList"></ol>
       </div>
       <aside class="cp-side">
@@ -119,32 +120,52 @@ a{color:inherit}
 <script src="/assets/pmn-nav.js?v=f0f97114"></script>
 <script>(function(){
   var root=document.getElementById('cpRoot'); if(!root) return;
-  var SP='https://open.spotify.com';
   var PLAY='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
   var esc=function(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});};
   var rz=function(u){return /supabase\.co\/storage\/v1\/object\/public\//.test(u||'')?'/_vercel/image?url='+encodeURIComponent(u)+'&w=320&q=72':(u||'');};
   var badge=function(m){m=m||'';return m==='new'?'<span class="cp-move new">NEW</span>':m==='up'?'<span class="cp-move up">▲</span>':m==='down'?'<span class="cp-move down">▼</span>':m==='same'?'<span class="cp-move same">–</span>':'';};
+  var tid=function(v){var m=String(v||'').match(/(?:track[\/:])?([A-Za-z0-9]{22})(?![A-Za-z0-9])/);return m?m[1]:'';};
+  var find=function(x){return 'https://open.spotify.com/search/'+encodeURIComponent((x.title||'')+' '+(x.artist||''));};
+  var box=document.getElementById('cpEmbed'), boxEl=document.getElementById('cpEmbedEl');
+  var ctrl=null,pending='',loading=false,autoplay=false;
+  function mark(id){[].forEach.call(document.querySelectorAll('#cpList li'),function(li){var b=li.querySelector('[data-id]');li.classList.toggle('is-playing',!!id&&!!b&&b.getAttribute('data-id')===id);});}
+  function open(uri,doPlay){
+    box.hidden=false; autoplay=doPlay;
+    if(ctrl){ctrl.loadUri(uri); if(doPlay) ctrl.play(); return;}
+    pending=uri; if(loading) return; loading=true;
+    window.onSpotifyIframeApiReady=function(API){
+      API.createController(boxEl,{uri:pending,width:'100%',height:152},function(c){ctrl=c;c.addListener('ready',function(){if(autoplay)c.play();});});
+    };
+    var sc=document.createElement('script'); sc.src='https://open.spotify.com/embed/iframe-api/v1'; sc.async=true; document.body.appendChild(sc);
+  }
+  function playTrack(id){open('spotify:track:'+id,true); mark(id); box.scrollIntoView({behavior:'smooth',block:'nearest'});}
+  root.addEventListener('click',function(e){var t=e.target.closest('[data-id]'); if(!t||!root.contains(t)) return; e.preventDefault(); playTrack(t.getAttribute('data-id'));});
+  function oembed(id,cb){fetch('https://open.spotify.com/oembed?url='+encodeURIComponent('https://open.spotify.com/track/'+id)).then(function(r){return r.ok?r.json():null;}).then(function(j){if(j&&j.thumbnail_url)cb(j.thumbnail_url);}).catch(function(){});}
+  var playBtn=function(x,cls,label){var id=tid(x.spotify);
+    return id?'<button type="button" class="'+cls+'" data-id="'+id+'" aria-label="Play '+esc(x.title)+'">'+PLAY+(label||'')+'</button>'
+             :'<a class="'+cls+'" href="'+esc(find(x))+'" target="_blank" rel="noopener" aria-label="Find '+esc(x.title)+' on Spotify">'+PLAY+(label||'')+'</a>';};
   fetch('/assets/content/music-chart.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(d){
     if(!d||!Array.isArray(d.tracks)||!d.tracks.length) return;
     var t=d.tracks, pl=d.playlist||'';
     var w=document.getElementById('cpWeek'); if(w) w.textContent='Week of '+(d.week||'')+' · Updated weekly';
     if(pl){var lb=document.getElementById('cpListen'); if(lb){lb.href=pl; lb.style.display='inline-flex';}}
-    var one=t[0];
-    var oneArt=one.art?'<img src="'+esc(one.art)+'" alt="'+esc(one.title)+'">':'';
-    var onePlay=(one.url||pl)?'<a class="cp-play" href="'+esc(one.url||pl)+'" target="_blank" rel="noopener">'+PLAY+' Play on Spotify</a>':'';
+    var one=t[0], oid=tid(one.spotify);
     document.getElementById('cpOne').innerHTML=
-      '<div class="cp-one-art">'+oneArt+'<span class="cp-one-rankbig">1</span></div>'+
+      '<div class="cp-one-art">'+(one.art?'<img src="'+esc(rz(one.art))+'" alt="'+esc(one.title)+'">':'')+'<span class="cp-one-rankbig">1</span></div>'+
       '<div class="cp-one-body"><div class="cp-one-top"><span class="cp-badge">#1 this week</span>'+badge(one.move)+'</div>'+
-      '<h2 class="cp-one-song">'+esc(one.title)+'</h2><p class="cp-one-artist">'+esc(one.artist)+'</p>'+onePlay+'</div>';
+      '<h2 class="cp-one-song">'+esc(one.title)+'</h2><p class="cp-one-artist">'+esc(one.artist)+'</p>'+playBtn(one,'cp-play',' Play')+'</div>';
     document.getElementById('cpList').innerHTML=t.slice(1).map(function(x){
-      var thumb=x.art?'<img src="'+esc(x.art)+'" alt="'+esc(x.title)+'" loading="lazy">':'<em>'+x.rank+'</em>';
-      var play=(x.url||pl)?'<a class="cp-rowplay" href="'+esc(x.url||pl)+'" target="_blank" rel="noopener" aria-label="Play '+esc(x.title)+'">'+PLAY+'</a>':'<span></span>';
+      var thumb=x.art?'<img src="'+esc(rz(x.art))+'" alt="'+esc(x.title)+'" loading="lazy">':'<em>'+x.rank+'</em>';
       return '<li><span class="cp-rank">'+x.rank+'</span><span class="cp-thumb">'+thumb+'</span>'+
-        '<span class="cp-info"><span class="cp-song">'+esc(x.title)+badge(x.move)+'</span><span class="cp-artist">'+esc(x.artist)+'</span></span>'+play+'</li>';
+        '<span class="cp-info"><span class="cp-song">'+esc(x.title)+badge(x.move)+'</span><span class="cp-artist">'+esc(x.artist)+'</span></span>'+playBtn(x,'cp-rowplay')+'</li>';
     }).join('');
-    if(d.playlistEmbed){document.getElementById('cpEmbed').innerHTML='<iframe title="PMN+ Top 10 on Spotify" src="'+esc(d.playlistEmbed)+'" height="352" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>';}
+    t.forEach(function(x,i){var id=tid(x.spotify); if(!id||x.art) return;
+      oembed(id,function(u){var img='<img src="'+esc(u)+'" alt="'+esc(x.title)+'">';
+        if(i===0){var a=document.querySelector('.cp-one-art'); if(a) a.insertAdjacentHTML('afterbegin',img);}
+        else{var th=document.querySelectorAll('#cpList .cp-thumb')[i-1]; if(th) th.innerHTML=img;}});});
+    var pe=String(d.playlistEmbed||'').match(/playlist\/([A-Za-z0-9]{22})/);
+    if(pe) open('spotify:playlist:'+pe[1],false);
   }).catch(function(){});
-  // More Stories (Music)
   var el=document.getElementById('cpStories');
   if(el){fetch('/assets/content/stories.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():[];}).then(function(list){
     var m=(Array.isArray(list)?list:[]).filter(function(p){return p&&p.s&&(p.c||'').toLowerCase()==='music';}).sort(function(a,b){return String(b.d||'').localeCompare(String(a.d||''));}).slice(0,6);

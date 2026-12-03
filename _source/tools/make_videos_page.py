@@ -169,7 +169,8 @@ extra_css=MV_CSS+'''
 .mv-hero{background:#000 url(/assets/home/home-hero-poster-640.webp) center/cover no-repeat}
 .mv-page-col{min-width:0}
 .mv-page-col .ed-shop{margin-top:34px}
-.mv-page-col .ed-strip .grid3{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+.mv-page-col .ed-strip .grid3{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}.mv-page-col .ed-strip .grid3::-webkit-scrollbar{display:none}.mv-page-col .ed-strip .grid3>.ed-card{flex:0 0 clamp(230px,47%,330px);scroll-snap-align:start}
+.mv-strip-h{display:flex;align-items:flex-end;justify-content:space-between;gap:1rem}.mv-strip-h .mv-car-nav{margin-bottom:.4rem}
 '''
 head=('<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
  '<title>%s</title>\n<meta name="description" content="%s">\n<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">\n<link rel="canonical" href="%s">\n'
@@ -187,12 +188,16 @@ main=('<main id="main" class="chartpg">\n<section class="cp-hero mv-hero"><video
  '<div class="cp-head"><p class="eyebrow">PMN+ · Pasifika Music Videos</p><h1 class="cp-title">PMN+ Top 10 Music Videos</h1><p class="cp-week">%d · Updated %s</p></div></section>\n'%(YEAR,e(J.get('updated','')))
  +'<div class="cwrap"><div class="mv-grid" id="mvRoot"><div class="mv-page-col"><ol class="mv-list" aria-label="PMN+ Top 10 Music Videos %d">%s</ol>\n'%(YEAR,rows_html(V))
  +shop+'\n'+tg+'\n<p class="ed-rights">The PMN+ Top 10 Music Videos are chosen by the PMN+ editorial team. Videos play from YouTube; all rights remain with the original artists and creators.</p>\n'
- +'<div class="ed-strip"><div class="ey">MORE FROM PMN+</div><h2>Latest Music Stories</h2><div class="grid3">'+cards+'</div></div></div>\n'
+ +'<div class="ed-strip" id="mvStrip"><div class="mv-strip-h"><div><div class="ey">MORE FROM PMN+</div><h2>Latest Music Stories</h2></div><span class="mv-car-nav" hidden><button type="button" class="mv-car-b" data-d="-1" aria-label="Previous stories">&#8249;</button><button type="button" class="mv-car-b" data-d="1" aria-label="Next stories">&#8250;</button></span></div><div class="grid3">'+cards+'</div></div></div>\n'
  +player_html(V[0],V)+'</div></div>\n</main>\n')
+strip_js='''(function(){var s=document.getElementById('mvStrip');if(!s)return;var t=s.querySelector('.grid3'),n=s.querySelector('.mv-car-nav'),b=n.querySelectorAll('.mv-car-b');
+function u(){n.hidden=!(t.scrollWidth>t.clientWidth+4);b[0].disabled=t.scrollLeft<4;b[1].disabled=t.scrollLeft+t.clientWidth>=t.scrollWidth-4;}
+n.addEventListener('click',function(ev){var x=ev.target.closest('.mv-car-b');if(!x)return;t.scrollBy({left:(+x.dataset.d)*(t.firstElementChild.offsetWidth+16),behavior:'smooth'});});
+t.addEventListener('scroll',u,{passive:true});addEventListener('resize',u);u();setTimeout(u,300);})();'''
 hero_js='''(function(){var v=document.getElementById('mvHeroVid');if(!v)return;var c=navigator.connection;if((c&&c.saveData)||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
 var go=function(){setTimeout(function(){v.src=innerWidth>=1100?'/assets/home/home-hero-bg-1280.mp4':'/assets/home/home-hero-bg-960.mp4';v.play().then(function(){v.classList.add('on')}).catch(function(){});v.addEventListener('playing',function(){v.classList.add('on')},{once:true})},900)};
 document.readyState==='complete'?go():addEventListener('load',go,{once:true})})();'''
-tail=('\n<script src="/assets/pmn-config.js"></script>\n<script src="/assets/content/shop-this-story.js" defer></script>\n<script src="/assets/pmn-nav.js?v=09ec096e"></script>\n<script>'+MV_JS+'</script>\n<script>'+hero_js+'</script>\n'
+tail=('\n<script src="/assets/pmn-config.js"></script>\n<script src="/assets/content/shop-this-story.js" defer></script>\n<script src="/assets/pmn-nav.js?v=09ec096e"></script>\n<script>'+MV_JS+'</script>\n<script>'+hero_js+'</script>\n<script>'+strip_js+'</script>\n'
  '<script>var _y=document.getElementById(\'yr\');if(_y)_y.textContent=new Date().getFullYear();</script>\n</body>\n</html>\n')
 os.makedirs(R+'/top-10-music-videos',exist_ok=True)
 open(R+'/top-10-music-videos/index.html','w',encoding='utf-8').write(head+header+'\n'+main+footer+tail)

@@ -417,7 +417,7 @@ button[disabled]{opacity:.5;cursor:default}
 .news-row:hover .news-row-h{color:#c9c9cf}
 .news-row .news-kick{font-size:.66rem}
 .news-row .news-meta{margin-top:.3rem;font-size:.68rem}
-.chartbar{margin:0 0 clamp(2rem,3.6vw,3.2rem)}
+.chartbar{margin:clamp(2.2rem,4vw,3.4rem) 0 0;padding-top:clamp(1.6rem,3vw,2.4rem);border-top:1px solid var(--line)}
 .chartbar-top{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding-bottom:.85rem;margin-bottom:1.15rem;border-bottom:2px solid #22c5c5}
 .chartbar-h{font-family:var(--display);font-weight:400;text-transform:uppercase;letter-spacing:.04em;font-size:clamp(1.5rem,2.7vw,2.15rem);line-height:1;margin:0;display:flex;align-items:baseline;gap:.6rem}
 .chartbar-h small{font-family:var(--font);font-weight:600;font-size:.66rem;letter-spacing:.14em;color:var(--dim)}
@@ -427,32 +427,25 @@ button[disabled]{opacity:.5;cursor:default}
 .cscroll::-webkit-scrollbar{height:8px}
 .cscroll::-webkit-scrollbar-thumb{background:#2a2a2e;border-radius:4px}
 .cscroll::-webkit-scrollbar-track{background:transparent}
-.cs-card{flex:0 0 auto;width:clamp(142px,20vw,170px);scroll-snap-align:start}
+.cs-card{flex:0 0 auto;width:clamp(185px,30vw,230px);scroll-snap-align:start}
 .cs-art{position:relative;aspect-ratio:1/1;border-radius:12px;overflow:hidden;background:linear-gradient(135deg,#17403f,#0d0e12)}
 .cs-artlink{display:block;width:100%;height:100%}
 .cs-art img{width:100%;height:100%;object-fit:cover;transition:transform .4s cubic-bezier(.2,.7,.2,1)}
 .cs-card:hover .cs-art img{transform:scale(1.05)}
-.cs-rank{position:absolute;left:0;bottom:0;font-family:var(--display);font-size:1.55rem;line-height:1;color:#042c2b;background:#22c5c5;padding:.06em .42em;border-top-right-radius:9px;font-variant-numeric:tabular-nums}
+.cs-rank{position:absolute;left:0;bottom:0;font-family:var(--display);font-size:1.9rem;line-height:1;color:#042c2b;background:#22c5c5;padding:.06em .42em;border-top-right-radius:9px;font-variant-numeric:tabular-nums}
 .cs-new{position:absolute;top:.5rem;right:.5rem;font-family:var(--display);font-size:.62rem;letter-spacing:.06em;background:#22c5c5;color:#042c2b;padding:.12em .5em;border-radius:4px}
 .cs-play{position:absolute;right:.5rem;bottom:.5rem;width:34px;height:34px;border-radius:50%;background:rgba(0,0,0,.58);display:grid;place-items:center;color:#fff;opacity:0;transition:opacity .2s,background .2s;text-decoration:none}
 .cs-card:hover .cs-play{opacity:1}
 .cs-play:hover{background:#1DB954;color:#04140a}
 .cs-play svg{width:14px;height:14px;fill:currentColor}
 .cs-meta{display:block;text-decoration:none;color:#fff;margin-top:.6rem}
-.cs-title{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-weight:700;font-size:.92rem;line-height:1.18}
+.cs-title{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-weight:700;font-size:1.02rem;line-height:1.2}
 .cs-card:hover .cs-title{color:#efeff1}
-.cs-artist{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;color:var(--dim);font-size:.8rem;line-height:1.2;margin-top:.1rem}
+.cs-artist{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;color:var(--dim);font-size:.86rem;line-height:1.2;margin-top:.15rem}
 .news-sk{background:linear-gradient(100deg,#141418 30%,#1d1d22 50%,#141418 70%);background-size:200% 100%;animation:sk 1.2s linear infinite}
 </style>
 <section class="news" id="newsSec" aria-label="Top stories from PMN+">
   <div class="wrap">
-    <div class="chartbar">
-      <div class="chartbar-top">
-        <h2 class="chartbar-h">Top 10 <small>PASIFIKA MUSIC</small></h2>
-        <a class="chartbar-link" href="/charts">View chart →</a>
-      </div>
-      <ol class="cscroll" id="homeChart" aria-label="PMN+ Top 10 music chart"></ol>
-    </div>
     <h2 class="news-head">Top Stories</h2>
     <div class="news-grid">
       <div class="news-main">
@@ -463,6 +456,13 @@ button[disabled]{opacity:.5;cursor:default}
         <h2 class="news-colh">Latest</h2>
         <div class="news-list" id="newsList"></div>
       </aside>
+    </div>
+    <div class="chartbar">
+      <div class="chartbar-top">
+        <h2 class="chartbar-h">Top 10 <small>PASIFIKA MUSIC</small></h2>
+        <a class="chartbar-link" href="/charts">View chart →</a>
+      </div>
+      <ol class="cscroll" id="homeChart" aria-label="PMN+ Top 10 music chart"></ol>
     </div>
   </div>
 </section>
@@ -897,7 +897,7 @@ document.readyState==='complete'?go():addEventListener('load',go,{once:true})})(
   var rz=function(u){return /supabase\.co\/storage\/v1\/object\/public\//.test(u||'')?'/_vercel/image?url='+encodeURIComponent(u)+'&w=320&q=72':(u||'');};
   fetch('/assets/content/music-chart.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(d){
     if(!d||!Array.isArray(d.tracks)) return;
-    ol.innerHTML=d.tracks.map(function(x){
+    ol.innerHTML=d.tracks.slice(0,5).map(function(x){
       var art=x.art?'<img src="'+esc(rz(x.art))+'" alt="'+esc(x.title)+'" loading="lazy">':'';
       var nb=(x.move||'')==='new'?'<span class="cs-new">NEW</span>':'';
       var play='<a class="cs-play" href="'+esc(x.url||'/charts')+'"'+(x.url?' target="_blank" rel="noopener"':'')+' aria-label="Play '+esc(x.title)+'">'+PLAY+'</a>';

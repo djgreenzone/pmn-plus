@@ -197,13 +197,25 @@ INTRO=('<p class="mv-intro">The PMN+ editorial team\'s pick of the best Pasifika
 GLANCE=('<h2>The %d PMN+ Top 10 Music Videos at a glance</h2><ol class="mv-gl">'%YEAR
  +''.join('<li id="%s"><strong>%s</strong> — %s<span class="mv-gl-m"> · %s%s · <a href="https://www.youtube.com/watch?v=%s" target="_blank" rel="noopener">Watch on YouTube</a></span></li>'%(_slug(x),e(x['title']),e(x['artist']),('Uploaded %s'%_long(x['uploaded'])) if x.get('uploaded') else 'Music video',(' · '+_mmss(x['secs'])) if x.get('secs') else '',x['yt']) for x in V)
  +'</ol>')
-FAQH=('<section class="ed-faq"><h2>Questions people ask</h2>'+''.join('<h3>%s</h3><p>%s</p>'%(e(q),e(a)) for q,a in FAQ)+'</section>')
-ARTICLE='<article class="ed-article">'+GLANCE+FAQH+'</article>'
+FAQH=('<section class="faq" aria-labelledby="faqH"><h2 class="faq-title" id="faqH">FAQ</h2><div class="faq-list">'+''.join('<details><summary>%s</summary><p>%s</p></details>'%(e(q),e(a)) for q,a in FAQ)+'</div></section>')
+ARTICLE='<article class="ed-article">'+GLANCE+'</article>'+FAQH
 extra_css=MV_CSS+'''
 .mv-hero-vid{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;z-index:-2;opacity:0;transition:opacity .9s}.mv-hero-vid.on{opacity:1}
 .mv-hero{background:#000 url(/assets/home/home-hero-poster-640.webp) center/cover no-repeat}
 .mv-page-col{min-width:0}
 .mv-intro{color:#b9b9be;font-size:1.02rem;line-height:1.55;margin:0 0 1.3rem;max-width:68ch}.mv-intro strong{color:#fff}.mv-intro a{color:#22c5c5;text-decoration:underline;text-underline-offset:3px}
+.faq{display:grid;gap:14px;margin-top:28px}
+.faq-title{margin:0;font-family:var(--display);font-weight:400;font-size:34px;line-height:1;letter-spacing:.02em;color:var(--ink)}
+.faq-list{display:grid;gap:10px}
+.faq-list details{border:1px solid rgba(244,242,238,.22);border-radius:14px;background:rgba(255,255,255,.03);transition:border-color .2s,background .2s}
+.faq-list details[open]{border-color:rgba(244,242,238,.5);background:rgba(255,255,255,.06)}
+.faq-list summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:14px;padding:16px;font-size:14.5px;font-weight:600}
+.faq-list summary::-webkit-details-marker{display:none}
+.faq-list summary::after{content:"";flex:none;width:9px;height:9px;border-right:2px solid var(--ink);border-bottom:2px solid var(--ink);transform:translateY(-3px) rotate(45deg);transition:transform .2s}
+.faq-list details[open] summary::after{transform:translateY(2px) rotate(-135deg)}
+.faq-list summary:focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:14px}
+.faq-list p{margin:0;padding:0 16px 16px;font-size:14px;line-height:1.55;color:rgba(244,242,238,.82)}
+.mv-page-col .faq{max-width:68ch;margin-top:34px}
 .mv-gl-m{display:block;color:var(--dim,#8A8A8E);font-size:14px;margin-top:2px}.ed-article{margin-top:34px}
 .ed-article{min-width:0;max-width:68ch}
 .ed-article p{margin:0 0 20px;font-size:17px}
@@ -212,10 +224,6 @@ extra_css=MV_CSS+'''
 .ed-article a{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
 .ed-article ul,.ed-article ol{margin:0 0 20px;padding-left:1.3em}
 .ed-article li{margin:0 0 8px;font-size:17px}
-.ed-faq{margin:0 0 28px}
-.ed-article .ed-faq h2{margin-top:0}
-.ed-article .ed-faq h3{font-size:20px;margin:18px 0 6px}
-.ed-article .ed-faq p{margin:0 0 12px}
 '''
 head=('<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
  '<title>%s</title>\n<meta name="description" content="%s">\n<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">\n<link rel="canonical" href="%s">\n'

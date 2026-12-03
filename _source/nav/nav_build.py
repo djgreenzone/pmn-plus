@@ -48,6 +48,17 @@ def _content_dd(label,all_href,all_label,items):
             f'<a class="pn-dd-all" href="{all_href}" role="menuitem">{all_label} →</a>'
             +('<a class="pn-dd-all" href="/polynesian-music" role="menuitem">Polynesian music guide →</a><a class="pn-dd-all" href="/artists" role="menuitem">Artist Hub →</a>' if label=="Music" else '')
             +f'<div class="pn-dd-tiles" data-dd="{label.lower()}"></div></div></div></div>')
+CHARTS_TILES=[("Top 10 Music","Weekly chart","/charts","/assets/nav/charts-top10-music.jpg","PMN+ Hot 10: the week\u2019s top 10 Pasifika songs"),
+              ("Top 10 Videos","Music videos","/top-10-music-videos","/assets/nav/charts-top10-videos.jpg","PMN+ Top 10 Music Videos")]
+def _charts_dd():
+    """Charts dropdown: two static graphic tiles (same tile markup/CSS as the Music/Sports/Culture/Events dropdowns)."""
+    tiles=''.join(f'<a href="{h}" role="menuitem"><img loading="lazy" src="{img}" alt="{alt}" width="150" height="188"><b>{t}</b><small>{sm}</small></a>' for t,sm,h,img,alt in CHARTS_TILES)
+    return ('<div class="pn-dd" data-pn-mag>'
+            f'<a class="pn-dd-t" href="/charts">Charts{_DDCX}</a>'
+            '<div class="pn-dd-menu"><div class="pn-dd-scrim"></div>'
+            '<div class="pn-dd-inner pn-dd-cinner" role="menu">'
+            '<a class="pn-dd-all" href="/charts" role="menuitem">View all charts \u2192</a>'
+            f'<div class="pn-dd-tiles" data-dd="charts">{tiles}</div></div></div></div>')
 def header(back_id=None,back_label="Back",bag="button",extra="",shop=False):
     back=f'<button type="button" class="pn-ic icon-btn" id="{back_id}" aria-label="{back_label}">{I_BACK}</button>' if back_id else ''
     bagel=(f'<button type="button" class="pn-ic icon-btn bag" aria-label="Bag">{I_BAG}<span class="bag-count" hidden></span></button>' if bag=="button"
@@ -63,7 +74,7 @@ def header(back_id=None,back_label="Back",bag="button",extra="",shop=False):
          '<div class="pn-dd-covers"></div></div></div></div>')
     # Two-menu nav: content bar (editorial) <-> shop bar (merch), switched by the Shop / back controls.
     content_cats=('<button type="button" class="pn-shopmode-on">Shop</button>'
-          '<a href="/stories">Stories</a><a href="/charts">Top 10</a>'+mag
+          '<a href="/stories">Stories</a>'+_charts_dd()+mag
           +''.join(_content_dd(*d) for d in CONTENT_DD)
           +f'<a href="{YOUTUBE}" target="_blank" rel="noopener">Watch</a>')
     shop_cats=(''.join(f'<a href="{h}">{t}</a>' for t,h in SHOP_CATS))

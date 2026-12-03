@@ -215,7 +215,7 @@ extra_css=MV_CSS+'''
 .mv-hero-vid{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;z-index:-2;opacity:0;transition:opacity .9s}.mv-hero-vid.on{opacity:1}
 .mv-hero{background:#000 url(/assets/home/home-hero-poster-640.webp) center/cover no-repeat}
 .mv-page-col{min-width:0}
-@media(max-width:900px){.mv-page-col{display:contents}.mv-page-col>*{order:3}.mv-page-col>.mv-intro{order:0;margin-bottom:0}.mv-page-col>.mv-list{order:2}.mv-page-col~.mv-player{order:1}}
+@media(max-width:900px){.mv-page-col{display:contents}.mv-page-col>*{order:3}.mv-page-col>.mv-intro{order:0;margin-bottom:0}.mv-page-col>.mv-list{order:2}.mv-page-col~.mv-player{order:1}.mv-page-col>.mv-intro,.mv-page-col~.mv-player #mvFeatBox,.mv-page-col~.mv-player .mv-next{display:none}}
 .mv-intro{color:#b9b9be;font-size:1.02rem;line-height:1.55;margin:0 0 1.3rem;max-width:68ch}.mv-intro strong{color:#fff}.mv-intro a{color:#22c5c5;text-decoration:underline;text-underline-offset:3px}
 .faq{display:grid;gap:14px;margin-top:28px}
 .faq-title{margin:0;font-family:var(--display);font-weight:400;font-size:34px;line-height:1;letter-spacing:.02em;color:var(--ink)}

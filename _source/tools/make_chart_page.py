@@ -1,9 +1,10 @@
 """Sync /charts SEO from assets/content/music-chart.json (run after every weekly chart edit):
    - JSON-LD (CollectionPage + ItemList of MusicRecording + BreadcrumbList) between <!--chart-ld--> markers
+   - prerendered Music stories rail + 3 'More from PMN+' cards (real internal links without JS)
    - plain-HTML copy of the chart inside #cpOne / #cpList so crawlers that skip JS still see the songs
    (the page script replaces both with the interactive version on load)
 Usage (repo root or _source):  python3 tools/make_chart_page.py"""
-import json, os, re, html, datetime
+import json, os, re, html, datetime, urllib.parse
 R=os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..'))
 D="https://www.polynesianmusicnetwork.com"
 d=json.load(open(R+'/assets/content/music-chart.json',encoding='utf-8'))
@@ -34,8 +35,24 @@ e=html.escape
 one=T[0]
 pre_one='<h2 class="cp-one-song">%s</h2><p class="cp-one-artist">%s</p>'%(e(one['title']),e(one['artist']))
 pre_list=''.join('<li><span class="cp-rank">%d</span><span class="cp-info"><span class="cp-song">%s</span><span class="cp-artist">%s</span></span></li>'%(t['rank'],e(t['title']),e(t['artist'])) for t in T[1:])
+
+# ---- prerender the stories rail + 3 "More from PMN+" cards (JS refreshes them on load) ----
+SJ=json.load(open(R+'/assets/content/stories.json',encoding='utf-8'))
+SJ=sorted([x for x in SJ if x and x.get('s')],key=lambda x:str(x.get('d','')),reverse=True)
+def rz(u,w):
+    return '/_vercel/image?url=%s&w=%d&q=72'%(urllib.parse.quote(u,safe=''),w) if re.search(r'supabase\.co/storage/v1/object/public/',u or '') else (u or '')
+def fdate(d):
+    try: return datetime.datetime.fromisoformat(d.replace('Z','+00:00')).strftime('%b %-d, %Y').upper()
+    except Exception: return ''
+rail=[x for x in SJ if (x.get('c') or '').lower()=='music'][:6]
+used={x['s'] for x in rail}
+more=[x for x in SJ if x['s'] not in used][:3]
+rail_html=''.join('<a class="cp-st" href="/stories/%s"><span class="cp-st-cov">%s</span><span><span class="cp-st-k">Music</span><span class="cp-st-t">%s</span></span></a>'%(e(x['s']),('<img src="%s" alt="" loading="lazy">'%e(rz(x.get('h'),320))) if x.get('h') else '',e(x['t'])) for x in rail)
+more_html=''.join('<a class="cp-mc" href="/stories/%s"><span class="cp-mc-img">%s</span><span class="cp-mc-k">%s</span><span class="cp-mc-t">%s</span><span class="cp-mc-d">%s</span></a>'%(e(x['s']),('<img src="%s" alt="" loading="lazy" width="640" height="400">'%e(rz(x.get('h'),640))) if x.get('h') else '',e(x.get('c') or 'Stories'),e(x['t']),fdate(x.get('d',''))) for x in more)
 f=R+'/charts/index.html'; c=open(f,encoding='utf-8').read()
 c,n=re.subn(r'<!--chart-ld-->.*?<!--/chart-ld-->',lambda m:ldhtml,c,flags=re.S); assert n==1,'chart-ld markers missing'
 c,n=re.subn(r'(<article class="cp-one" id="cpOne">).*?(</article>)',lambda m:m.group(1)+pre_one+m.group(2),c,flags=re.S); assert n==1
 c,n=re.subn(r'(<ol class="cp-list" id="cpList">).*?(</ol>)',lambda m:m.group(1)+pre_list+m.group(2),c,flags=re.S); assert n==1
+c,n=re.subn(r'(<div id="cpStories" class="cp-stories">).*?(</div>)',lambda m:m.group(1)+rail_html+m.group(2),c,count=1,flags=re.S); assert n==1
+c,n=re.subn(r'(<div class="cp-more-grid" id="cpMore">).*?(</div>)',lambda m:m.group(1)+more_html+m.group(2),c,count=1,flags=re.S); assert n==1
 open(f,'w',encoding='utf-8').write(c); print('charts page synced:',len(T),'tracks, modified',mod)

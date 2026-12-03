@@ -63,7 +63,7 @@ def header(back_id=None,back_label="Back",bag="button",extra="",shop=False):
          '<div class="pn-dd-covers"></div></div></div></div>')
     # Two-menu nav: content bar (editorial) <-> shop bar (merch), switched by the Shop / back controls.
     content_cats=('<button type="button" class="pn-shopmode-on">Shop</button>'
-          '<a href="/stories">Stories</a>'+mag
+          '<a href="/stories">Stories</a><a href="/charts">Top 10</a>'+mag
           +''.join(_content_dd(*d) for d in CONTENT_DD)
           +f'<a href="{YOUTUBE}" target="_blank" rel="noopener">Watch</a>')
     shop_cats=(''.join(f'<a href="{h}">{t}</a>' for t,h in SHOP_CATS))
@@ -114,7 +114,7 @@ def build_home(path):
 # no Cover Stories, no Watch. They all use the same <header class="nav"> and already link the assets.
 # sms-terms is deliberately absent: it has no shared header at all.
 STATIC_PAGES=('rlwc-playlists/index.html','polynesian-music/index.html','about/index.html','shipping/index.html','returns/index.html',
-              'contact/index.html','terms/index.html','privacy-policy/index.html','404.html')
+              'contact/index.html','terms/index.html','privacy-policy/index.html','404.html','charts/index.html')
 def build_static(path):
     """standalone hand-edited pages that carry the shared header: replace their <header id="nav"> with the current one"""
     h=open(path,encoding='utf-8').read()

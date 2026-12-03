@@ -114,7 +114,7 @@ def build_home(path):
 # no Cover Stories, no Watch. They all use the same <header class="nav"> and already link the assets.
 # sms-terms is deliberately absent: it has no shared header at all.
 STATIC_PAGES=('rlwc-playlists/index.html','polynesian-music/index.html','about/index.html','shipping/index.html','returns/index.html',
-              'contact/index.html','terms/index.html','privacy-policy/index.html','404.html','charts/index.html')
+              'contact/index.html','terms/index.html','privacy-policy/index.html','404.html','charts/index.html','top-10-music-videos/index.html')
 def build_static(path):
     """standalone hand-edited pages that carry the shared header: replace their <header id="nav"> with the current one"""
     h=open(path,encoding='utf-8').read()

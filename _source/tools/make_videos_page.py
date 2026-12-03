@@ -1,0 +1,149 @@
+#!/usr/bin/env python3
+"""Build /top-10-music-videos and the homepage 'PMN+ Top 10 Music Videos' block from
+assets/content/music-videos.json. Run after every weekly edit of that file:
+    python3 _source/tools/make_videos_page.py
+Header/footer/CSS base are borrowed from charts/index.html so the two pages stay in step."""
+import json, re, os, html, urllib.parse, datetime
+R=os.path.abspath(os.path.join(os.path.dirname(__file__),'..','..'))
+e=lambda s:html.escape(str(s or ''),quote=True)
+D='https://www.polynesianmusicnetwork.com'
+J=json.load(open(R+'/assets/content/music-videos.json',encoding='utf-8')); V=J['videos']
+YEAR=J.get('year',2026)
+
+# ---------- shared CSS / markup ----------
+MV_CSS='''/*mv-css*/
+.mv-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(1rem,2.6vw,2.2rem);align-items:start}
+.mv-col{min-width:0}
+.mv-list{list-style:none;margin:0;padding:0}
+.mv-row{display:grid;grid-template-columns:2rem 120px minmax(0,1fr);gap:.85rem;align-items:center;width:100%;padding:.5rem .55rem;border:0;border-radius:12px;background:none;color:#fff;font:inherit;text-align:left;cursor:pointer;transition:background .2s}
+.mv-row:hover{background:rgba(255,255,255,.06)}
+.mv-row.on{background:rgba(255,255,255,.11)}
+.mv-n{font-family:var(--display,'Bebas Neue',sans-serif);font-size:1.55rem;line-height:1;color:#8A8A8E;text-align:center}
+.mv-row.on .mv-n{color:#22c5c5}
+.mv-th{position:relative;aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:#111}
+.mv-th img{width:100%;height:100%;object-fit:cover;display:block}
+.mv-row.on .mv-th{box-shadow:0 0 0 2px #22c5c5}
+.mv-tx{min-width:0}
+.mv-t{display:block;font-weight:600;font-size:1rem;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mv-row.on .mv-t{color:#22c5c5}
+.mv-a{display:block;color:#8A8A8E;font-size:.86rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:.1rem}
+.mv-tag{display:inline-block;margin-left:.45rem;font-family:var(--display,'Bebas Neue',sans-serif);letter-spacing:.08em;font-size:.72rem;color:#042c2b;background:#22c5c5;border-radius:999px;padding:.05em .6em;vertical-align:.1em}
+.mv-player{position:sticky;top:5.2rem;min-width:0}
+.mv-frame{position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#000;box-shadow:0 18px 50px rgba(0,0,0,.55)}
+.mv-frame iframe,.mv-poster{position:absolute;inset:0;width:100%;height:100%;border:0}
+.mv-poster{padding:0;background:#000;cursor:pointer}
+.mv-poster img{width:100%;height:100%;object-fit:cover;display:block;opacity:.92}
+.mv-bigplay{position:absolute;left:50%;top:50%;width:68px;height:68px;margin:-34px 0 0 -34px;border-radius:50%;background:#22c5c5;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 30px rgba(0,0,0,.5);transition:transform .2s}
+.mv-poster:hover .mv-bigplay{transform:scale(1.08)}
+.mv-bigplay svg{width:26px;height:26px;fill:#042c2b;margin-left:3px}
+.mv-now{padding:1rem .15rem 0}
+.mv-now h3{font-family:var(--display,'Bebas Neue',sans-serif);font-weight:400;text-transform:uppercase;letter-spacing:.02em;font-size:clamp(1.7rem,3vw,2.3rem);line-height:1;margin:0}
+.mv-now p{color:#8A8A8E;margin:.3rem 0 0;font-size:1rem}
+.mv-more{display:inline-flex;align-items:center;gap:.5rem;margin:1rem 0 0 .55rem;background:#fff;color:#000;font-family:var(--display,'Bebas Neue',sans-serif);letter-spacing:.06em;text-transform:uppercase;font-size:1rem;border-radius:999px;padding:.6rem 1.5rem;text-decoration:none}
+.mv-more:hover{background:#22c5c5}
+@media(max-width:900px){.mv-grid{grid-template-columns:minmax(0,1fr)}.mv-player{position:static;order:-1}.mv-row{grid-template-columns:1.6rem 104px minmax(0,1fr);gap:.7rem}}
+/*/mv-css*/'''
+
+MV_JS='''(function(){var root=document.getElementById('mvRoot');if(!root)return;
+var rows=[].slice.call(root.querySelectorAll('.mv-row')),frame=document.getElementById('mvFrame'),T=document.getElementById('mvTitle'),A=document.getElementById('mvArtist'),cur=0;
+var PL='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
+function poster(r){return '<button type="button" class="mv-poster" aria-label="Play '+r.dataset.t.replace(/"/g,'&quot;')+'"><img src="https://i.ytimg.com/vi/'+r.dataset.yt+'/hqdefault.jpg" alt="" width="480" height="360"><span class="mv-bigplay">'+PL+'</span></button>';}
+function sel(i,play){var r=rows[i];if(!r)return;rows.forEach(function(x){x.classList.remove('on');x.removeAttribute('aria-current');});r.classList.add('on');r.setAttribute('aria-current','true');cur=i;T.textContent=r.dataset.t;A.textContent=r.dataset.a;
+if(play){frame.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+r.dataset.yt+'?autoplay=1&rel=0&playsinline=1" title="'+r.dataset.t.replace(/"/g,'&quot;')+' — '+r.dataset.a.replace(/"/g,'&quot;')+'" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>';
+ if(innerWidth<=900){var y=frame.getBoundingClientRect().top+pageYOffset-80;scrollTo({top:y,behavior:'smooth'});}}
+else frame.innerHTML=poster(r);}
+root.addEventListener('click',function(ev){var b=ev.target.closest('.mv-row');if(b){sel(rows.indexOf(b),true);return;}
+ if(ev.target.closest('.mv-poster'))sel(cur,true);});
+})();'''
+
+def rows_html(items):
+    out=[]
+    for x in items:
+        tag='<span class="mv-tag">VISUALISER</span>' if x.get('note','').lower().startswith('visual') else ''
+        out.append('<li><button type="button" class="mv-row%s" data-yt="%s" data-t="%s" data-a="%s"><span class="mv-n">%d</span><span class="mv-th"><img src="https://i.ytimg.com/vi/%s/mqdefault.jpg" alt="" loading="%s" width="320" height="180"></span><span class="mv-tx"><span class="mv-t">%s%s</span><span class="mv-a">%s</span></span></button></li>'
+          %(' on' if x['rank']==1 else '',e(x['yt']),e(x['title']),e(x['artist']),x['rank'],e(x['yt']),'eager' if x['rank']<=3 else 'lazy',e(x['title']),tag,e(x['artist'])))
+    return ''.join(out)
+
+def player_html(first):
+    return ('<aside class="mv-player" aria-label="Video player"><div class="mv-frame" id="mvFrame"><button type="button" class="mv-poster" aria-label="Play %s"><img src="https://i.ytimg.com/vi/%s/hqdefault.jpg" alt="" width="480" height="360"><span class="mv-bigplay"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span></button></div>'
+            '<div class="mv-now"><h3 id="mvTitle">%s</h3><p id="mvArtist">%s</p></div></aside>')%(e(first['title']),e(first['yt']),e(first['title']),e(first['artist']))
+
+# ---------- homepage block ----------
+home_block=('<!--mv-home--><div class="chartbar mvbar"><div class="chartbar-top"><h2 class="chartbar-h">PMN+ Top 10 Music Videos <small>PASIFIKA ARTISTS</small></h2><a class="chartbar-link" href="/top-10-music-videos">More →</a></div>'
+ '<div class="mv-grid" id="mvRoot"><div class="mv-col"><ol class="mv-list" aria-label="PMN+ Top 10 Music Videos">'+rows_html(V[:5])+'</ol><a class="mv-more" href="/top-10-music-videos">More videos →</a></div>'
+ +player_html(V[0])+'</div><script>'+MV_JS+'</script></div><!--/mv-home-->')
+hp=R+'/index.html'; h=open(hp,encoding='utf-8').read()
+if '<!--mv-home-->' in h:
+    h,n=re.subn(r'<!--mv-home-->.*?<!--/mv-home-->',lambda m:home_block,h,flags=re.S); assert n==1
+else:
+    h,n=re.subn(r'(<div class="cs-dock" id="csDock"[^\n]*\n    </div>\n)',lambda m:m.group(1)+'    '+home_block+'\n',h,count=1); assert n==1,'home anchor'
+if '/*mv-css*/' in h:
+    h,n=re.subn(r'/\*mv-css\*/.*?/\*/mv-css\*/',lambda m:MV_CSS,h,flags=re.S); assert n==1
+else:
+    assert '.chartbar{margin' in h; h=h.replace('.chartbar{margin',MV_CSS+'\n.chartbar{margin',1)
+open(hp,'w',encoding='utf-8').write(h)
+
+# ---------- full page ----------
+ch=open(R+'/charts/index.html',encoding='utf-8').read()
+css=ch[ch.index('<style>')+7:ch.index('</style>')]
+header=re.search(r'<header class="nav pn-bar".*?</header>',ch,re.S).group(0)
+footer=re.search(r'<footer class="foot">.*?</footer>',ch,re.S).group(0)
+SJ=json.load(open(R+'/assets/content/stories.json',encoding='utf-8'))
+SJ=sorted([x for x in SJ if x and x.get('s')],key=lambda x:str(x.get('d','')),reverse=True)
+def rz(u,w): return '/_vercel/image?url=%s&w=%d&q=72'%(urllib.parse.quote(u,safe=''),w) if re.search(r'supabase\.co/storage/v1/object/public/',u or '') else (u or '')
+def meta(slug):
+    try: t=open(R+'/stories/%s/index.html'%slug,encoding='utf-8').read()
+    except Exception: return '',''
+    d=re.search(r'name="description" content="([^"]*)"',t); a=re.search(r'class="ed-byline"><span class="who">([^<]*)<',t)
+    return (d.group(1) if d else ''),(a.group(1) if a else 'PMN+')
+def card(x):
+    dek,au=meta(x['s'])
+    img=('<img class="ph" loading="lazy" decoding="async" src="%s" alt="%s" width="640" height="400">'%(e(rz(x.get('h'),640)),e(x['t']))) if x.get('h') else '<div class="ph"></div>'
+    return '<a class="ed-card" href="/stories/%s">%s<div class="b"><span class="cat">%s</span><span class="t">%s</span><span class="d">%s</span><span class="by">%s</span></div></a>'%(e(x['s']),img,e((x.get('c') or 'Stories').upper()),e(x['t']),dek,au)
+music=[x for x in SJ if (x.get('c') or '').lower()=='music'][:3]
+cards=''.join(card(x) for x in music)
+tags=[("Pasifika Artists","pasifika-artists"),("Island Reggae","island-reggae"),("Hip-Hop","hip-hop"),("R&amp;B","r-b"),("Samoan Music","samoan-music"),("Tongan Music","tongan-music")]
+tg='<div class="ed-tags">'+''.join('<a class="ed-tag" href="/stories/tag/%s">%s</a>'%(h2,t) for t,h2 in tags)+'<a class="ed-tag" href="/charts">PMN+ Hot 10</a><a class="ed-tag" href="/artists">Artist Hub</a></div>'
+shop=re.search(r'<section class="ed-shop cp-shop".*?</section>',ch,re.S).group(0)
+
+TITLE='PMN+ Top 10 Music Videos %d — Best Pasifika Music Videos'%YEAR
+DESC='The PMN+ Top 10 Music Videos of %d: the best Pasifika music videos ranked. Watch every video on PMN+. Updated regularly.'%YEAR
+URL=D+'/top-10-music-videos'; OG=D+'/assets/og/music-videos-top10.jpg'
+ld={"@context":"https://schema.org","@graph":[
+ {"@type":"CollectionPage","@id":URL+"#page","url":URL,"name":TITLE,"description":DESC,"inLanguage":"en","isPartOf":{"@id":D+"/#website"},"primaryImageOfPage":{"@type":"ImageObject","url":OG,"width":1200,"height":630},"mainEntity":{"@id":URL+"#list"}},
+ {"@type":"ItemList","@id":URL+"#list","name":"PMN+ Top 10 Music Videos %d"%YEAR,"itemListOrder":"https://schema.org/ItemListOrderAscending","numberOfItems":len(V),
+  "itemListElement":[{"@type":"ListItem","position":x['rank'],"name":"%s — %s"%(x['title'],x['artist']),"url":"https://www.youtube.com/watch?v="+x['yt']} for x in V]},
+ {"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"PMN+","item":D+"/"},{"@type":"ListItem","position":2,"name":"Top 10 Music Videos","item":URL}]}]}
+extra_css=MV_CSS+'''
+.mv-hero-vid{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;z-index:-2;opacity:0;transition:opacity .9s}.mv-hero-vid.on{opacity:1}
+.mv-hero{background:#000 url(/assets/home/home-hero-poster-640.webp) center/cover no-repeat}
+.mv-page-col{min-width:0}
+.mv-page-col .ed-shop{margin-top:34px}
+.mv-page-col .ed-strip .grid3{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+'''
+head=('<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
+ '<title>%s</title>\n<meta name="description" content="%s">\n<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">\n<link rel="canonical" href="%s">\n'
+ '<meta property="og:site_name" content="PMN+">\n<meta property="og:locale" content="en_US">\n<meta property="og:type" content="website">\n<meta property="og:title" content="%s">\n<meta property="og:description" content="%s">\n<meta property="og:url" content="%s">\n'
+ '<meta property="og:image" content="%s">\n<meta property="og:image:secure_url" content="%s">\n<meta property="og:image:type" content="image/jpeg">\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n<meta property="og:image:alt" content="PMN+ Top 10 Music Videos — the best Pasifika music videos of %d">\n'
+ '<meta name="twitter:card" content="summary_large_image">\n<meta name="twitter:title" content="%s">\n<meta name="twitter:description" content="%s">\n<meta name="twitter:image" content="%s">\n<meta name="twitter:image:alt" content="PMN+ Top 10 Music Videos">\n'
+ '<link rel="alternate" type="application/rss+xml" title="PMN+ Stories" href="/stories/feed.xml">\n<script type="application/ld+json">%s</script>\n<meta name="theme-color" content="#000000">\n'
+ '<link rel="stylesheet" href="/assets/content/shop-this-story.css">\n<link rel="icon" type="image/png" href="/assets/favicon.png">\n<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">\n'
+ '<link rel="preload" as="image" href="/assets/home/home-hero-poster-640.webp" fetchpriority="high">\n<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n<link rel="preconnect" href="https://i.ytimg.com">\n'
+ )%(e(TITLE),e(DESC),URL,e(TITLE),e(DESC),URL,OG,OG,YEAR,e(TITLE),e(DESC),OG,json.dumps(ld,ensure_ascii=False,separators=(',',':')))
+# font links copied from charts
+head+=''.join(re.findall(r'<link rel="preload" as="style" href="https://fonts[^\n]*\n',ch)[:1])
+head+='<style>'+css+extra_css+'</style>\n<link rel="stylesheet" href="/assets/pmn-nav.css?v=620ede5c">\n</head>\n<body>\n'
+main=('<main id="main" class="chartpg">\n<section class="cp-hero mv-hero"><video class="mv-hero-vid" id="mvHeroVid" muted loop playsinline preload="none" poster="/assets/home/home-hero-poster-640.webp" aria-hidden="true"></video>'
+ '<div class="cp-head"><p class="eyebrow">PMN+ · Pasifika Music Videos</p><h1 class="cp-title">PMN+ Top 10 Music Videos</h1><p class="cp-week">%d · Updated %s</p></div></section>\n'%(YEAR,e(J.get('updated','')))
+ +'<div class="cwrap"><div class="mv-grid" id="mvRoot"><div class="mv-page-col"><ol class="mv-list" aria-label="PMN+ Top 10 Music Videos %d">%s</ol>\n'%(YEAR,rows_html(V))
+ +shop+'\n'+tg+'\n<p class="ed-rights">The PMN+ Top 10 Music Videos are chosen by the PMN+ editorial team. Videos play from YouTube; all rights remain with the original artists and creators.</p>\n'
+ +'<div class="ed-strip"><div class="ey">MORE FROM PMN+</div><h2>Latest Music Stories</h2><div class="grid3">'+cards+'</div></div></div>\n'
+ +player_html(V[0])+'</div></div>\n</main>\n')
+hero_js='''(function(){var v=document.getElementById('mvHeroVid');if(!v)return;var c=navigator.connection;if((c&&c.saveData)||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+var go=function(){setTimeout(function(){v.src=innerWidth>=1100?'/assets/home/home-hero-bg-1280.mp4':'/assets/home/home-hero-bg-960.mp4';v.play().then(function(){v.classList.add('on')}).catch(function(){});v.addEventListener('playing',function(){v.classList.add('on')},{once:true})},900)};
+document.readyState==='complete'?go():addEventListener('load',go,{once:true})})();'''
+tail=('\n<script src="/assets/pmn-config.js"></script>\n<script src="/assets/content/shop-this-story.js" defer></script>\n<script src="/assets/pmn-nav.js?v=09ec096e"></script>\n<script>'+MV_JS+'</script>\n<script>'+hero_js+'</script>\n'
+ '<script>var _y=document.getElementById(\'yr\');if(_y)_y.textContent=new Date().getFullYear();</script>\n</body>\n</html>\n')
+os.makedirs(R+'/top-10-music-videos',exist_ok=True)
+open(R+'/top-10-music-videos/index.html','w',encoding='utf-8').write(head+header+'\n'+main+footer+tail)
+print('videos page + home block synced:',len(V),'videos')

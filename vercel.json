@@ -17,6 +17,11 @@
         "protocol": "https",
         "hostname": "zacfssfjlmixnqhjuoed.supabase.co",
         "pathname": "/storage/v1/object/public/**"
+      },
+      {
+        "protocol": "https",
+        "hostname": "yftkewrumhfugcuvxmpl.supabase.co",
+        "pathname": "/storage/v1/object/public/**"
       }
     ]
   },
@@ -593,6 +598,12 @@
       "source": "/stories/tag/victor-j-sefo",
       "destination": "/artists/victor-j-sefo",
       "permanent": true
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/stories/:slug",
+      "destination": "https://studio.polynesianmusicnetwork.com/stories/:slug?public=1"
     }
   ]
 }

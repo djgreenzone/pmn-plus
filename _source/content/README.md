@@ -22,8 +22,14 @@ Fetches **published** rows from Supabase REST with the public publishable key
 - `stories/feed.xml` (RSS, latest 50) and `sitemap-stories.xml`
 - copies `story.css` + `shop-this-story.{css,js}` to `assets/content/`
 
-Then commit the generated output (same as the shop build). The team dashboard
-fires a Vercel Deploy Hook on publish, which re-runs this on deploy.
+- `assets/content/latest.json` — newest 40 stories (all categories) for the homepage
+  "Top Stories" and "Latest stories" sections; `stories.json` is team-tagged only (shop pages)
+
+Publishing in PMN+ Studio (pmn-studio repo, `src/lib/siteSync.ts`) upserts the story into
+Supabase and fires the `studio-publish` GitHub Action, which runs this build, commits the
+output to `main`, and Vercel deploys it (about a minute end to end). The Action also runs
+when `_source/content/` changes on `main`. Studio media lives in the `pmn-studio-live`
+Supabase project (`yftkewrumhfugcuvxmpl`), which is allowed in vercel.json `images`.
 
 Test offline against a snapshot instead of Supabase:
 

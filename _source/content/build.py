@@ -103,7 +103,9 @@ def story_teams(post):
 # Story photos live in Supabase Storage at full size (often 2000px+ JPEGs, the main reason story
 # pages were slow on phones). Vercel's image optimizer serves them resized and as AVIF/WebP;
 # allowed widths and the Supabase host are listed under "images" in vercel.json (keep in sync).
-_SB_MEDIA = SB_URL + "/storage/v1/object/public/"
+# Studio (pmn-studio-live) uploads live in a second Supabase project; both hosts are optimized.
+_SB_MEDIA = (SB_URL + "/storage/v1/object/public/",
+             "https://yftkewrumhfugcuvxmpl.supabase.co/storage/v1/object/public/")
 def img_src(u, w):
     if not u or not u.startswith(_SB_MEDIA):
         return u
@@ -234,22 +236,10 @@ def page(title, desc, canonical, *, body, og_image=None, og_video=None, og_type=
 # ---------- cards ----------
 # Black Friday 2026 sidebar banner (top of "More Stories"). After Mon Nov 30 set BF_BANNER_HTML = "" and rebuild.
 # Desktop: half page 300x600. Tablet: leaderboard 970x90. Phone: 320x100. All WebP in assets/banners/.
-BF_BANNER_HTML = (
-    '<a class="ed-bf" href="/shop/?utm_source=stories&amp;utm_medium=sidebar&amp;utm_campaign=bf2026" aria-label="Black Friday: 30% off everything at the PMN+ Shop">'
-    '<picture>'
-    '<source media="(max-width:560px)" srcset="/assets/promo/bf26-slim.webp" width="320" height="100">'
-    '<source media="(max-width:900px)" srcset="/assets/promo/bf26-bar.webp" width="970" height="90">'
-    '<img src="/assets/promo/bf26-side.webp" width="300" height="600" alt="Black Friday at the PMN+ Shop: up to 30% off. Get all products." loading="lazy" decoding="async">'
-    '</picture></a>'
-)
+BF_BANNER_HTML = ""
 
 # Wide Black Friday banner for listing pages (/stories, categories, tags, authors, /digital-magazine). Remove with BF_SLIDE_HTML = "".
-BF_SLIDE_HTML = (
-    '<a class="ed-bfs" href="/shop/?utm_source=stories&amp;utm_medium=listing&amp;utm_campaign=bf2026" aria-label="Black Friday: 30% off everything at the PMN+ Shop">'
-    '<picture><source media="(max-width:700px)" srcset="/assets/promo/bf26-wide-sm.webp" width="750" height="250">'
-    '<img src="/assets/promo/bf26-wide.webp" width="1500" height="500" alt="Black Friday at the PMN+ Shop: up to 30% off. Get all products. For the culture." loading="lazy" decoding="async">'
-    '</picture></a>'
-)
+BF_SLIDE_HTML = ""
 
 def rail_card(p, idx):
     cat = idx["cat"].get(p.get("category_id"), {})
@@ -995,6 +985,22 @@ def main():
         })
     out.append(write("assets/content/stories.json",
                      json.dumps(stories_feed, ensure_ascii=False, separators=(",", ":"))))
+    # latest.json — newest stories of every category for the homepage "Top Stories" and
+    # "Latest stories" sections, so anything published in Studio shows there on the next build.
+    # (stories.json above is team-tagged only and stays for the shop team pages.)
+    latest_feed = []
+    for p in newest_posts:
+        if not p.get("hero_image_url"):
+            continue
+        cat = idx["cat"].get(p.get("category_id"), {})
+        latest_feed.append({
+            "s": p["slug"], "t": p["title"], "h": p["hero_image_url"],
+            "d": p.get("published_at") or "", "c": cat.get("name") or "",
+        })
+        if len(latest_feed) >= 40:
+            break
+    out.append(write("assets/content/latest.json",
+                     json.dumps(latest_feed, ensure_ascii=False, separators=(",", ":"))))
     # nav-menu.json — full content feed (all sections, with tags) for the header dropdown image cards
     nav_feed = []
     for p in newest_posts:

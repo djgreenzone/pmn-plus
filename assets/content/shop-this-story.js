@@ -77,7 +77,7 @@
 
   // Black Friday 2026 storewide sale (Shopify automatic discount "Black Friday 30% Off").
   // Set SALE = 0 after Mon Nov 30 11:59pm PST to go back to regular prices.
-  var SALE = 0.30;
+  var SALE = 0;
   var salePx = function (n) { return Math.round(n * (1 - SALE) * 100) / 100; };
 
   var card = function (p) {

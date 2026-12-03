@@ -52,7 +52,7 @@ CHARTS_TILES=[("Top 10 Music","Weekly chart","/charts","/assets/nav/charts-top10
               ("Top 10 Videos","Music videos","/top-10-music-videos","/assets/nav/charts-top10-videos.jpg","PMN+ Top 10 Music Videos")]
 def _charts_dd():
     """Charts dropdown: two static graphic tiles (same tile markup/CSS as the Music/Sports/Culture/Events dropdowns)."""
-    tiles=''.join(f'<a href="{h}" role="menuitem"><img loading="lazy" src="{img}" alt="{alt}"><b>{t}</b><small>{sm}</small></a>' for t,sm,h,img,alt in CHARTS_TILES)
+    tiles=''.join(f'<a href="{h}" role="menuitem"><img loading="lazy" src="{img}" alt="{alt}"><b style="min-height:35px">{t}</b><small>{sm}</small></a>' for t,sm,h,img,alt in CHARTS_TILES)
     return ('<div class="pn-dd" data-pn-mag>'
             f'<a class="pn-dd-t" href="/charts">Charts{_DDCX}</a>'
             '<div class="pn-dd-menu"><div class="pn-dd-scrim"></div>'

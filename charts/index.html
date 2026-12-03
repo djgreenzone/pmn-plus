@@ -235,21 +235,33 @@ a{color:inherit}
   var artOf=function(x){return x.art||(!tid(x.spotify)&&yid(x.youtube)?'https://i.ytimg.com/vi/'+yid(x.youtube)+'/hqdefault.jpg':'');};
   var YT=function(id){return '<iframe title="YouTube player" src="https://www.youtube.com/embed/'+id+'?autoplay=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen style="width:100%;aspect-ratio:16/9;border:0;border-radius:12px;display:block"></iframe>';};
   var PAUSE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>';
-  var cur=null,ctrl=null,apiReady=null,apiQ=[],apiLoading=false;
+  var cur=null,ctrl=null,apiReady=null,apiQ=[],apiLoading=false,stage=null,want='',booted=false,firstReady=true,spOn=false;
   function withAPI(fn){
     if(apiReady) return fn(apiReady); apiQ.push(fn); if(apiLoading) return; apiLoading=true;
     window.onSpotifyIframeApiReady=function(API){apiReady=API;apiQ.splice(0).forEach(function(f){f(API);});};
     var sc=document.createElement('script'); sc.src='https://open.spotify.com/embed/iframe-api/v1'; sc.async=true; document.body.appendChild(sc);
   }
+  // One persistent Spotify player is created ahead of the first tap and moved over the active row,
+  // so tapping a song can call play() inside the tap (required by iOS) instead of after a load.
+  function ensureStage(){ if(stage) return stage; root.style.position='relative'; stage=document.createElement('div'); stage.style.cssText='position:absolute;left:0;top:-9999px;width:100%;height:152px;z-index:3'; root.appendChild(stage); return stage; }
+  function place(owner){ var s=owner&&owner.querySelector('.cp-slot'); if(!s||!stage) return; var rr=root.getBoundingClientRect(), sr=s.getBoundingClientRect(); stage.style.top=(sr.top-rr.top)+'px'; stage.style.left=(sr.left-rr.left)+'px'; stage.style.width=sr.width+'px'; }
+  function hideStage(){ if(stage) stage.style.top='-9999px'; }
+  function boot(uri){
+    if(booted) return; booted=true; ensureStage(); var host=document.createElement('div'); stage.appendChild(host);
+    withAPI(function(API){API.createController(host,{uri:uri,width:'100%',height:152},function(c){
+      ctrl=c; c.addListener('ready',function(){ if(!firstReady) return; firstReady=false; if(want){ try{ if(want!==uri) c.loadUri(want); c.play(); }catch(e){} } });
+    });});
+  }
+  window.addEventListener('resize',function(){ if(cur&&spOn) place(cur); });
   function setBtn(owner,on){
     var b=owner.querySelector('[data-id]'); if(!b) return;
     b.classList.toggle('on',on); b.setAttribute('aria-pressed',on?'true':'false');
     if(b.classList.contains('cp-play')) b.innerHTML=(on?PAUSE+' Stop':PLAY+' Play'); else b.innerHTML=on?PAUSE:PLAY;
   }
   function closeCur(){
-    if(!cur) return; var o=cur, slot=o.querySelector('.cp-slot'); cur=null;
-    if(ctrl){try{ctrl.destroy();}catch(e){} ctrl=null;}
-    if(slot){slot.innerHTML='';slot.hidden=true;}
+    if(!cur) return; var o=cur, slot=o.querySelector('.cp-slot'); cur=null; want=''; spOn=false;
+    if(ctrl){try{ctrl.pause();}catch(e){}} hideStage();
+    if(slot){slot.innerHTML='';slot.style.height='';slot.hidden=true;}
     o.classList.remove('is-playing'); setBtn(o,false);
   }
   function playIn(owner,id){
@@ -257,13 +269,11 @@ a{color:inherit}
     closeCur(); cur=owner;
     var slot=owner.querySelector('.cp-slot'); slot.hidden=false; slot.innerHTML='';
     owner.classList.add('is-playing'); setBtn(owner,true);
-    if(id.indexOf('yt:')===0){ slot.innerHTML=YT(id.slice(3)); }
+    if(id.indexOf('yt:')===0){ slot.style.height=''; slot.innerHTML=YT(id.slice(3)); }
     else{
-      var host=document.createElement('div'); slot.appendChild(host);
-      withAPI(function(API){API.createController(host,{uri:'spotify:track:'+id,width:'100%',height:152},function(c){
-        if(cur!==owner){try{c.destroy();}catch(e){} return;}
-        ctrl=c; c.addListener('ready',function(){c.play();});
-      });});
+      var uri='spotify:track:'+id; spOn=true; slot.style.height='152px'; ensureStage(); place(owner); want=uri;
+      if(ctrl){ try{ ctrl.loadUri(uri); ctrl.play(); }catch(e){} } else boot(uri);
+      setTimeout(function(){ if(cur===owner&&spOn) place(owner); },320);
     }
     setTimeout(function(){owner.scrollIntoView({behavior:'smooth',block:'nearest'});},60);
   }
@@ -289,6 +299,8 @@ a{color:inherit}
       oembed(id,function(u){var img='<img src="'+esc(u)+'" alt="'+esc(x.title)+'">';
         if(i===0){var a=document.querySelector('.cp-one-art'); if(a) a.insertAdjacentHTML('afterbegin',img);}
         else{var th=document.querySelectorAll('#cpList .cp-thumb')[i-1]; if(th) th.innerHTML=img;}});});
+    var fid=''; for(var k=0;k<t.length&&!fid;k++) fid=tid(t[k].spotify);
+    if(fid){ var warm=function(){ boot('spotify:track:'+fid); }; setTimeout(warm,1800); ['touchstart','pointerdown','mouseover'].forEach(function(ev){root.addEventListener(ev,warm,{once:true,passive:true});}); }
   }).catch(function(){});
   var el=document.getElementById('cpStories'), more=document.getElementById('cpMore');
   var fd=function(d){try{return new Date(d).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'}).toUpperCase();}catch(e){return '';}};

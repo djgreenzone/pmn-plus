@@ -969,19 +969,26 @@ document.readyState==='complete'?go():addEventListener('load',go,{once:true})})(
   var artOf=function(x){return x.art||(!tid(x.spotify)&&yid(x.youtube)?'https://i.ytimg.com/vi/'+yid(x.youtube)+'/hqdefault.jpg':'');};
   var YT=function(id){return '<iframe title="YouTube player" src="https://www.youtube.com/embed/'+id+'?autoplay=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen style="width:100%;aspect-ratio:16/9;border:0;border-radius:12px;display:block"></iframe>';};
   var ytEl=document.createElement('div'); dock.insertBefore(ytEl,dockEl);
-  var ctrl=null,pending='',loading=false;
+  var ctrl=null,pending='',loading=false,wantPlay=false,firstReady=true;
   function mark(id){[].forEach.call(ol.children,function(li){var b=li.querySelector('[data-id]');li.classList.toggle('is-playing',!!id&&!!b&&b.getAttribute('data-id')===id);});}
   function sp(){return dock.querySelector('iframe[src*="spotify"]');}
+  // Create the Spotify player ahead of the first tap (hidden), so the tap itself can call play() (iOS needs that).
+  function boot(uri){
+    if(loading) return; loading=true;
+    window.onSpotifyIframeApiReady=function(API){
+      API.createController(dockEl,{uri:uri,width:'100%',height:80},function(c){ctrl=c;c.addListener('ready',function(){
+        if(!firstReady) return; firstReady=false;
+        if(wantPlay){try{ if(pending&&pending!==uri) c.loadUri(pending); c.play(); }catch(e){}}
+      });});
+    };
+    var sc=document.createElement('script'); sc.src='https://open.spotify.com/embed/iframe-api/v1'; sc.async=true; document.body.appendChild(sc);
+  }
   function play(id){
-    if(id.indexOf('yt:')===0){dock.hidden=false;mark(id);if(ctrl)ctrl.pause();if(sp())sp().style.display='none';ytEl.innerHTML=YT(id.slice(3));return;}
+    if(id.indexOf('yt:')===0){dock.hidden=false;mark(id);wantPlay=false;if(ctrl)ctrl.pause();if(sp())sp().style.display='none';ytEl.innerHTML=YT(id.slice(3));return;}
     ytEl.innerHTML='';if(sp())sp().style.display='';
     var uri='spotify:track:'+id; dock.hidden=false; mark(id);
     if(ctrl){ctrl.loadUri(uri);ctrl.play();return;}
-    pending=uri; if(loading) return; loading=true;
-    window.onSpotifyIframeApiReady=function(API){
-      API.createController(dockEl,{uri:pending,width:'100%',height:80},function(c){ctrl=c;c.addListener('ready',function(){c.play();});});
-    };
-    var sc=document.createElement('script'); sc.src='https://open.spotify.com/embed/iframe-api/v1'; sc.async=true; document.body.appendChild(sc);
+    pending=uri; wantPlay=true; boot(uri);
   }
   ol.addEventListener('click',function(e){var t=e.target.closest('[data-id]'); if(!t||!ol.contains(t)) return; e.preventDefault(); play(t.getAttribute('data-id'));});
   if(dockX) dockX.addEventListener('click',function(){dock.hidden=true;if(ctrl)ctrl.pause();ytEl.innerHTML='';mark('');});
@@ -998,6 +1005,8 @@ document.readyState==='complete'?go():addEventListener('load',go,{once:true})})(
         '<span class="cs-rank">'+x.rank+'</span>'+nb+pl+'</div>'+
         '<a class="cs-meta" href="/charts"><span class="cs-title">'+esc(x.title)+'</span><span class="cs-artist">'+esc(x.artist)+'</span></a></li>';
     }).join('');
+    var fid=''; for(var k=0;k<tr.length&&!fid;k++) fid=tid(tr[k].spotify);
+    if(fid){ var warm=function(){ boot('spotify:track:'+fid); }; setTimeout(warm,2500); ['touchstart','pointerdown','mouseover'].forEach(function(ev){ol.addEventListener(ev,warm,{once:true,passive:true});}); }
     tr.forEach(function(x,i){var id=tid(x.spotify); if(!id||x.art) return;
       oembed(id,function(u){var a=ol.children[i]&&ol.children[i].querySelector('.cs-artlink'); if(a) a.innerHTML='<img src="'+esc(u)+'" alt="'+esc(x.title)+'" loading="lazy">';});});
   }).catch(function(){});

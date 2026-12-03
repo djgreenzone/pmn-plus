@@ -2,7 +2,7 @@
   "week": "December 1, 2026",
   "playlist": "",
   "playlistEmbed": "",
-  "note": "Weekly edit: reorder tracks, set move (new/up/down/same). To make a track playable paste its Spotify track link (or just the ID) into 'spotify' - cover art then loads automatically from Spotify (optional 'art' overrides it). Tracks with no 'spotify' open a Spotify search for that song. Set 'playlist' (Spotify playlist URL) to turn on the Listen on Spotify button and 'playlistEmbed' (https://open.spotify.com/embed/playlist/ID) to preload the player on /charts.",
+  "note": "Weekly edit: reorder tracks, set move (new/up/down/same). Paste each song's Spotify track link (or ID) into 'spotify' - it plays inside the page and cover art loads automatically (optional 'art' overrides). Songs with no 'spotify' show no play button. 'playlistEmbed' (https://open.spotify.com/embed/playlist/ID) preloads an in-page player on /charts.",
   "tracks": [
     {
       "rank": 1,

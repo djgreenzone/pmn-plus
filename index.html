@@ -906,7 +906,6 @@ document.readyState==='complete'?go():addEventListener('load',go,{once:true})})(
   var esc=function(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});};
   var rz=function(u){return /supabase\.co\/storage\/v1\/object\/public\//.test(u||'')?'/_vercel/image?url='+encodeURIComponent(u)+'&w=640&q=72':(u||'');};
   var tid=function(v){var m=String(v||'').match(/(?:track[\/:])?([A-Za-z0-9]{22})(?![A-Za-z0-9])/);return m?m[1]:'';};
-  var find=function(x){return 'https://open.spotify.com/search/'+encodeURIComponent((x.title||'')+' '+(x.artist||''));};
   var ctrl=null,pending='',loading=false;
   function mark(id){[].forEach.call(ol.children,function(li){var b=li.querySelector('[data-id]');li.classList.toggle('is-playing',!!id&&!!b&&b.getAttribute('data-id')===id);});}
   function play(id){
@@ -928,8 +927,7 @@ document.readyState==='complete'?go():addEventListener('load',go,{once:true})})(
       var id=tid(x.spotify), da=id?' data-id="'+id+'"':'';
       var art=x.art?'<img src="'+esc(rz(x.art))+'" alt="'+esc(x.title)+'" loading="lazy">':'';
       var nb=(x.move||'')==='new'?'<span class="cs-new">NEW</span>':'';
-      var pl=id?'<button type="button" class="cs-play"'+da+' aria-label="Play '+esc(x.title)+'">'+PLAY+'</button>'
-               :'<a class="cs-play" href="'+esc(find(x))+'" target="_blank" rel="noopener" aria-label="Find '+esc(x.title)+' on Spotify">'+PLAY+'</a>';
+      var pl=id?'<button type="button" class="cs-play"'+da+' aria-label="Play '+esc(x.title)+'">'+PLAY+'</button>':'';
       return '<li class="cs-card"><div class="cs-art"><a class="cs-artlink" href="/charts"'+da+' aria-label="'+esc(x.title)+'">'+art+'</a>'+
         '<span class="cs-rank">'+x.rank+'</span>'+nb+pl+'</div>'+
         '<a class="cs-meta" href="/charts"><span class="cs-title">'+esc(x.title)+'</span><span class="cs-artist">'+esc(x.artist)+'</span></a></li>';

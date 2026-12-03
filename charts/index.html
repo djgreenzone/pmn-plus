@@ -84,7 +84,6 @@ a{color:inherit}
       <p class="eyebrow">PMN+ Chart · Pasifika Music</p>
       <h1 class="cp-title">The Top 10</h1>
       <p class="cp-week" id="cpWeek">Updated weekly</p>
-      <a class="cp-listen" id="cpListen" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg> Listen on Spotify</a>
     </div>
     <div class="cp-grid" id="cpRoot">
       <div class="cp-main">
@@ -125,7 +124,6 @@ a{color:inherit}
   var rz=function(u){return /supabase\.co\/storage\/v1\/object\/public\//.test(u||'')?'/_vercel/image?url='+encodeURIComponent(u)+'&w=320&q=72':(u||'');};
   var badge=function(m){m=m||'';return m==='new'?'<span class="cp-move new">NEW</span>':m==='up'?'<span class="cp-move up">▲</span>':m==='down'?'<span class="cp-move down">▼</span>':m==='same'?'<span class="cp-move same">–</span>':'';};
   var tid=function(v){var m=String(v||'').match(/(?:track[\/:])?([A-Za-z0-9]{22})(?![A-Za-z0-9])/);return m?m[1]:'';};
-  var find=function(x){return 'https://open.spotify.com/search/'+encodeURIComponent((x.title||'')+' '+(x.artist||''));};
   var box=document.getElementById('cpEmbed'), boxEl=document.getElementById('cpEmbedEl');
   var ctrl=null,pending='',loading=false,autoplay=false;
   function mark(id){[].forEach.call(document.querySelectorAll('#cpList li'),function(li){var b=li.querySelector('[data-id]');li.classList.toggle('is-playing',!!id&&!!b&&b.getAttribute('data-id')===id);});}
@@ -142,13 +140,11 @@ a{color:inherit}
   root.addEventListener('click',function(e){var t=e.target.closest('[data-id]'); if(!t||!root.contains(t)) return; e.preventDefault(); playTrack(t.getAttribute('data-id'));});
   function oembed(id,cb){fetch('https://open.spotify.com/oembed?url='+encodeURIComponent('https://open.spotify.com/track/'+id)).then(function(r){return r.ok?r.json():null;}).then(function(j){if(j&&j.thumbnail_url)cb(j.thumbnail_url);}).catch(function(){});}
   var playBtn=function(x,cls,label){var id=tid(x.spotify);
-    return id?'<button type="button" class="'+cls+'" data-id="'+id+'" aria-label="Play '+esc(x.title)+'">'+PLAY+(label||'')+'</button>'
-             :'<a class="'+cls+'" href="'+esc(find(x))+'" target="_blank" rel="noopener" aria-label="Find '+esc(x.title)+' on Spotify">'+PLAY+(label||'')+'</a>';};
+    return id?'<button type="button" class="'+cls+'" data-id="'+id+'" aria-label="Play '+esc(x.title)+'">'+PLAY+(label||'')+'</button>':'';};
   fetch('/assets/content/music-chart.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(d){
     if(!d||!Array.isArray(d.tracks)||!d.tracks.length) return;
     var t=d.tracks, pl=d.playlist||'';
     var w=document.getElementById('cpWeek'); if(w) w.textContent='Week of '+(d.week||'')+' · Updated weekly';
-    if(pl){var lb=document.getElementById('cpListen'); if(lb){lb.href=pl; lb.style.display='inline-flex';}}
     var one=t[0], oid=tid(one.spotify);
     document.getElementById('cpOne').innerHTML=
       '<div class="cp-one-art">'+(one.art?'<img src="'+esc(rz(one.art))+'" alt="'+esc(one.title)+'">':'')+'<span class="cp-one-rankbig">1</span></div>'+

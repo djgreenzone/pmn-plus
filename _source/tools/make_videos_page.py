@@ -198,7 +198,7 @@ GLANCE=('<h2>The %d PMN+ Top 10 Music Videos at a glance</h2><ol class="mv-gl">'
  +''.join('<li id="%s"><strong>%s</strong> — %s<span class="mv-gl-m"> · %s%s · <a href="https://www.youtube.com/watch?v=%s" target="_blank" rel="noopener">Watch on YouTube</a></span></li>'%(_slug(x),e(x['title']),e(x['artist']),('Uploaded %s'%_long(x['uploaded'])) if x.get('uploaded') else 'Music video',(' · '+_mmss(x['secs'])) if x.get('secs') else '',x['yt']) for x in V)
  +'</ol>')
 FAQH=('<section class="faq" aria-labelledby="faqH"><h2 class="faq-title" id="faqH">FAQ</h2><div class="faq-list">'+''.join('<details><summary>%s</summary><p>%s</p></details>'%(e(q),e(a)) for q,a in FAQ)+'</div></section>')
-ARTICLE='<article class="ed-article">'+GLANCE+'</article>'+FAQH
+ARTICLE=FAQH
 extra_css=MV_CSS+'''
 .mv-hero-vid{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;z-index:-2;opacity:0;transition:opacity .9s}.mv-hero-vid.on{opacity:1}
 .mv-hero{background:#000 url(/assets/home/home-hero-poster-640.webp) center/cover no-repeat}
@@ -216,14 +216,9 @@ extra_css=MV_CSS+'''
 .faq-list summary:focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:14px}
 .faq-list p{margin:0;padding:0 16px 16px;font-size:14px;line-height:1.55;color:rgba(244,242,238,.82)}
 .mv-page-col .faq{max-width:68ch;margin-top:34px}
-.mv-gl-m{display:block;color:var(--dim,#8A8A8E);font-size:14px;margin-top:2px}.ed-article{margin-top:34px}
-.ed-article{min-width:0;max-width:68ch}
-.ed-article p{margin:0 0 20px;font-size:17px}
-.ed-article h2{font-family:var(--display);color:var(--ink);font-weight:400;letter-spacing:.02em;font-size:clamp(26px,4vw,34px);line-height:1;margin:38px 0 14px}
-.ed-article h3{font-family:var(--display);color:var(--ink);font-weight:400;letter-spacing:.02em;font-size:24px;margin:28px 0 12px}
-.ed-article a{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
-.ed-article ul,.ed-article ol{margin:0 0 20px;padding-left:1.3em}
-.ed-article li{margin:0 0 8px;font-size:17px}
+.mv-page-col .ed-shop{margin-top:34px}
+.mv-page-col .ed-strip .grid3{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}.mv-page-col .ed-strip .grid3::-webkit-scrollbar{display:none}.mv-page-col .ed-strip .grid3>.ed-card{flex:0 0 clamp(230px,47%,330px);scroll-snap-align:start}
+.mv-strip-h{display:flex;align-items:flex-end;justify-content:space-between;gap:1rem}.mv-strip-h .mv-car-nav{margin-bottom:.4rem}
 '''
 head=('<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
  '<title>%s</title>\n<meta name="description" content="%s">\n<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">\n<link rel="canonical" href="%s">\n'

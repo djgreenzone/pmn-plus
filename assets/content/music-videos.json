@@ -6,66 +6,96 @@
       "rank": 1,
       "title": "Midnight Luvah",
       "artist": "8RO8 & Topshakaz",
-      "yt": "7ab36HMDhBk"
+      "yt": "7ab36HMDhBk",
+      "uploaded": "2026-03-12",
+      "secs": 201,
+      "channel": "8RO8"
     },
     {
       "rank": 2,
       "title": "Ia Manumalo",
       "artist": "Signature Choir x Wayno x Hoseah Partsch",
-      "yt": "kyvsb_MnvH0"
+      "yt": "kyvsb_MnvH0",
+      "uploaded": "2026-10-05",
+      "secs": 243,
+      "channel": "Signature Choir"
     },
     {
       "rank": 3,
       "title": "Thru the Fire",
       "artist": "Wavvy, Topshakaz",
       "yt": "M-LvG7HuGx8",
-      "embed": false
+      "embed": false,
+      "uploaded": "2026-11-06",
+      "secs": 197,
+      "channel": "WavvyVEVO"
     },
     {
       "rank": 4,
       "title": "Finally Made It",
       "artist": "Cuuhraig",
       "yt": "V3gwOYCEbio",
-      "embed": false
+      "embed": false,
+      "uploaded": "2026-10-05",
+      "secs": 218,
+      "channel": "CuuhraigVEVO"
     },
     {
       "rank": 5,
       "title": "Malo Galue",
       "artist": "Vaniah Toloa",
-      "yt": "q_cSZa05Yc4"
+      "yt": "q_cSZa05Yc4",
+      "uploaded": "2026-04-09",
+      "secs": 429,
+      "channel": "Vaniah Toloa"
     },
     {
       "rank": 6,
       "title": "P.F.S.",
       "artist": "Kiridox & JJ4K",
-      "yt": "QQ0psh__tw0"
+      "yt": "QQ0psh__tw0",
+      "uploaded": "2026-09-24",
+      "secs": 154,
+      "channel": "Kiridox"
     },
     {
       "rank": 7,
       "title": "Give It A Try",
       "artist": "DJ Noiz, Kennyon Brown, Donell Lewis",
       "yt": "Imne683n0Go",
-      "embed": false
+      "embed": false,
+      "uploaded": "2026-04-30",
+      "secs": 191,
+      "channel": "DJNoizVEVO"
     },
     {
       "rank": 8,
       "title": "Long Way Home",
       "artist": "Myshaan & Te Wehi",
-      "yt": "6NJHClc8PQ0"
+      "yt": "6NJHClc8PQ0",
+      "uploaded": "2026-11-27",
+      "secs": 195,
+      "channel": "Myshaan"
     },
     {
       "rank": 9,
       "title": "Want To Feel",
       "artist": "Son & Water",
       "yt": "ZeZeVfzhfK0",
-      "note": "Visualiser"
+      "note": "Visualiser",
+      "uploaded": "2026-10-08",
+      "secs": 198,
+      "channel": "Son & Water"
     },
     {
       "rank": 10,
       "title": "Ta Fia Iloa",
       "artist": "Island Vibes",
       "yt": "dFurBvsfxZA",
-      "embed": false
+      "embed": false,
+      "uploaded": "2026-11-26",
+      "secs": 249,
+      "channel": "IslandVibesMusicVEVO"
     }
   ]
 }

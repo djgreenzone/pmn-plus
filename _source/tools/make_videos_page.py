@@ -156,18 +156,57 @@ tags=[("Pasifika Artists","pasifika-artists"),("Island Reggae","island-reggae"),
 tg='<div class="ed-tags">'+''.join('<a class="ed-tag" href="/stories/tag/%s">%s</a>'%(h2,t) for t,h2 in tags)+'<a class="ed-tag" href="/charts">PMN+ Hot 10</a><a class="ed-tag" href="/artists">Artist Hub</a></div>'
 shop=re.search(r'<section class="ed-shop cp-shop".*?</section>',ch,re.S).group(0)
 
+def _iso(t):
+    try: return datetime.datetime.strptime(t,'%B %d, %Y').date().isoformat()
+    except Exception: return datetime.date.today().isoformat()
+UPD=_iso(J.get('updated',''))
+def _mmss(n): return '%d:%02d'%(n//60,n%60)
+def _pt(n): return 'PT%dM%dS'%(n//60,n%60)
+def _long(d):
+    try: x=datetime.date.fromisoformat(d); return x.strftime('%B ')+str(x.day)+x.strftime(', %Y')
+    except Exception: return d
+TOP=V[0]
 TITLE='PMN+ Top 10 Music Videos %d — Best Pasifika Music Videos'%YEAR
-DESC='The PMN+ Top 10 Music Videos of %d: the best Pasifika music videos ranked. Watch every video on PMN+. Updated regularly.'%YEAR
+DESC=('The PMN+ Top 10 Music Videos of %d, ranked: %s by %s leads the best Pasifika music videos. Watch every video on PMN+.'%(YEAR,TOP['title'],TOP['artist']))
+if len(DESC)>158: DESC=('The PMN+ Top 10 Music Videos of %d, ranked: the best Pasifika music videos, led by %s. Watch them all on PMN+.'%(YEAR,TOP['title']))
 URL=D+'/top-10-music-videos'; OG=D+'/assets/og/music-videos-top10.jpg'
+ORG={"@type":"Organization","@id":D+"/#org","name":"PMN+ (Polynesian Music Network Plus)","url":D+"/","logo":{"@type":"ImageObject","url":D+"/assets/pmn-logo.png"}}
+def vobj(x):
+    o={"@type":"VideoObject","name":"%s — %s"%(x['title'],x['artist']),
+       "description":'%s "%s" by %s, ranked #%d on the PMN+ Top 10 Music Videos of %d.'%('Visualiser for' if x.get('note') else 'Music video for',x['title'],x['artist'],x['rank'],YEAR),
+       "thumbnailUrl":["https://i.ytimg.com/vi/%s/hqdefault.jpg"%x['yt'],"https://i.ytimg.com/vi/%s/mqdefault.jpg"%x['yt']],
+       "uploadDate":x.get('uploaded',UPD),"duration":_pt(x.get('secs',0)) if x.get('secs') else None,
+       "url":"https://www.youtube.com/watch?v="+x['yt'],"inLanguage":"en",
+       "creator":{"@type":"MusicGroup","name":x['artist']},"isFamilyFriendly":True}
+    if x.get('embed') is not False: o["embedUrl"]="https://www.youtube-nocookie.com/embed/"+x['yt']
+    return {k:v for k,v in o.items() if v is not None}
+BLK=[x for x in V if x.get('embed') is False]
+FAQ=[("What are the PMN+ Top 10 Music Videos?","The PMN+ Top 10 Music Videos is a ranked list of the best Pasifika music videos of %d, chosen by the PMN+ editorial team. Right now %s by %s is number one."%(YEAR,TOP['title'],TOP['artist'])),
+ ("How are the PMN+ Top 10 Music Videos chosen?","The list is chosen by the PMN+ editorial team. Videos play from YouTube, and all rights remain with the original artists and creators."),
+ ("How often is the Top 10 Music Videos list updated?","PMN+ updates the list regularly. It was last updated on %s."%_long(UPD)),
+ ("Why do some videos open on YouTube instead of playing on PMN+?","Some labels block their videos from playing on other websites. For those videos (%s), select Watch on YouTube to watch them there."%', '.join(x['title'] for x in BLK) if BLK else "Every video in the list can play right on the page."),
+ ("Where can I find the best Pasifika songs of the week?","The PMN+ Hot 10 ranks the biggest Pasifika songs every week. See it at polynesianmusicnetwork.com/charts.")]
 ld={"@context":"https://schema.org","@graph":[
- {"@type":"CollectionPage","@id":URL+"#page","url":URL,"name":TITLE,"description":DESC,"inLanguage":"en","isPartOf":{"@id":D+"/#website"},"primaryImageOfPage":{"@type":"ImageObject","url":OG,"width":1200,"height":630},"mainEntity":{"@id":URL+"#list"}},
+ {"@type":"CollectionPage","@id":URL+"#page","url":URL,"name":TITLE,"description":DESC,"inLanguage":"en","datePublished":"2026-12-02","dateModified":UPD,"isPartOf":{"@id":D+"/#website"},"publisher":ORG,"about":{"@type":"Thing","name":"Pasifika music videos"},"primaryImageOfPage":{"@type":"ImageObject","url":OG,"width":1200,"height":630},"mainEntity":{"@id":URL+"#list"}},
  {"@type":"ItemList","@id":URL+"#list","name":"PMN+ Top 10 Music Videos %d"%YEAR,"itemListOrder":"https://schema.org/ItemListOrderAscending","numberOfItems":len(V),
-  "itemListElement":[{"@type":"ListItem","position":x['rank'],"name":"%s — %s"%(x['title'],x['artist']),"url":"https://www.youtube.com/watch?v="+x['yt']} for x in V]},
+  "itemListElement":[{"@type":"ListItem","position":x['rank'],"url":"%s#%d-%s"%(URL,x['rank'],re.sub(r'[^a-z0-9]+','-',x['title'].lower()).strip('-')),"item":vobj(x)} for x in V]},
+ {"@type":"FAQPage","@id":URL+"#faq","mainEntity":[{"@type":"Question","name":q,"acceptedAnswer":{"@type":"Answer","text":a}} for q,a in FAQ]},
  {"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"PMN+","item":D+"/"},{"@type":"ListItem","position":2,"name":"Top 10 Music Videos","item":URL}]}]}
+def _slug(x): return '%d-%s'%(x['rank'],re.sub(r'[^a-z0-9]+','-',x['title'].lower()).strip('-'))
+INTRO=('<p class="mv-intro">The PMN+ editorial team\'s pick of the best Pasifika music videos of %d, from <strong>%s</strong> by %s at number one on down. Press play on any video, then dig into the stories behind the artists. Want songs instead? See the weekly <a href="/charts">PMN+ Hot 10</a>, or browse <a href="/stories/music">more music stories</a>.</p>'%(YEAR,e(TOP['title']),e(TOP['artist'])))
+GLANCE=('<section class="mv-sec" aria-labelledby="mvGl"><h2 id="mvGl">The %d PMN+ Top 10 Music Videos at a glance</h2><ol class="mv-gl">'%YEAR
+ +''.join('<li id="%s"><strong>%s</strong> — %s<span class="mv-gl-m"> · %s%s · <a href="https://www.youtube.com/watch?v=%s" target="_blank" rel="noopener">Watch on YouTube</a></span></li>'%(_slug(x),e(x['title']),e(x['artist']),('Uploaded %s'%_long(x['uploaded'])) if x.get('uploaded') else 'Music video',(' · '+_mmss(x['secs'])) if x.get('secs') else '',x['yt']) for x in V)
+ +'</ol></section>')
+FAQH=('<section class="mv-sec" aria-labelledby="mvFq"><h2 id="mvFq">Top 10 Music Videos FAQ</h2>'
+ +''.join('<details><summary>%s</summary><p>%s</p></details>'%(e(q),e(a)) for q,a in FAQ)+'</section>')
 extra_css=MV_CSS+'''
 .mv-hero-vid{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;z-index:-2;opacity:0;transition:opacity .9s}.mv-hero-vid.on{opacity:1}
 .mv-hero{background:#000 url(/assets/home/home-hero-poster-640.webp) center/cover no-repeat}
 .mv-page-col{min-width:0}
+.mv-intro{color:#b9b9be;font-size:1.02rem;line-height:1.55;margin:0 0 1.3rem;max-width:68ch}.mv-intro strong{color:#fff}.mv-intro a,.mv-gl a{color:#22c5c5;text-decoration:underline;text-underline-offset:3px}
+.mv-sec{margin-top:2.6rem;max-width:68ch}.mv-sec h2{font-family:var(--display,'Bebas Neue',sans-serif);font-weight:400;letter-spacing:.03em;text-transform:uppercase;font-size:clamp(1.6rem,2.6vw,2rem);line-height:1.05;margin:0 0 1rem;color:#fff}
+.mv-gl{margin:0;padding-left:1.4rem;color:#d7d7da;line-height:1.5}.mv-gl li{margin:.45rem 0}.mv-gl strong{color:#fff}.mv-gl-m{display:block;color:#8A8A8E;font-size:.88rem}
+.mv-sec details{border-top:1px solid #242426;padding:.85rem 0}.mv-sec details:last-child{border-bottom:1px solid #242426}.mv-sec summary{cursor:pointer;font-weight:600;color:#fff;list-style:none;display:flex;justify-content:space-between;gap:1rem}.mv-sec summary::-webkit-details-marker{display:none}.mv-sec summary:after{content:'+';color:#22c5c5;font-size:1.3rem;line-height:1}.mv-sec details[open] summary:after{content:'\2212'}.mv-sec details p{margin:.6rem 0 0;color:#b9b9be;line-height:1.55}
 .mv-page-col .ed-shop{margin-top:34px}
 .mv-page-col .ed-strip .grid3{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}.mv-page-col .ed-strip .grid3::-webkit-scrollbar{display:none}.mv-page-col .ed-strip .grid3>.ed-card{flex:0 0 clamp(230px,47%,330px);scroll-snap-align:start}
 .mv-strip-h{display:flex;align-items:flex-end;justify-content:space-between;gap:1rem}.mv-strip-h .mv-car-nav{margin-bottom:.4rem}
@@ -186,8 +225,8 @@ head+=''.join(re.findall(r'<link rel="preload" as="style" href="https://fonts[^\
 head+='<style>'+css+extra_css+'</style>\n<link rel="stylesheet" href="/assets/pmn-nav.css?v=620ede5c">\n</head>\n<body>\n'
 main=('<main id="main" class="chartpg">\n<section class="cp-hero mv-hero"><video class="mv-hero-vid" id="mvHeroVid" muted loop playsinline preload="none" poster="/assets/home/home-hero-poster-640.webp" aria-hidden="true"></video>'
  '<div class="cp-head"><p class="eyebrow">PMN+ · Pasifika Music Videos</p><h1 class="cp-title">PMN+ Top 10 Music Videos</h1><p class="cp-week">%d · Updated %s</p></div></section>\n'%(YEAR,e(J.get('updated','')))
- +'<div class="cwrap"><div class="mv-grid" id="mvRoot"><div class="mv-page-col"><ol class="mv-list" aria-label="PMN+ Top 10 Music Videos %d">%s</ol>\n'%(YEAR,rows_html(V))
- +shop+'\n'+tg+'\n<p class="ed-rights">The PMN+ Top 10 Music Videos are chosen by the PMN+ editorial team. Videos play from YouTube; all rights remain with the original artists and creators.</p>\n'
+ +'<div class="cwrap"><div class="mv-grid" id="mvRoot"><div class="mv-page-col">'+INTRO+'<ol class="mv-list" aria-label="PMN+ Top 10 Music Videos %d">%s</ol>\n'%(YEAR,rows_html(V))
+ +shop+'\n'+tg+'\n<p class="ed-rights">The PMN+ Top 10 Music Videos are chosen by the PMN+ editorial team. Videos play from YouTube; all rights remain with the original artists and creators.</p>\n'+GLANCE+FAQH
  +'<div class="ed-strip" id="mvStrip"><div class="mv-strip-h"><div><div class="ey">MORE FROM PMN+</div><h2>Latest Music Stories</h2></div><span class="mv-car-nav" hidden><button type="button" class="mv-car-b" data-d="-1" aria-label="Previous stories">&#8249;</button><button type="button" class="mv-car-b" data-d="1" aria-label="Next stories">&#8250;</button></span></div><div class="grid3">'+cards+'</div></div></div>\n'
  +player_html(V[0],V)+'</div></div>\n</main>\n')
 strip_js='''(function(){var s=document.getElementById('mvStrip');if(!s)return;var t=s.querySelector('.grid3'),n=s.querySelector('.mv-car-nav'),b=n.querySelectorAll('.mv-car-b');

@@ -48,11 +48,11 @@ def _content_dd(label,all_href,all_label,items):
             f'<a class="pn-dd-all" href="{all_href}" role="menuitem">{all_label} →</a>'
             +('<a class="pn-dd-all" href="/polynesian-music" role="menuitem">Polynesian music guide →</a><a class="pn-dd-all" href="/artists" role="menuitem">Artist Hub →</a>' if label=="Music" else '')
             +f'<div class="pn-dd-tiles" data-dd="{label.lower()}"></div></div></div></div>')
-CHARTS_TILES=[("Top 10 Music","Weekly chart","/charts","/assets/nav/charts-top10-music.jpg","PMN+ Hot 10: the week\u2019s top 10 Pasifika songs"),
-              ("Top 10 Videos","Music videos","/top-10-music-videos","/assets/nav/charts-top10-videos.jpg","PMN+ Top 10 Music Videos")]
+CHARTS_TILES=[("Top 10 Pasifika Songs This Week","Weekly chart","/charts","/assets/nav/charts-top10-music.jpg","PMN+ Hot 10: the week\u2019s top 10 Pasifika songs"),
+              ("Top 10 Pasifika Music Videos","Music videos","/top-10-music-videos","/assets/nav/charts-top10-videos.jpg","PMN+ Top 10 Music Videos")]
 def _charts_dd():
     """Charts dropdown: two static graphic tiles (same tile markup/CSS as the Music/Sports/Culture/Events dropdowns)."""
-    tiles=''.join(f'<a href="{h}" role="menuitem"><img loading="lazy" src="{img}" alt="{alt}"><b style="min-height:35px">{t}</b><small>{sm}</small></a>' for t,sm,h,img,alt in CHARTS_TILES)
+    tiles=''.join(f'<a href="{h}" role="menuitem"><img loading="lazy" src="{img}" alt="{alt}"><b>{t}</b><small>{sm}</small></a>' for t,sm,h,img,alt in CHARTS_TILES)
     return ('<div class="pn-dd" data-pn-mag>'
             f'<a class="pn-dd-t" href="/charts">Charts{_DDCX}</a>'
             '<div class="pn-dd-menu"><div class="pn-dd-scrim"></div>'

@@ -125,6 +125,12 @@ a{color:inherit}
   var badge=function(m){m=m||'';return m==='new'?'<span class="cp-move new">NEW</span>':m==='up'?'<span class="cp-move up">▲</span>':m==='down'?'<span class="cp-move down">▼</span>':m==='same'?'<span class="cp-move same">–</span>':'';};
   var tid=function(v){var m=String(v||'').match(/(?:track[\/:])?([A-Za-z0-9]{22})(?![A-Za-z0-9])/);return m?m[1]:'';};
   var box=document.getElementById('cpEmbed'), boxEl=document.getElementById('cpEmbedEl');
+  var yid=function(v){v=String(v||'');var m=v.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([A-Za-z0-9_-]{11})/)||v.match(/^([A-Za-z0-9_-]{11})$/);return m?m[1]:'';};
+  var pid=function(x){var s=tid(x.spotify),y=yid(x.youtube);return s||(y?'yt:'+y:'');};
+  var artOf=function(x){return x.art||(!tid(x.spotify)&&yid(x.youtube)?'https://i.ytimg.com/vi/'+yid(x.youtube)+'/hqdefault.jpg':'');};
+  var YT=function(id){return '<iframe title="YouTube player" src="https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen style="width:100%;aspect-ratio:16/9;border:0;border-radius:12px;display:block"></iframe>';};
+  var ytEl=document.createElement('div'); box.insertBefore(ytEl,boxEl);
+  function sp(){return box.querySelector('iframe[src*="spotify"]');}
   var ctrl=null,pending='',loading=false,autoplay=false;
   function mark(id){[].forEach.call(document.querySelectorAll('#cpList li'),function(li){var b=li.querySelector('[data-id]');li.classList.toggle('is-playing',!!id&&!!b&&b.getAttribute('data-id')===id);});}
   function open(uri,doPlay){
@@ -136,10 +142,13 @@ a{color:inherit}
     };
     var sc=document.createElement('script'); sc.src='https://open.spotify.com/embed/iframe-api/v1'; sc.async=true; document.body.appendChild(sc);
   }
-  function playTrack(id){open('spotify:track:'+id,true); mark(id); box.scrollIntoView({behavior:'smooth',block:'nearest'});}
+  function playTrack(id){
+    if(id.indexOf('yt:')===0){box.hidden=false;if(ctrl)ctrl.pause();if(sp())sp().style.display='none';ytEl.innerHTML=YT(id.slice(3));mark(id);box.scrollIntoView({behavior:'smooth',block:'nearest'});return;}
+    ytEl.innerHTML='';if(sp())sp().style.display='';
+    open('spotify:track:'+id,true); mark(id); box.scrollIntoView({behavior:'smooth',block:'nearest'});}
   root.addEventListener('click',function(e){var t=e.target.closest('[data-id]'); if(!t||!root.contains(t)) return; e.preventDefault(); playTrack(t.getAttribute('data-id'));});
   function oembed(id,cb){fetch('https://open.spotify.com/oembed?url='+encodeURIComponent('https://open.spotify.com/track/'+id)).then(function(r){return r.ok?r.json():null;}).then(function(j){if(j&&j.thumbnail_url)cb(j.thumbnail_url);}).catch(function(){});}
-  var playBtn=function(x,cls,label){var id=tid(x.spotify);
+  var playBtn=function(x,cls,label){var id=pid(x);
     return id?'<button type="button" class="'+cls+'" data-id="'+id+'" aria-label="Play '+esc(x.title)+'">'+PLAY+(label||'')+'</button>':'';};
   fetch('/assets/content/music-chart.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(d){
     if(!d||!Array.isArray(d.tracks)||!d.tracks.length) return;
@@ -147,11 +156,11 @@ a{color:inherit}
     var w=document.getElementById('cpWeek'); if(w) w.textContent='Week of '+(d.week||'')+' · Updated weekly';
     var one=t[0], oid=tid(one.spotify);
     document.getElementById('cpOne').innerHTML=
-      '<div class="cp-one-art">'+(one.art?'<img src="'+esc(rz(one.art))+'" alt="'+esc(one.title)+'">':'')+'<span class="cp-one-rankbig">1</span></div>'+
+      '<div class="cp-one-art">'+(artOf(one)?'<img src="'+esc(rz(artOf(one)))+'" alt="'+esc(one.title)+'">':'')+'<span class="cp-one-rankbig">1</span></div>'+
       '<div class="cp-one-body"><div class="cp-one-top"><span class="cp-badge">#1 this week</span>'+badge(one.move)+'</div>'+
       '<h2 class="cp-one-song">'+esc(one.title)+'</h2><p class="cp-one-artist">'+esc(one.artist)+'</p>'+playBtn(one,'cp-play',' Play')+'</div>';
     document.getElementById('cpList').innerHTML=t.slice(1).map(function(x){
-      var thumb=x.art?'<img src="'+esc(rz(x.art))+'" alt="'+esc(x.title)+'" loading="lazy">':'<em>'+x.rank+'</em>';
+      var thumb=artOf(x)?'<img src="'+esc(rz(artOf(x)))+'" alt="'+esc(x.title)+'" loading="lazy">':'<em>'+x.rank+'</em>';
       return '<li><span class="cp-rank">'+x.rank+'</span><span class="cp-thumb">'+thumb+'</span>'+
         '<span class="cp-info"><span class="cp-song">'+esc(x.title)+badge(x.move)+'</span><span class="cp-artist">'+esc(x.artist)+'</span></span>'+playBtn(x,'cp-rowplay')+'</li>';
     }).join('');

@@ -2,7 +2,7 @@
   "week": "December 1, 2026",
   "playlist": "",
   "playlistEmbed": "",
-  "note": "Weekly edit: reorder tracks, set move (new/up/down/same). Paste each song's Spotify track link (or ID) into 'spotify' - it plays inside the page and cover art loads automatically (optional 'art' overrides). Songs with no 'spotify' show no play button. 'playlistEmbed' (https://open.spotify.com/embed/playlist/ID) preloads an in-page player on /charts.",
+  "note": "Weekly edit: reorder tracks, set move (new/up/down/same). Paste each song's Spotify track link (or ID) into 'spotify' - it plays inside the page and cover art loads automatically (optional 'art' overrides). Songs with no 'spotify' show no play button. 'playlistEmbed' (https://open.spotify.com/embed/playlist/ID) preloads an in-page player on /charts. No Spotify version? Paste a YouTube link in 'youtube' - it plays in-page too (thumbnail used as art).",
   "tracks": [
     {
       "rank": 1,
@@ -10,6 +10,7 @@
       "artist": "Stan Walker × Te Wehi",
       "move": "new",
       "spotify": "",
+      "youtube": "",
       "art": ""
     },
     {
@@ -18,6 +19,7 @@
       "artist": "Revus × Wayno",
       "move": "new",
       "spotify": "",
+      "youtube": "",
       "art": ""
     },
     {
@@ -26,14 +28,16 @@
       "artist": "Jansen Opiana",
       "move": "new",
       "spotify": "",
+      "youtube": "",
       "art": ""
     },
     {
       "rank": 4,
       "title": "Love My Lonely",
-      "artist": "Dinah Jane",
+      "artist": "EDYONTHEBEAT & Dinah Jane",
       "move": "new",
       "spotify": "",
+      "youtube": "",
       "art": ""
     },
     {
@@ -42,6 +46,7 @@
       "artist": "K'Nova",
       "move": "new",
       "spotify": "",
+      "youtube": "",
       "art": ""
     },
     {
@@ -50,6 +55,7 @@
       "artist": "Johnny Suite ft. Fia × Chante",
       "move": "new",
       "spotify": "",
+      "youtube": "",
       "art": ""
     },
     {
@@ -58,6 +64,7 @@
       "artist": "Wayno",
       "move": "new",
       "spotify": "",
+      "youtube": "",
       "art": ""
     },
     {
@@ -66,6 +73,7 @@
       "artist": "Wavvy × Topshakaz",
       "move": "new",
       "spotify": "",
+      "youtube": "",
       "art": ""
     },
     {
@@ -74,6 +82,7 @@
       "artist": "Lelz × Ooklah the Moc",
       "move": "new",
       "spotify": "",
+      "youtube": "https://www.youtube.com/watch?v=QaDzmoXO5rE",
       "art": ""
     },
     {
@@ -81,7 +90,8 @@
       "title": "Still Burning",
       "artist": "Son & Water",
       "move": "new",
-      "spotify": "",
+      "spotify": "https://open.spotify.com/track/6YWJMvpJTxiOldwRcd50t9?si=c27c93423eb34dd7",
+      "youtube": "",
       "art": ""
     }
   ]

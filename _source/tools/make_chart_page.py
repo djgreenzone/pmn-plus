@@ -48,11 +48,20 @@ rail=[x for x in SJ if (x.get('c') or '').lower()=='music'][:6]
 used={x['s'] for x in rail}
 more=[x for x in SJ if x['s'] not in used][:3]
 rail_html=''.join('<a class="cp-st" href="/stories/%s"><span class="cp-st-cov">%s</span><span><span class="cp-st-k">Music</span><span class="cp-st-t">%s</span></span></a>'%(e(x['s']),('<img src="%s" alt="" loading="lazy">'%e(rz(x.get('h'),320))) if x.get('h') else '',e(x['t'])) for x in rail)
-more_html=''.join('<a class="cp-mc" href="/stories/%s"><span class="cp-mc-img">%s</span><span class="cp-mc-k">%s</span><span class="cp-mc-t">%s</span><span class="cp-mc-d">%s</span></a>'%(e(x['s']),('<img src="%s" alt="" loading="lazy" width="640" height="400">'%e(rz(x.get('h'),640))) if x.get('h') else '',e(x.get('c') or 'Stories'),e(x['t']),fdate(x.get('d',''))) for x in more)
+def _meta(slug):
+    try: h=open(R+'/stories/%s/index.html'%slug,encoding='utf-8').read()
+    except Exception: return '',''
+    d=re.search(r'name="description" content="([^"]*)"',h); a=re.search(r'class="ed-byline"><span class="who">([^<]*)<',h)
+    return (d.group(1) if d else ''),(a.group(1) if a else 'PMN+')
+def _card(x):
+    dek,au=_meta(x['s'])
+    img=('<img class="ph" loading="lazy" decoding="async" src="%s" alt="%s" width="640" height="400">'%(e(rz(x.get('h'),640)),e(x['t']))) if x.get('h') else '<div class="ph"></div>'
+    return '<a class="ed-card" href="/stories/%s">%s<div class="b"><span class="cat">%s</span><span class="t">%s</span><span class="d">%s</span><span class="by">%s</span></div></a>'%(e(x['s']),img,e((x.get('c') or 'Stories').upper()),e(x['t']),dek,au.upper() if False else au)
+more_html=''.join(_card(x) for x in more)
 f=R+'/charts/index.html'; c=open(f,encoding='utf-8').read()
 c,n=re.subn(r'<!--chart-ld-->.*?<!--/chart-ld-->',lambda m:ldhtml,c,flags=re.S); assert n==1,'chart-ld markers missing'
 c,n=re.subn(r'(<article class="cp-one" id="cpOne">).*?(</article>)',lambda m:m.group(1)+pre_one+m.group(2),c,flags=re.S); assert n==1
 c,n=re.subn(r'(<ol class="cp-list" id="cpList">).*?(</ol>)',lambda m:m.group(1)+pre_list+m.group(2),c,flags=re.S); assert n==1
 c,n=re.subn(r'(<div id="cpStories" class="cp-stories">).*?(</div>)',lambda m:m.group(1)+rail_html+m.group(2),c,count=1,flags=re.S); assert n==1
-c,n=re.subn(r'(<div class="cp-more-grid" id="cpMore">).*?(</div>)',lambda m:m.group(1)+more_html+m.group(2),c,count=1,flags=re.S); assert n==1
+c,n=re.subn(r'(<div class="grid3" id="cpMore">).*?(</div></div><!--/cpMore-->)',lambda m:m.group(1)+more_html+m.group(2),c,count=1,flags=re.S); assert n==1
 open(f,'w',encoding='utf-8').write(c); print('charts page synced:',len(T),'tracks, modified',mod)

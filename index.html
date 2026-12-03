@@ -676,7 +676,7 @@ sel(0,false);
       wrap.addEventListener('mouseleave',function(){hover=false});
       var down=false,sx=0,sShift=0,moved=false;
       track.addEventListener('dragstart',function(e){e.preventDefault();});
-      track.addEventListener('pointerdown',function(e){down=true;moved=false;sx=e.clientX;sShift=shift();track.classList.add('dragging');hover=true;try{track.setPointerCapture(e.pointerId)}catch(_){}});
+      track.addEventListener('pointerdown',function(e){if(e.target.closest&&e.target.closest('.lbk-spot'))return;down=true;moved=false;sx=e.clientX;sShift=shift();track.classList.add('dragging');hover=true;try{track.setPointerCapture(e.pointerId)}catch(_){}});
       window.addEventListener('pointermove',function(e){if(!down)return;var dx=e.clientX-sx;if(Math.abs(dx)>4)moved=true;var sv=Math.min(Math.max(sShift-dx,0),maxShift());track.style.transform='translateX(-'+sv+'px)';});
       window.addEventListener('pointerup',function(e){if(!down)return;down=false;track.classList.remove('dragging');hover=false;holdFor(4000);var dx=e.clientX-sx;var sv=Math.min(Math.max(sShift-dx,0),maxShift());i=Math.round(sv/cw());apply();});
       wrap.addEventListener('click',function(e){if(moved){e.preventDefault();e.stopPropagation();moved=false;}},true);

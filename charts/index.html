@@ -228,7 +228,7 @@ a{color:inherit}
   var yid=function(v){v=String(v||'');var m=v.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([A-Za-z0-9_-]{11})/)||v.match(/^([A-Za-z0-9_-]{11})$/);return m?m[1]:'';};
   var pid=function(x){var s=tid(x.spotify),y=yid(x.youtube);return s||(y?'yt:'+y:'');};
   var artOf=function(x){return x.art||(!tid(x.spotify)&&yid(x.youtube)?'https://i.ytimg.com/vi/'+yid(x.youtube)+'/hqdefault.jpg':'');};
-  var YT=function(id){return '<iframe title="YouTube player" src="https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen style="width:100%;aspect-ratio:16/9;border:0;border-radius:12px;display:block"></iframe>';};
+  var YT=function(id){return '<iframe title="YouTube player" src="https://www.youtube.com/embed/'+id+'?autoplay=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen style="width:100%;aspect-ratio:16/9;border:0;border-radius:12px;display:block"></iframe>';};
   var PAUSE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>';
   var cur=null,ctrl=null,apiReady=null,apiQ=[],apiLoading=false;
   function withAPI(fn){

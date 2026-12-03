@@ -52,7 +52,7 @@ var PL='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></s
 function poster(r){return '<button type="button" class="mv-poster" aria-label="Play '+r.dataset.t.replace(/"/g,'&quot;')+'"><img src="https://i.ytimg.com/vi/'+r.dataset.yt+'/hqdefault.jpg" alt="" width="480" height="360"><span class="mv-bigplay">'+PL+'</span></button>';}
 function sel(i,play){var r=rows[i];if(!r)return;rows.forEach(function(x){x.classList.remove('on');x.removeAttribute('aria-current');});r.classList.add('on');r.setAttribute('aria-current','true');cur=i;T.textContent=r.dataset.t;A.textContent=r.dataset.a;[].forEach.call(root.querySelectorAll('.mv-feat'),function(f){f.hidden=(+f.dataset.i!==i);if(!f.hidden){var tr=f.querySelector('.mv-feat-l');if(tr)tr.scrollLeft=0;}});carAll();var nx=rows[i+1],NT=document.getElementById('mvNextT'),NB=document.getElementById('mvNext');if(NB){NB.hidden=!nx;if(nx)NT.textContent=nx.dataset.t+' — '+nx.dataset.a;}
 if(play&&r.dataset.embed==='0'){frame.innerHTML='<div class="mv-poster mv-blocked"><img src="https://i.ytimg.com/vi/'+r.dataset.yt+'/hqdefault.jpg" alt="" width="480" height="360"><div class="mv-blk"><p>This video can&#39;t be played on other websites.</p><a class="mv-yt" href="https://www.youtube.com/watch?v='+r.dataset.yt+'" target="_blank" rel="noopener">Watch on YouTube &#8599;</a></div></div>';}
-else if(play){frame.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+r.dataset.yt+'?autoplay=1&rel=0&playsinline=1" title="'+r.dataset.t.replace(/"/g,'&quot;')+' — '+r.dataset.a.replace(/"/g,'&quot;')+'" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>';
+else if(play){frame.innerHTML='<iframe src="https://www.youtube.com/embed/'+r.dataset.yt+'?autoplay=1&rel=0&playsinline=1" title="'+r.dataset.t.replace(/"/g,'&quot;')+' — '+r.dataset.a.replace(/"/g,'&quot;')+'" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>';
  if(innerWidth<=900){var y=frame.getBoundingClientRect().top+pageYOffset-80;scrollTo({top:y,behavior:'smooth'});}}
 else frame.innerHTML=poster(r);}
 function car(f){var t=f.querySelector('.mv-feat-l'),n=f.querySelector('.mv-car-nav'),b=n.querySelectorAll('.mv-car-b');if(!t)return;var more=t.scrollWidth>t.clientWidth+4;n.hidden=!more;b[0].disabled=t.scrollLeft<4;b[1].disabled=t.scrollLeft+t.clientWidth>=t.scrollWidth-4;}
@@ -178,7 +178,7 @@ def vobj(x):
        "uploadDate":x.get('uploaded',UPD),"duration":_pt(x.get('secs',0)) if x.get('secs') else None,
        "url":"https://www.youtube.com/watch?v="+x['yt'],"inLanguage":"en",
        "creator":{"@type":"MusicGroup","name":x['artist']},"isFamilyFriendly":True}
-    if x.get('embed') is not False: o["embedUrl"]="https://www.youtube-nocookie.com/embed/"+x['yt']
+    if x.get('embed') is not False: o["embedUrl"]="https://www.youtube.com/embed/"+x['yt']
     return {k:v for k,v in o.items() if v is not None}
 BLK=[x for x in V if x.get('embed') is False]
 FAQ=[("What are the PMN+ Top 10 Music Videos?","The PMN+ Top 10 Music Videos is a ranked list of the best Pasifika music videos of %d, chosen by the PMN+ editorial team. Right now %s by %s is number one."%(YEAR,TOP['title'],TOP['artist'])),

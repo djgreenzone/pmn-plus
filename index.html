@@ -423,16 +423,17 @@ button[disabled]{opacity:.5;cursor:default}
 .chartbar-h small{font-family:var(--font);font-weight:600;font-size:.66rem;letter-spacing:.14em;color:var(--dim)}
 .chartbar-link{font-family:var(--display);letter-spacing:.06em;text-transform:uppercase;font-size:.92rem;color:#22c5c5;text-decoration:none;white-space:nowrap}
 .chartbar-link:hover{color:#fff}
-.cscroll{list-style:none;margin:0;padding:0 0 .7rem;display:flex;gap:clamp(.8rem,1.5vw,1.15rem);overflow-x:auto;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:#2a2a2e transparent}
+.cscroll{--g:clamp(.8rem,1.5vw,1.15rem);list-style:none;margin:0;padding:0 0 .7rem;display:flex;gap:var(--g);overflow-x:auto;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:#2a2a2e transparent}
 .cscroll::-webkit-scrollbar{height:8px}
 .cscroll::-webkit-scrollbar-thumb{background:#2a2a2e;border-radius:4px}
 .cscroll::-webkit-scrollbar-track{background:transparent}
-.cs-card{flex:0 0 auto;width:clamp(185px,30vw,230px);scroll-snap-align:start}
+.cs-card{flex:0 0 auto;width:calc((100% - 4*var(--g))/5);scroll-snap-align:start}
+@media(max-width:760px){.cs-card{width:calc((100% - 2*var(--g))/2.6)}}
 .cs-art{position:relative;aspect-ratio:1/1;border-radius:12px;overflow:hidden;background:linear-gradient(135deg,#17403f,#0d0e12)}
 .cs-artlink{display:block;width:100%;height:100%}
 .cs-art img{width:100%;height:100%;object-fit:cover;transition:transform .4s cubic-bezier(.2,.7,.2,1)}
 .cs-card:hover .cs-art img{transform:scale(1.05)}
-.cs-rank{position:absolute;left:0;bottom:0;font-family:var(--display);font-size:1.9rem;line-height:1;color:#042c2b;background:#22c5c5;padding:.06em .42em;border-top-right-radius:9px;font-variant-numeric:tabular-nums}
+.cs-rank{position:absolute;left:0;bottom:0;font-family:var(--display);font-size:1.9rem;line-height:1;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.45);background:#22c5c5;padding:.06em .42em;border-top-right-radius:9px;font-variant-numeric:tabular-nums}
 .cs-new{position:absolute;top:.5rem;right:.5rem;font-family:var(--display);font-size:.62rem;letter-spacing:.06em;background:#22c5c5;color:#042c2b;padding:.12em .5em;border-radius:4px}
 .cs-play{position:absolute;right:.5rem;bottom:.5rem;width:34px;height:34px;border-radius:50%;background:rgba(0,0,0,.58);display:grid;place-items:center;color:#fff;opacity:0;transition:opacity .2s,background .2s;text-decoration:none}
 .cs-card:hover .cs-play{opacity:1}
@@ -930,7 +931,7 @@ document.readyState==='complete'?go():addEventListener('load',go,{once:true})})(
   function oembed(id,cb){fetch('https://open.spotify.com/oembed?url='+encodeURIComponent('https://open.spotify.com/track/'+id)).then(function(r){return r.ok?r.json():null;}).then(function(j){if(j&&j.thumbnail_url)cb(j.thumbnail_url);}).catch(function(){});}
   fetch('/assets/content/music-chart.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(d){
     if(!d||!Array.isArray(d.tracks)) return;
-    var tr=d.tracks.slice(0,5);
+    var tr=d.tracks.slice(0,10);
     ol.innerHTML=tr.map(function(x){
       var id=pid(x), da=id?' data-id="'+id+'"':'';
       var art=artOf(x)?'<img src="'+esc(rz(artOf(x)))+'" alt="'+esc(x.title)+'" loading="lazy">':'';

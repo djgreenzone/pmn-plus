@@ -43,19 +43,22 @@ MV_CSS='''/*mv-css*/
 .mv-more:hover{background:#22c5c5}
 @media(max-width:900px){.mv-grid{grid-template-columns:minmax(0,1fr)}.mv-player{position:static;order:-1}.mv-row{grid-template-columns:1.6rem 104px minmax(0,1fr);gap:.7rem}}
 /*mvblk*/.mv-blocked{cursor:default}.mv-blocked img{opacity:.35}.mv-blk{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.9rem;padding:1rem;text-align:center}.mv-blk p{margin:0;font-size:1rem;color:#fff;max-width:26ch}.mv-yt{display:inline-flex;background:#fff;color:#000;font-family:var(--display,'Bebas Neue',sans-serif);letter-spacing:.06em;text-transform:uppercase;font-size:1rem;border-radius:999px;padding:.6rem 1.5rem;text-decoration:none}.mv-yt:hover{background:#22c5c5}/*/mvblk*/
+/*mvfeat*/.mv-feat{margin-top:1.3rem;padding-top:1.1rem;border-top:1px solid #242426}.mv-feat[hidden]{display:none}.mv-feat-h{font-family:var(--display,'Bebas Neue',sans-serif);font-weight:400;letter-spacing:.06em;text-transform:uppercase;font-size:1.15rem;color:#fff;margin:0 0 .7rem}.mv-feat-l{display:grid;gap:.6rem}.mv-st{display:grid;grid-template-columns:76px minmax(0,1fr);gap:.8rem;align-items:center;text-decoration:none;color:#fff;background:#0d0e12;border:1px solid #242426;border-radius:14px;overflow:hidden;transition:border-color .2s,transform .2s}.mv-st:hover{border-color:#36373d;transform:translateY(-1px)}.mv-st-i{display:block;aspect-ratio:1/1;background:#111}.mv-st-i img{width:100%;height:100%;object-fit:cover;display:block}.mv-st-b{display:block;padding:.5rem .8rem .5rem 0;min-width:0}.mv-st-k{display:block;font-family:var(--display,'Bebas Neue',sans-serif);letter-spacing:.1em;font-size:.78rem;color:#22c5c5}.mv-st-t{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-weight:600;font-size:.95rem;line-height:1.25}.mv-next{display:flex;align-items:center;gap:.8rem;width:100%;margin-top:.9rem;padding:.8rem 1rem;background:rgba(255,255,255,.06);border:1px solid #242426;border-radius:14px;color:#fff;font:inherit;text-align:left;cursor:pointer}.mv-next[hidden]{display:none}.mv-next:hover{border-color:#22c5c5}.mv-next-k{font-family:var(--display,'Bebas Neue',sans-serif);letter-spacing:.1em;color:#22c5c5;font-size:.95rem;flex:none}.mv-next-t{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#b9b9be;font-size:.92rem}/*/mvfeat*/
 /*/mv-css*/'''
 
 MV_JS='''(function(){var root=document.getElementById('mvRoot');if(!root)return;
 var rows=[].slice.call(root.querySelectorAll('.mv-row')),frame=document.getElementById('mvFrame'),T=document.getElementById('mvTitle'),A=document.getElementById('mvArtist'),cur=0;
 var PL='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
 function poster(r){return '<button type="button" class="mv-poster" aria-label="Play '+r.dataset.t.replace(/"/g,'&quot;')+'"><img src="https://i.ytimg.com/vi/'+r.dataset.yt+'/hqdefault.jpg" alt="" width="480" height="360"><span class="mv-bigplay">'+PL+'</span></button>';}
-function sel(i,play){var r=rows[i];if(!r)return;rows.forEach(function(x){x.classList.remove('on');x.removeAttribute('aria-current');});r.classList.add('on');r.setAttribute('aria-current','true');cur=i;T.textContent=r.dataset.t;A.textContent=r.dataset.a;
+function sel(i,play){var r=rows[i];if(!r)return;rows.forEach(function(x){x.classList.remove('on');x.removeAttribute('aria-current');});r.classList.add('on');r.setAttribute('aria-current','true');cur=i;T.textContent=r.dataset.t;A.textContent=r.dataset.a;[].forEach.call(root.querySelectorAll('.mv-feat'),function(f){f.hidden=(+f.dataset.i!==i);});var nx=rows[i+1],NT=document.getElementById('mvNextT'),NB=document.getElementById('mvNext');if(NB){NB.hidden=!nx;if(nx)NT.textContent=nx.dataset.t+' — '+nx.dataset.a;}
 if(play&&r.dataset.embed==='0'){frame.innerHTML='<div class="mv-poster mv-blocked"><img src="https://i.ytimg.com/vi/'+r.dataset.yt+'/hqdefault.jpg" alt="" width="480" height="360"><div class="mv-blk"><p>This video can&#39;t be played on other websites.</p><a class="mv-yt" href="https://www.youtube.com/watch?v='+r.dataset.yt+'" target="_blank" rel="noopener">Watch on YouTube &#8599;</a></div></div>';}
 else if(play){frame.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+r.dataset.yt+'?autoplay=1&rel=0&playsinline=1" title="'+r.dataset.t.replace(/"/g,'&quot;')+' — '+r.dataset.a.replace(/"/g,'&quot;')+'" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>';
  if(innerWidth<=900){var y=frame.getBoundingClientRect().top+pageYOffset-80;scrollTo({top:y,behavior:'smooth'});}}
 else frame.innerHTML=poster(r);}
 root.addEventListener('click',function(ev){var b=ev.target.closest('.mv-row');if(b){sel(rows.indexOf(b),true);return;}
- if(ev.target.closest('.mv-poster'))sel(cur,true);});
+ if(ev.target.closest('.mv-poster')){sel(cur,true);return;}
+ if(ev.target.closest('#mvNext')&&rows[cur+1])sel(cur+1,true);});
+sel(0,false);
 })();'''
 
 def rows_html(items):
@@ -66,14 +69,55 @@ def rows_html(items):
           %(' on' if x['rank']==1 else '',e(x['yt']),e(x['title']),e(x['artist']),' data-embed="0"' if x.get('embed') is False else '',x['rank'],e(x['yt']),'eager' if x['rank']<=3 else 'lazy',e(x['title']),tag,e(x['artist'])))
     return ''.join(out)
 
-def player_html(first):
+def player_html(first,items=None):
+    items=items or [first]
     return ('<aside class="mv-player" aria-label="Video player"><div class="mv-frame" id="mvFrame"><button type="button" class="mv-poster" aria-label="Play %s"><img src="https://i.ytimg.com/vi/%s/hqdefault.jpg" alt="" width="480" height="360"><span class="mv-bigplay"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span></button></div>'
-            '<div class="mv-now"><h3 id="mvTitle">%s</h3><p id="mvArtist">%s</p></div></aside>')%(e(first['title']),e(first['yt']),e(first['title']),e(first['artist']))
+            '<div class="mv-now"><h3 id="mvTitle">%s</h3><p id="mvArtist">%s</p></div><div id="mvFeatBox">%s</div><button type="button" class="mv-next" id="mvNext"><span class="mv-next-k">UP NEXT</span><span class="mv-next-t" id="mvNextT"></span></button></aside>')%(e(first['title']),e(first['yt']),e(first['title']),e(first['artist']),feat_html(items))
+
+
+# ---------- per-video "Featured on PMN+" (real stories that mention the artist) ----------
+import glob
+SJ_ALL=[];_IDX={}
+for _f in glob.glob(R+'/stories/*/index.html'):
+    _slug=os.path.basename(os.path.dirname(_f))
+    try: _t=open(_f,encoding='utf-8').read()
+    except Exception: continue
+    def _m(p):
+        m=re.search(p,_t); return html.unescape(m.group(1)) if m else ''
+    _title=re.sub(r'\s*[|—-]\s*PMN\+.*$','',_m(r'<meta property="og:title" content="([^"]*)"'))
+    _img=_m(r'<meta property="og:image" content="([^"]*)"'); _cat=_m(r'<meta property="article:section" content="([^"]*)"'); _pub=_m(r'<meta property="article:published_time" content="([^"]*)"')
+    if not _title or not _pub: continue
+    _d=_m(r'name="description" content="([^"]*)"'); _tags=re.findall(r'class="ed-tag"[^>]*>([^<]*)<',_t)
+    SJ_ALL.append({'s':_slug,'t':_title,'h':_img,'c':_cat,'d':_pub})
+    _IDX[_slug]=html.unescape(' '.join([_title,_d,' '.join(_tags)])).lower()
+SJ_ALL.sort(key=lambda x:str(x['d']),reverse=True)
+def _rz(u,w): return '/_vercel/image?url=%s&w=%d&q=72'%(urllib.parse.quote(u,safe=''),w) if re.search(r'supabase\.co/storage/v1/object/public/',u or '') else (u or '')
+def _names(x):
+    if x.get('match'): return x['match']
+    return [n.strip() for n in re.split(r',|&| x | ft\.? | and ',x['artist']) if len(n.strip())>=3]
+def feat_for(x):
+    ns=[n.lower() for n in _names(x)]; sc=[]
+    for st in SJ_ALL:
+        t=_IDX.get(st['s'],'')
+        n=sum(1 for q in ns if re.search(r'(?<![a-z0-9])'+re.escape(q)+r'(?![a-z0-9])',t))
+        if n: sc.append((n,str(st.get('d','')),st))
+    sc.sort(key=lambda z:(z[0],z[1]),reverse=True)
+    return [z[2] for z in sc[:3]]
+def _stcard(st):
+    img='<img src="%s" alt="" loading="lazy" width="168" height="168">'%e(_rz(st.get('h'),320)) if st.get('h') else ''
+    return '<a class="mv-st" href="/stories/%s"><span class="mv-st-i">%s</span><span class="mv-st-b"><span class="mv-st-k">%s</span><span class="mv-st-t">%s</span></span></a>'%(e(st['s']),img,e((st.get('c') or 'Stories').upper()),e(st['t']))
+_FALL=[z for z in SJ_ALL if (z.get('c') or '').lower()=='music'][:3]
+def feat_html(items):
+    out=[]
+    for i,x in enumerate(items):
+        hit=feat_for(x); head='Featured on PMN+' if hit else 'More PMN+ music stories'
+        out.append('<div class="mv-feat" data-i="%d"%s><h4 class="mv-feat-h">%s</h4><div class="mv-feat-l">%s</div></div>'%(i,'' if i==0 else ' hidden',head,''.join(_stcard(z) for z in (hit or _FALL))))
+    return ''.join(out)
 
 # ---------- homepage block ----------
 home_block=('<!--mv-home--><div class="chartbar mvbar"><div class="chartbar-top"><h2 class="chartbar-h">PMN+ Top 10 Music Videos <small>PASIFIKA ARTISTS</small></h2><a class="chartbar-link" href="/top-10-music-videos">More →</a></div>'
  '<div class="mv-grid" id="mvRoot"><div class="mv-col"><ol class="mv-list" aria-label="PMN+ Top 10 Music Videos">'+rows_html(V[:5])+'</ol><a class="mv-more" href="/top-10-music-videos">More videos →</a></div>'
- +player_html(V[0])+'</div><script>'+MV_JS+'</script></div><!--/mv-home-->')
+ +player_html(V[0],V[:5])+'</div><script>'+MV_JS+'</script></div><!--/mv-home-->')
 hp=R+'/index.html'; h=open(hp,encoding='utf-8').read()
 if '<!--mv-home-->' in h:
     h,n=re.subn(r'<!--mv-home-->.*?<!--/mv-home-->',lambda m:home_block,h,flags=re.S); assert n==1
@@ -140,7 +184,7 @@ main=('<main id="main" class="chartpg">\n<section class="cp-hero mv-hero"><video
  +'<div class="cwrap"><div class="mv-grid" id="mvRoot"><div class="mv-page-col"><ol class="mv-list" aria-label="PMN+ Top 10 Music Videos %d">%s</ol>\n'%(YEAR,rows_html(V))
  +shop+'\n'+tg+'\n<p class="ed-rights">The PMN+ Top 10 Music Videos are chosen by the PMN+ editorial team. Videos play from YouTube; all rights remain with the original artists and creators.</p>\n'
  +'<div class="ed-strip"><div class="ey">MORE FROM PMN+</div><h2>Latest Music Stories</h2><div class="grid3">'+cards+'</div></div></div>\n'
- +player_html(V[0])+'</div></div>\n</main>\n')
+ +player_html(V[0],V)+'</div></div>\n</main>\n')
 hero_js='''(function(){var v=document.getElementById('mvHeroVid');if(!v)return;var c=navigator.connection;if((c&&c.saveData)||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
 var go=function(){setTimeout(function(){v.src=innerWidth>=1100?'/assets/home/home-hero-bg-1280.mp4':'/assets/home/home-hero-bg-960.mp4';v.play().then(function(){v.classList.add('on')}).catch(function(){});v.addEventListener('playing',function(){v.classList.add('on')},{once:true})},900)};
 document.readyState==='complete'?go():addEventListener('load',go,{once:true})})();'''

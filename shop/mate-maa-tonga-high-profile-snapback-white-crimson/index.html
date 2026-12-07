@@ -946,7 +946,7 @@ s.was{color:var(--ink-dim);font-weight:400;margin-left:4px}
         wrap.addEventListener('mouseleave',function(){hover=false});
         // drag / swipe
         var down=false,sx=0,sShift=0,moved=false;
-        track.addEventListener('pointerdown',function(e){down=true;moved=false;sx=e.clientX;sShift=shift();track.classList.add('dragging');hover=true;try{track.setPointerCapture(e.pointerId)}catch(_){}});
+        track.addEventListener('pointerdown',function(e){if(e.target.closest&&e.target.closest('.lbk-spot'))return;down=true;moved=false;sx=e.clientX;sShift=shift();track.classList.add('dragging');hover=true;try{track.setPointerCapture(e.pointerId)}catch(_){}});
         track.addEventListener('dragstart',function(e){e.preventDefault();});
         window.addEventListener('pointermove',function(e){if(!down)return;var dx=e.clientX-sx;if(Math.abs(dx)>4)moved=true;var s=Math.min(Math.max(sShift-dx,0),maxShift());track.style.transform='translateX(-'+s+'px)';});
         window.addEventListener('pointerup',function(e){if(!down)return;down=false;track.classList.remove('dragging');hover=false;holdFor(4000);var dx=e.clientX-sx;var s=Math.min(Math.max(sShift-dx,0),maxShift());i=Math.round(s/cw());apply();});

@@ -126,6 +126,7 @@ u.append(f"  <url><loc>{D}/rlwc-playlists</loc><lastmod>{lastmod('rlwc-playlists
 u.append(f"  <url><loc>{D}/charts</loc><lastmod>{lastmod('charts/index.html','assets/content/music-chart.json')}</lastmod><image:image><image:loc>{D}/assets/pmn-plus-og-music-culture-tradition-sports.jpg</image:loc></image:image></url>")
 u.append(f"  <url><loc>{D}/top-10-music-videos</loc><lastmod>{lastmod('top-10-music-videos/index.html','assets/content/music-videos.json')}</lastmod><image:image><image:loc>{D}/assets/pmn-plus-og-music-culture-tradition-sports.jpg</image:loc></image:image></url>")
 u.append(f"  <url><loc>{D}/polynesian-music</loc><lastmod>{lastmod('polynesian-music/index.html')}</lastmod></url>")
+u.append(f"  <url><loc>{D}/island-reggae</loc><lastmod>{lastmod('island-reggae/index.html')}</lastmod></url>")
 u.append(f"  <url><loc>{D}/join-the-team</loc><lastmod>{lastmod('join-the-team/index.html')}</lastmod><image:image><image:loc>{D}/assets/join/pmn-plus-join-the-team-og-light.jpg</image:loc></image:image><image:image><image:loc>{D}/assets/join/pmn-plus-join-ucla-quarterback-rose-bowl-1080.webp</image:loc></image:image><image:image><image:loc>{D}/assets/join/pmn-plus-join-silver-black-out-samoa-tonga-tees-1080.webp</image:loc></image:image></url>")
 u.append(f"  <url><loc>{D}/privacy-policy</loc><lastmod>{lastmod('privacy-policy/index.html')}</lastmod></url>")
 u.append(f"  <url><loc>{D}/terms</loc><lastmod>{lastmod('terms/index.html')}</lastmod></url>")

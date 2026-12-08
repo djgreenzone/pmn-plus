@@ -167,12 +167,12 @@ const load=src=>{const s=document.createElement("script");s.async=true;s.src=src
 /* Speed: the ad/heatmap tags (Meta, TikTok, Clarity; ~330 KB of script) download after the page is usable:
    on the first tap/scroll/key, or 3.5 s after the page finishes loading, whichever comes first.
    Their stubs are set up immediately, so PageView and every pmnTrack() event is queued and sent once they load.
-   GA4 still loads straight away. */
+   GA4 loads as soon as the page has finished loading. */
 const lateQ=[];let lateGo=false;const late=src=>lateGo?load(src):lateQ.push(src);
 const goLate=()=>{if(lateGo)return;lateGo=true;lateQ.splice(0).forEach(load);EV.forEach(e=>removeEventListener(e,goLate,true))};
 const EV=["pointerdown","keydown","scroll","touchstart"];EV.forEach(e=>addEventListener(e,goLate,{capture:true,passive:true,once:true}));
 const lateTimer=()=>setTimeout(goLate,3500);document.readyState==="complete"?lateTimer():addEventListener("load",lateTimer,{once:true});
-if(C.ga4){window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};gtag("js",new Date());gtag("config",C.ga4);load("https://www.googletagmanager.com/gtag/js?id="+C.ga4)}
+if(C.ga4){window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};gtag("js",new Date());gtag("config",C.ga4);/* the tag (~180 KB) downloads once the page has loaded; gtag() calls queue until then */const ga=()=>load("https://www.googletagmanager.com/gtag/js?id="+C.ga4);document.readyState==="complete"?ga():addEventListener("load",()=>setTimeout(ga,0),{once:true})}
 if(C.meta){!function(f,b,e,v,n){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version="2.0";n.queue=[]}(window,document);
   late("https://connect.facebook.net/en_US/fbevents.js");fbq("init",C.meta);fbq("track","PageView")}
 if(C.tiktok){!function(w,t){w.TiktokAnalyticsObject=t;const tt=w[t]=w[t]||[];tt.methods=["page","track","identify","instances","debug","on","off","once","ready","alias","group","enableCookie","disableCookie","holdConsent","revokeConsent","grantConsent"];

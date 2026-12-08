@@ -37,10 +37,10 @@ rep('if(reduceMotion){Hero.stop();$("hero").hidden=true;$("coll").hidden=true;pd
 # Pre-rendered product/collection pages ship with #hero hidden. The carousel then holds back its ~2 MB of
 # images and 360° prefetches until someone actually goes to the shop home (Hero.show()).
 rep('const Hero=(()=>{const PRODUCTS=HERO_P;',
-    'let HLIVE=!$("hero").hidden;const HM=innerWidth<900,HDEFER=[],hsrc=(im,u,full)=>{if(HM&&!full)u=sizedURL(u,640);if(HLIVE)im.src=u;else HDEFER.push([im,u])};\nconst Hero=(()=>{const PRODUCTS=HERO_P;')
-rep('im.decoding="async";im.src=heroURL(p.id);arc.append(im);return im});','im.decoding="async";hsrc(im,heroURL(p.id),i===0);arc.append(im);return im});')
+    'let HLIVE=!$("hero").hidden;const HM=innerWidth<900,HDEFER=[],HLATE=[],hsrc=(im,u,full,later)=>{if(HM&&!full)u=sizedURL(u,640);if(!HLIVE)HDEFER.push([im,u]);else if(later&&document.readyState!=="complete")HLATE.push([im,u]);else if(im.getAttribute("src")!==u)im.src=u};\naddEventListener("load",()=>setTimeout(()=>HLATE.splice(0).forEach(([im,u])=>im.src=u),300),{once:true});\nconst Hero=(()=>{const PRODUCTS=HERO_P;')
+rep('im.decoding="async";im.src=heroURL(p.id);arc.append(im);return im});','im.decoding="async";hsrc(im,heroURL(p.id),i===0,!(i<3||i>=n-2));if(!im.parentNode)arc.append(im);return im});')
 rep('items[i].src=hiURL(p.id,f);','hsrc(items[i],hiURL(p.id,f),i===0);')
-rep('a.decoding="async";a.src=hiURL(p.id,k);a.style.opacity=0;arc.append(a);','a.decoding="async";hsrc(a,hiURL(p.id,k));a.style.opacity=0;arc.append(a);')
+rep('a.decoding="async";a.src=hiURL(p.id,k);a.style.opacity=0;arc.append(a);','a.decoding="async";hsrc(a,hiURL(p.id,k),0,1);a.style.opacity=0;arc.append(a);')
 rep('c.decoding="async";c.src=crestURL(p.team);','c.decoding="async";hsrc(c,crestURL(p.team),1);')
 rep('function label(i){const p=PRODUCTS[i];','function label(i){const p=PRODUCTS[i];{const e=items[i];if(HM&&e&&/-640\\.webp$/.test(e.src))e.src=e.src.replace(/-640\\.webp$/,".webp")}')
 rep('show(){hero.hidden=false;measure();','show(){if(!HLIVE){HLIVE=true;HDEFER.splice(0).forEach(([im,u])=>im.src=u);label(0)}hero.hidden=false;measure();')
@@ -55,6 +55,28 @@ rep('$("pdpCrest").src=crestURL(p.team);','{const cu=crestURL(p.team),ce=$("pdpC
 # below-the-fold team crests on the shop home: lazy (they also downloaded inside the hidden hero on every product page)
 rep('<img src="brand/toa-samoa-logo.webp" alt="" id="hSamoaCrest">','<img src="brand/toa-samoa-logo.webp" alt="" id="hSamoaCrest" loading="lazy" decoding="async">')
 rep('<img src="brand/mate-maa-tonga-rugby-league-crest.webp" alt="" id="hTongaCrest">','<img src="brand/mate-maa-tonga-rugby-league-crest.webp" alt="" id="hTongaCrest" loading="lazy" decoding="async">')
+
+# ---------- speed: the centre product photo is in the HTML ----------
+# It used to exist only after the ~200 KB app script ran, so phones painted it ~16 s in (Lighthouse). Now the browser
+# fetches it while parsing, CSS places it roughly where the carousel will, and the carousel adopts the same <img>.
+# Its pre-script box is deliberately big (scaled down to look right): Chrome measures the largest paint by layout box,
+# so it must out-size every carousel item's box or a side product loading later becomes a later 'largest paint'.
+rep('const items=PRODUCTS.map((p,i)=>{const im=new Image();im.className="item";',
+    'const items=PRODUCTS.map((p,i)=>{const im=(i===0&&document.getElementById("heroLcp"))||new Image();im.className="item";')
+rep('if(i<3){im.fetchPriority="high"}else{im.loading="eager"}','if(i===0){im.fetchPriority="high"}')
+rep('if(!tween&&!dragging&&t-settledAt>900)prefetch(idx);','if(!tween&&!dragging&&t-settledAt>900&&document.readyState==="complete")prefetch(idx);')
+_ps=s[s.find('const PRODUCTS=['):]
+for _h in re.finditer(r'\{id:"([^"]+)",name:"([^"]+)"[^}]*?colourName:"([^"]+)"[^}]*\}',_ps):
+    if 'noHero' not in _h.group(0): break
+_meta=json.JSONDecoder().raw_decode(s,s.find('const META=')+len('const META='))[0]
+_rest=dict((k,int(v)) for k,v in re.findall(r'"([\w-]+)":(\d+)',re.search(r'const REST=\{(.*?)\};',s,re.S).group(1)))
+_hid=_h.group(1);_r=_rest.get(_hid,0);_hi=_meta[_hid].get('hi') or {}
+_k=next((a for a in _hi if abs(((int(a)-_r)%360+540)%360-180)<=8),None)
+assert _k is not None,'no hero photo for '+_hid
+HEROLCP=(f'<img class="item" id="heroLcp" src="hires/{_hid}/{_hi[_k]}.webp" fetchpriority="high" decoding="async" draggable="false" '
+         f'alt="{_h.group(2).replace(chr(39),"&#39;")} in {_h.group(3).lower()}, front view">')
+rep('<div class="plinth" id="plinth"></div>','<div class="plinth" id="plinth"></div>\n      '+HEROLCP)
+rep('.hero-foot .dots{grid-area:dots}','.hero-foot .dots{grid-area:dots}#heroLcp{width:96vw;height:auto;transform:translate(calc(50vw - 50%),0) scale(.84)}@media (min-width:900px){#heroLcp{width:46vw;transform:translate(calc(50vw - 50%),0) scale(.74)}}')
 
 # ---------- speed: no layout shift when the hero carousel boots ----------
 # The JS fills the product label under the carousel; ship the first product's text so the foot doesn't grow when it does.
@@ -164,6 +186,7 @@ for pid,o in SD['products'].items():
                   '<link rel="preconnect" href="https://polynesianmusicnetwork.myshopify.com" crossorigin>\n<link rel="preload" as="image" href="'+o['images'][0].split('/shop/')[1]+'">',1)
     # paint the product view straight from the HTML (hero carousel stays hidden and idle)
     pg=sub1(pg,r'<section id="hero" class="view" ','<section id="hero" class="view" hidden ')
+    pg=pg.replace(HEROLCP,'')  # hero stays hidden here: don't download its photo
     pg=sub1(pg,r'<section id="pdp" class="view entering" hidden ','<section id="pdp" class="view" data-team="'+o['team']+'" style="--flood:'+{'pmn':'#141416','samoa':'#0b1b5e','tonga':'#8f0a14'}[o['team']]+'" ')
     csrc={'samoa':'brand/toa-samoa-logo.webp','tonga':'brand/mate-maa-tonga-rugby-league-crest.webp','pmn':'brand/pmn-plus-logo-white.svg'}[o['team']]
     # faint (14% opacity) background crest: a 360px copy is plenty on phones, desktop gets the full file
@@ -193,6 +216,7 @@ for k,c in SD['collections'].items():
     for it,pid in zip(ld['@graph'][0]['mainEntity']['itemListElement'],c['products']): it['name']=SD['products'][pid]['h1']
     pg=head(BASE,c['title'],c['meta'],url,OG0,"Toa Samoa and Mate Ma'a Tonga tees and snapbacks from PMN+",ld)
     pg=sub1(pg,r'<section id="hero" class="view" ','<section id="hero" class="view" hidden ')
+    pg=pg.replace(HEROLCP,'')  # hero stays hidden here: don't download its photo
     pg=sub1(pg,r'<section id="coll" class="view" hidden ','<section id="coll" class="view" ')
     pg=sub1(pg,r'<h2 id="collH" class="sr"></h2><p id="cIntro" class="sr"></p>',f'<h1 id="collH" class="sr">{E(c["name"])}</h1><p id="cIntro" class="sr">{E(c["intro"])}</p>')
     pg=sub1(pg,r'<section class="c-about" aria-labelledby="cAboutH"><h2 id="cAboutH"></h2><div id="cAbout"></div></section>',

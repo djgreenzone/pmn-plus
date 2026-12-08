@@ -409,18 +409,19 @@ const altFor=(p,v="front")=>`${p.name} in ${p.colourName.toLowerCase()}, ${v} vi
 
 /* ---------- Hero arc ---------- */
 const HERO_P=PRODUCTS.filter(p=>!p.noHero);
-let HLIVE=!$("hero").hidden;const HM=innerWidth<900,HDEFER=[],hsrc=(im,u,full)=>{if(HM&&!full)u=sizedURL(u,640);if(HLIVE)im.src=u;else HDEFER.push([im,u])};
+let HLIVE=!$("hero").hidden;const HM=innerWidth<900,HDEFER=[],HLATE=[],hsrc=(im,u,full,later)=>{if(HM&&!full)u=sizedURL(u,640);if(!HLIVE)HDEFER.push([im,u]);else if(later&&document.readyState!=="complete")HLATE.push([im,u]);else if(im.getAttribute("src")!==u)im.src=u};
+addEventListener("load",()=>setTimeout(()=>HLATE.splice(0).forEach(([im,u])=>im.src=u),300),{once:true});
 const Hero=(()=>{const PRODUCTS=HERO_P;
   const hero=$("hero"),arc=$("arc"),plinth=$("plinth"),crestsEl=$("heroCrests"),bgS=$("bgSamoa"),bgT=$("bgTonga");
   const n=PRODUCTS.length;
   const HAT_F=0.62; /* hats render ~45% smaller than their sprite width suggests (sprites are wide and short, so they were dominating the stage) */
   let CS=1.75,CSM=1.45,capS=[],hatLift=[],pos=0,W=0,H=0,base=0,U=0,SPREAD=0,DESK=false,STEP=0,STEP2=0,LIM=2.2,FADE=1.6,arcL=0,arcT=0,raf=0,tween=null,settledAt=performance.now(),lastIdx=-1,active=true;
-  const items=PRODUCTS.map((p,i)=>{const im=new Image();im.className="item";im.alt=altFor(p,REST[p.id]>=150?"back":REST[p.id]?"front left":"front");if(i<3){im.fetchPriority="high"}else{im.loading="eager"}im.draggable=false;im.decoding="async";hsrc(im,heroURL(p.id),i===0);arc.append(im);return im});
+  const items=PRODUCTS.map((p,i)=>{const im=(i===0&&document.getElementById("heroLcp"))||new Image();im.className="item";im.alt=altFor(p,REST[p.id]>=150?"back":REST[p.id]?"front left":"front");if(i===0){im.fetchPriority="high"}im.draggable=false;im.decoding="async";hsrc(im,heroURL(p.id),i===0,!(i<3||i>=n-2));if(!im.parentNode)arc.append(im);return im});
   /* tees: rest on the front, turn to the back on hover (mouse only) */
   const hk=(id,t)=>{const h=(META[id]&&META[id].hi)||{};let b=null,d=999;Object.keys(h).forEach(a=>{const x=Math.abs((((+a-t)%360)+540)%360-180);if(x<d){d=x;b=a}});return d<=30?b:null};
   const FL=PRODUCTS.map((p,i)=>{const r=REST[p.id]||0,f=p.kind==="tee"?hk(p.id,0):hk(p.id,r),k=p.kind==="tee"?hk(p.id,180):hk(p.id,360-r);if(f==null||k==null||f===k)return null;
     hsrc(items[i],hiURL(p.id,f),i===0);if(p.kind==="tee")items[i].alt=altFor(p,"front");
-    const a=new Image();a.className="item";a.alt="";a.setAttribute("aria-hidden","true");a.draggable=false;a.decoding="async";hsrc(a,hiURL(p.id,k));a.style.opacity=0;arc.append(a);
+    const a=new Image();a.className="item";a.alt="";a.setAttribute("aria-hidden","true");a.draggable=false;a.decoding="async";hsrc(a,hiURL(p.id,k),0,1);a.style.opacity=0;arc.append(a);
     return{el:a,f:0}});
   let hov=-1,hr=null,rT=0;const FLIP_MS=220;
   const crests=PRODUCTS.map(p=>{const c=new Image();c.className="crest";c.alt="";c.decoding="async";hsrc(c,crestURL(p.team),1);c.setAttribute("aria-hidden","true");crestsEl.append(c);return c});
@@ -475,7 +476,7 @@ const Hero=(()=>{const PRODUCTS=HERO_P;
     else{const[cw,ch]=sizes[idx],pb=$("arcPrev"),nb=$("arcNext"),cy=arcT+base-ch*0.5-20;pb.style.left=(arcL+8)+"px";nb.style.left=(arcL+W-48)+"px";pb.style.top=nb.style.top=cy+"px"}
     {const hs=$("heroSold");if(SOLD.has(PRODUCTS[idx].id)){const ch=sizes[idx][1];hs.style.left=(arcL+W/2)+"px";hs.style.top=(arcT+base-ch*(capS[idx]||1)*0.5)+"px";hs.style.opacity=Math.max(0,1-Math.abs(frac)*3.2)}else hs.style.opacity=0}
     if(idx!==lastIdx){lastIdx=idx;label(idx)}
-    if(!tween&&!dragging&&t-settledAt>900)prefetch(idx);
+    if(!tween&&!dragging&&t-settledAt>900&&document.readyState==="complete")prefetch(idx);
   }
   function label(i){const p=PRODUCTS[i];{const e=items[i];if(HM&&e&&/-640\.webp$/.test(e.src))e.src=e.src.replace(/-640\.webp$/,".webp")}$("hlTeam").textContent=teamName(p);$("hlName").textContent=p.name;$("hlPrice").innerHTML=SOLD.has(p.id)?"Sold out":pHTML(p.price);$("hlPrice").classList.toggle("so",SOLD.has(p.id));
     $("heroCount").textContent=String(i+1).padStart(2,"0")+" / "+String(n).padStart(2,"0");

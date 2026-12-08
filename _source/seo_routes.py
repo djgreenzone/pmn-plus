@@ -159,16 +159,8 @@ rep('<script>'+APP+'</script>','<script src="/shop/'+app_name+'"></script>')
 # Run the end-of-page scripts after the HTML has painted: defer the files, and make the two small inline
 # scripts modules (modules are deferred too and keep document order, so ROUTES/DEEPLINK still run after the app).
 for f_ in ['/assets/pmn-config.js','/assets/pmn-nav.js','/shop/'+app_name]: rep(f'<script src="{f_}"></script>',f'<script src="{f_}" defer></script>')
-# Speed (Lighthouse): start the app script only after the page has painted once. The centre product photo is in the
-# HTML, so it paints straight away; the ~200 KB app then takes over. ROUTES and DEEPLINK (which need the app) run
-# right after it loads, in order. Hidden tabs don't paint, so a 1.5 s timer starts it there.
-rep(f'<script src="/shop/{app_name}" defer></script>',
-    '<script>/* APP-AFTER-PAINT */(()=>{let go=0;const run=()=>{if(go)return;go=1;const a=document.createElement("script");a.src="/shop/'+app_name+'";'
-    'a.onload=()=>document.querySelectorAll("script[data-after-app]").forEach(o=>{const n=document.createElement("script");n.textContent=o.textContent;o.replaceWith(n)});'
-    'document.body.appendChild(a)};const st=()=>requestAnimationFrame(()=>setTimeout(run,0));'
-    'document.readyState==="loading"?addEventListener("DOMContentLoaded",st,{once:true}):st();setTimeout(run,1500)})();</script>')
-rep('<script>/* ROUTES */','<script type="text/plain" data-after-app>/* ROUTES */')
-rep('<script>/* DEEPLINK */','<script type="text/plain" data-after-app>/* DEEPLINK */')
+rep('<script>/* ROUTES */','<script type="module">/* ROUTES */')
+rep('<script>/* DEEPLINK */','<script type="module">/* DEEPLINK */')
 open(OUT,'w').write(s)
 BASE=s
 

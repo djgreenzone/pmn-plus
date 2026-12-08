@@ -1,0 +1,31 @@
+name: Lighthouse audit (throwaway branch only)
+# Lives only on lighthouse/* branches; never merged. Mobile Lighthouse x3 per page:
+# (1) live production, (2) main vs TARGET branch served locally on the same runner.
+on:
+  push:
+    branches: ['lighthouse/**']
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - run: npm i -g lighthouse@12 >/dev/null 2>&1 && lighthouse --version
+      - name: Check out main and target into ./sites
+        run: |
+          TARGET=$(cat .lh-target 2>/dev/null || echo main)
+          echo "TARGET=$TARGET" >> $GITHUB_ENV
+          git clone -q --depth 1 -b main https://x-access-token:${{ github.token }}@github.com/${{ github.repository }} sites/main
+          git clone -q --depth 1 -b "$TARGET" https://x-access-token:${{ github.token }}@github.com/${{ github.repository }} sites/target
+          (cd sites/main && python3 -m http.server 8801 >/dev/null 2>&1 &) ; (cd sites/target && python3 -m http.server 8802 >/dev/null 2>&1 &) ; sleep 2
+      - name: Run Lighthouse (mobile, 3x each)
+        run: |
+          mkdir -p out; i=0
+          PAGES=$(cat .lh-pages)
+          run(){ for n in 1 2 3; do i=$((i+1)); lighthouse "$1" --only-categories=performance --form-factor=mobile --output=json --output-path=out/r$i.json --chrome-flags="--headless=new --no-sandbox" --quiet || true; done; }
+          for p in $PAGES; do run "https://www.polynesianmusicnetwork.com$p"; done
+          for p in $PAGES; do run "http://localhost:8801$p"; run "http://localhost:8802$p"; done
+          echo "TARGET branch: $TARGET"
+          node .github/lh/summarize.js out/*.json

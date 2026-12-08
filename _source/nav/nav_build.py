@@ -46,7 +46,8 @@ def _content_dd(label,all_href,all_label,items):
             '<div class="pn-dd-menu"><div class="pn-dd-scrim"></div>'
             '<div class="pn-dd-inner pn-dd-cinner" role="menu">'
             f'<a class="pn-dd-all" href="{all_href}" role="menuitem">{all_label} →</a>'
-            +('<a class="pn-dd-all" href="/polynesian-music" role="menuitem">Polynesian music guide →</a><a class="pn-dd-all" href="/artists" role="menuitem">Artist Hub →</a>' if label=="Music" else '')
+            +('<a class="pn-dd-all" href="/polynesian-music" role="menuitem">Polynesian music guide →</a><a class="pn-dd-all" href="/island-reggae" role="menuitem">Island reggae guide →</a><a class="pn-dd-all" href="/tongan-music" role="menuitem">Tongan music guide →</a><a class="pn-dd-all" href="/artists" role="menuitem">Artist Hub →</a>' if label=="Music" else '')
+            +('<a class="pn-dd-all" href="/rugby-league" role="menuitem">Pasifika rugby league guide →</a>' if label=="Sports" else '')
             +f'<div class="pn-dd-tiles" data-dd="{label.lower()}"></div></div></div></div>')
 CHARTS_TILES=[("Top 10 Pasifika Songs This Week","Weekly chart","/charts","/assets/nav/charts-top10-music.jpg","PMN+ Hot 10: the week\u2019s top 10 Pasifika songs"),
               ("Top 10 Pasifika Music Videos","Music videos","/top-10-music-videos","/assets/nav/charts-top10-videos.jpg","PMN+ Top 10 Music Videos")]
@@ -125,7 +126,8 @@ def build_home(path):
 # no Cover Stories, no Watch. They all use the same <header class="nav"> and already link the assets.
 # sms-terms is deliberately absent: it has no shared header at all.
 STATIC_PAGES=('rlwc-playlists/index.html','polynesian-music/index.html','about/index.html','shipping/index.html','returns/index.html',
-              'contact/index.html','terms/index.html','privacy-policy/index.html','404.html','charts/index.html','top-10-music-videos/index.html')
+              'contact/index.html','terms/index.html','privacy-policy/index.html','404.html','charts/index.html','top-10-music-videos/index.html',
+              'island-reggae/index.html','rugby-league/index.html','tongan-music/index.html')
 def build_static(path):
     """standalone hand-edited pages that carry the shared header: replace their <header id="nav"> with the current one"""
     h=open(path,encoding='utf-8').read()

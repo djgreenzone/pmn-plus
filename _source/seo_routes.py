@@ -61,6 +61,8 @@ rep('<img src="brand/mate-maa-tonga-rugby-league-crest.webp" alt="" id="hTongaCr
 # fetches it while parsing, CSS places it roughly where the carousel will, and the carousel adopts the same <img>.
 # Its pre-script box is deliberately big (scaled down to look right): Chrome measures the largest paint by layout box,
 # so it must out-size every carousel item's box or a side product loading later becomes a later 'largest paint'.
+# Phone headline keeps room for three lines (text sits at the bottom): the fallback font wraps to three, Bebas Neue to
+# two, and the swap used to pull the carousel up ~35px (layout shift 0.13).
 # The glow matters too: Chrome counts the drop-shadow's spread, and the carousel gives every product that glow.
 rep('const items=PRODUCTS.map((p,i)=>{const im=new Image();im.className="item";',
     'const items=PRODUCTS.map((p,i)=>{const im=(i===0&&document.getElementById("heroLcp"))||new Image();im.className="item";')
@@ -77,7 +79,7 @@ assert _k is not None,'no hero photo for '+_hid
 HEROLCP=(f'<img class="item" id="heroLcp" src="hires/{_hid}/{_hi[_k]}.webp" fetchpriority="high" decoding="async" draggable="false" '
          f'alt="{_h.group(2).replace(chr(39),"&#39;")} in {_h.group(3).lower()}, front view">')
 rep('<div class="plinth" id="plinth"></div>','<div class="plinth" id="plinth"></div>\n      '+HEROLCP)
-rep('.hero-foot .dots{grid-area:dots}','.hero-foot .dots{grid-area:dots}#heroLcp{width:96vw;height:auto;transform:translate(calc(50vw - 50%),0) scale(.84);filter:drop-shadow(0 0 30px rgba(255,255,255,.2)) drop-shadow(0 0 70px rgba(255,255,255,.12))}@media (min-width:900px){#heroLcp{width:46vw;transform:translate(calc(50vw - 50%),0) scale(.74)}}')
+rep('.hero-foot .dots{grid-area:dots}','.hero-foot .dots{grid-area:dots}#heroLcp{width:96vw;height:auto;transform:translate(calc(50vw - 50%),0) scale(.84);filter:drop-shadow(0 0 30px rgba(255,255,255,.2)) drop-shadow(0 0 70px rgba(255,255,255,.12))}@media (min-width:900px){#heroLcp{width:46vw;transform:translate(calc(50vw - 50%),0) scale(.74)}}@media (max-width:899px){.hero-h{min-height:2.85em;display:flex;align-items:flex-end;justify-content:center}}')
 
 # ---------- speed: no layout shift when the hero carousel boots ----------
 # The JS fills the product label under the carousel; ship the first product's text so the foot doesn't grow when it does.

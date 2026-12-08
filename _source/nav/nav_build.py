@@ -79,7 +79,10 @@ def header(back_id=None,back_label="Back",bag="button",extra="",shop=False):
           +''.join(_content_dd(*d) for d in CONTENT_DD)
           +f'<a href="{YOUTUBE}" target="_blank" rel="noopener">Watch</a>')
     shop_cats=(''.join(f'<a href="{h}">{t}</a>' for t,h in SHOP_CATS))
-    return (f'<div class="pn"><div class="pn-row">'
+# Offer bar is in the HTML so it takes its space before any script runs (it used to be added by pmn-nav.js and pushed
+    # the whole page down ~45px: the shop's biggest layout shift). pmn-nav.js fills in config text and click tracking.
+    OFFER='<a class="pn-offer" href="/shop#tee" title="Free shipping to the contiguous US, no minimum (excludes HI, AK, territories and APO). Buy 3 tees, get 1 free: the free tee is any black, red or royal blue standard tee in L–2XL (not oversized), max 2 free per order. Can&#39;t be combined with discount codes."><b>Free US shipping<i class="pn-tx2"> · Buy 3 tees, get 1 free</i></b><span aria-hidden="true">·</span><em class="pn-ap">Pay in 4 with <img class="pn-ap-logo" src="/shop/brand/afterpay-badge-light.svg" alt="Afterpay" width="98" height="24"></em><span class="pn-ap-dot" aria-hidden="true">·</span><u>Shop tees</u></a>'
+    return (f'<div class="pn">{OFFER}<div class="pn-row">'
       f'<div class="pn-l">{back}<button type="button" class="pn-ic pn-menu" aria-label="Open menu" aria-expanded="false" aria-controls="pnDrawer">{I_MENU}</button></div>'
       f'{logo}'
       f'<div class="pn-r"><form class="pn-search" role="search" action="/shop"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>'

@@ -19,7 +19,7 @@ jobs:
           echo "TARGET=$TARGET" >> $GITHUB_ENV
           git clone -q --depth 1 -b main https://x-access-token:${{ github.token }}@github.com/${{ github.repository }} sites/main
           git clone -q --depth 1 -b "$TARGET" https://x-access-token:${{ github.token }}@github.com/${{ github.repository }} sites/target
-          (cd sites/main && python3 -m http.server 8801 >/dev/null 2>&1 &) ; (cd sites/target && python3 -m http.server 8802 >/dev/null 2>&1 &) ; sleep 2
+          (npx --yes serve@14 -n -L -l 8801 sites/main >/dev/null 2>&1 &) ; (npx --yes serve@14 -n -L -l 8802 sites/target >/dev/null 2>&1 &) ; sleep 8
       - name: Run Lighthouse (mobile, 3x each)
         run: |
           mkdir -p out; i=0

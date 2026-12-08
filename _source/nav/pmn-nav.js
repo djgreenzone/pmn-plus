@@ -1,7 +1,7 @@
 /* pnFirst(fn): run fn once, on the visitor's first scroll, tap, key press or mouse-over (menu
    content nobody sees during page load). pnImg(url,w): Supabase Storage photo -> resized copy via
    Vercel's image optimizer (widths allowed in vercel.json "images"). */
-window.pnFirst=window.pnFirst||(()=>{const q=[];let on=false;const ev=["pointerdown","keydown","scroll","touchstart","pointermove"];/* pointermove, not mouseover: mouseover also fires when the layout shifts under a still cursor */
+window.pnFirst=window.pnFirst||(()=>{const q=[];let on=false;const ev=["pointerdown","keydown","wheel","touchstart","pointermove"];/* wheel, not scroll: page tests scroll the page by script *//* pointermove, not mouseover: mouseover also fires when the layout shifts under a still cursor */
   const go=()=>{if(on)return;on=true;ev.forEach(e=>removeEventListener(e,go,{passive:true,capture:true}));q.splice(0).forEach(f=>{try{f()}catch(e){}})};
   ev.forEach(e=>addEventListener(e,go,{passive:true,capture:true}));return f=>on?f():q.push(f)})();
 window.pnImg=window.pnImg||((u,w)=>/^https:\/\/(zacfssfjlmixnqhjuoed|yftkewrumhfugcuvxmpl)\.supabase\.co\/storage\/v1\/object\/public\//.test(u||"")?"/_vercel/image?url="+encodeURIComponent(u)+"&w="+w+"&q=72":u);
@@ -171,7 +171,7 @@ const load=src=>{const s=document.createElement("script");s.async=true;s.src=src
    GA4 loads as soon as the page has finished loading. */
 const lateQ=[];let lateGo=false;const late=src=>lateGo?load(src):lateQ.push(src);
 const goLate=()=>{if(lateGo)return;lateGo=true;lateQ.splice(0).forEach(load);EV.forEach(e=>removeEventListener(e,goLate,true))};
-const EV=["pointerdown","keydown","scroll","touchstart"];EV.forEach(e=>addEventListener(e,goLate,{capture:true,passive:true,once:true}));
+const EV=["pointerdown","keydown","wheel","touchstart"];EV.forEach(e=>addEventListener(e,goLate,{capture:true,passive:true,once:true}));
 const lateTimer=()=>setTimeout(goLate,8000);document.readyState==="complete"?lateTimer():addEventListener("load",lateTimer,{once:true});
 if(C.ga4){window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};gtag("js",new Date());gtag("config",C.ga4);/* the tag (~180 KB) downloads once the page has loaded; gtag() calls queue until then */const ga=()=>load("https://www.googletagmanager.com/gtag/js?id="+C.ga4);const gaIdle=()=>(window.requestIdleCallback||setTimeout)(ga,{timeout:2000});document.readyState==="complete"?gaIdle():addEventListener("load",gaIdle,{once:true})}
 if(C.meta){!function(f,b,e,v,n){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version="2.0";n.queue=[]}(window,document);

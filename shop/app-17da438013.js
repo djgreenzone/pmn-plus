@@ -433,7 +433,7 @@ const Hero=(()=>{const PRODUCTS=HERO_P;
     const bb=document.querySelector(".hero-btns"),room=bb?base-(bb.getBoundingClientRect().bottom-r.top)-6:H;
     capS=sizes.map(([w,h])=>Math.max(1,Math.min(DESK?CS:CSM,room/h)));
     {const tall=Math.max(...sizes.map(([w,h],i)=>PRODUCTS[i].kind==="hat"?0:h*(capS[i]||1)));hatLift=sizes.map(([w,h],i)=>PRODUCTS[i].kind==="hat"?Math.max(0,(tall-h*(capS[i]||1))*0.3):0)}
-    plinth.style.top=base+"px";
+    plinth.style.top=base+"px";hero.classList.add("hm");
   }
   function render(t){
     const idx=((Math.round(pos)%n)+n)%n,frac=pos-Math.round(pos);const dt=Math.min(64,Math.max(0,t-(rT||t)));rT=t;

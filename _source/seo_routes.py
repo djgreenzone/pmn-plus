@@ -56,6 +56,18 @@ rep('$("pdpCrest").src=crestURL(p.team);','{const cu=crestURL(p.team),ce=$("pdpC
 rep('<img src="brand/toa-samoa-logo.webp" alt="" id="hSamoaCrest">','<img src="brand/toa-samoa-logo.webp" alt="" id="hSamoaCrest" loading="lazy" decoding="async">')
 rep('<img src="brand/mate-maa-tonga-rugby-league-crest.webp" alt="" id="hTongaCrest">','<img src="brand/mate-maa-tonga-rugby-league-crest.webp" alt="" id="hTongaCrest" loading="lazy" decoding="async">')
 
+# ---------- speed: no layout shift when the hero carousel boots ----------
+# The JS fills the product label under the carousel; ship the first product's text so the foot doesn't grow when it does.
+for _m in re.finditer(r'\{id:"([^"]+)",name:"([^"]+)"[^}]*?price:([\d.]+)[^}]*?team:"(\w+)"[^}]*\}',s[s.find('const PRODUCTS=['):]):
+    if 'noHero' not in _m.group(0): break
+_tn={"pmn":"PMN+","samoa":"Toa Samoa"}.get(_m.group(4),"Mate Ma&#39;a Tonga")
+rep('<span class="eyebrow" id="hlTeam"></span>',f'<span class="eyebrow" id="hlTeam">{_tn}</span>')
+rep('<h2 id="hlName"></h2>',f'<h2 id="hlName">{_m.group(2).replace(chr(39),"&#39;")}</h2>')
+rep('<strong id="hlPrice"></strong>',f'<strong id="hlPrice">${float(_m.group(3)):.2f}</strong>')
+# the plinth and arrows are positioned by script: keep them invisible until it has measured the stage
+rep('plinth.style.top=base+"px";','plinth.style.top=base+"px";hero.classList.add("hm");')
+rep('.hero-foot .dots{grid-area:dots}','.hero-foot .dots{grid-area:dots}#hero:not(.hm) .plinth,#hero:not(.hm) .arc-btn{visibility:hidden}')
+
 # ---------- crawlable product + collection links (real <a href>, app still opens in place) ----------
 m=re.search(r'\nconst SEO=\{.*?\n',s); assert m
 s=s[:m.end()]+'const pmnURL=id=>SEO.products[id]?"/shop/"+SEO.products[id].slug:"/shop";\nconst pmnNav=(a,fn)=>{a.addEventListener("click",e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.button)return;e.preventDefault();fn()})};\n'+s[m.end():]

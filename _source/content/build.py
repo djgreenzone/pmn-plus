@@ -971,20 +971,6 @@ def main():
     # posts
     for p in posts:
         out.append(write(f"stories/{p['slug']}/index.html", post_page(p, idx)))
-    # Unpublished in Studio -> remove the stale static page (static files beat the live rewrite).
-    # Only article pages are touched (hubs/authors/tags are not Article JSON-LD), and only when
-    # the fetch clearly returned the full set.
-    if len(posts) >= 50:
-        live = {p["slug"] for p in posts}
-        sdir = os.path.join(ROOT, "stories")
-        for name in os.listdir(sdir):
-            idxf = os.path.join(sdir, name, "index.html")
-            if name in live or not os.path.isfile(idxf):
-                continue
-            head = open(idxf, encoding="utf-8").read()
-            if re.search(r'"@type":\s*"(News)?Article"', head):
-                shutil.rmtree(os.path.join(sdir, name))
-                print("removed unpublished story:", name)
     # stories.json — team-tagged stories for the shop team pages' "Read" carousel
     newest_posts = sorted(posts, key=lambda q: q.get("published_at") or "", reverse=True)
     stories_feed = []

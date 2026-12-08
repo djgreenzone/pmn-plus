@@ -10,7 +10,7 @@ for(const [u,rs] of Object.entries(by)){
   const A=best.audits, it=k=>(A[k]&&A[k].details&&A[k].details.items)||[];
   const out={url:u,score,runs:rs.map(r=>Math.round(r.categories.performance.score*100)),
     FCP:Math.round(a('first-contentful-paint')),LCP:Math.round(a('largest-contentful-paint')),TBT:Math.round(a('total-blocking-time')),CLS:+a('cumulative-layout-shift').toFixed(3),SI:Math.round(a('speed-index')),
-    lcpEl:(it('largest-contentful-paint-element')[0]?.items?.[0]?.node?.snippet||'').slice(0,160),
+    lcpEl:(it('largest-contentful-paint-element')[0]?.items?.[0]?.node?.snippet||'').slice(0,400),
     lcpPhases:(it('largest-contentful-paint-element')[1]?.items||[]).map(p=>`${p.phase}:${Math.round(p.timing)}`).join(' '),
     renderBlocking:it('render-blocking-resources').map(i=>`${i.url.replace(/^https?:\/\/[^/]+/,'')} ${Math.round(i.wastedMs)}ms`),
     unusedJS:it('unused-javascript').slice(0,6).map(i=>`${i.url.slice(0,90)} ${Math.round(i.wastedBytes/1024)}KB/${Math.round(i.totalBytes/1024)}KB`),
@@ -18,6 +18,7 @@ for(const [u,rs] of Object.entries(by)){
     thirdParty:it('third-party-summary').slice(0,6).map(i=>`${(i.entity&&i.entity.text)||i.entity} block ${Math.round(i.blockingTime)}ms ${Math.round(i.transferSize/1024)}KB`),
     weight:Math.round(A['total-byte-weight'].numericValue/1024)+'KB',
     bigItems:it('total-byte-weight').slice(0,6).map(i=>`${i.url.slice(0,90)} ${Math.round(i.totalBytes/1024)}KB`),
+    shifts:it('layout-shifts').slice(0,5).map(i=>`${(i.node&&i.node.snippet||'').slice(0,140)} ${(+i.score).toFixed(3)}`),
     longTasks:it('long-tasks').slice(0,5).map(i=>`${i.url.slice(0,70)} ${Math.round(i.duration)}ms`),
   };
   console.log('LH '+JSON.stringify(out));

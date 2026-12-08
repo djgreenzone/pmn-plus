@@ -61,6 +61,7 @@ rep('<img src="brand/mate-maa-tonga-rugby-league-crest.webp" alt="" id="hTongaCr
 # fetches it while parsing, CSS places it roughly where the carousel will, and the carousel adopts the same <img>.
 # Its pre-script box is deliberately big (scaled down to look right): Chrome measures the largest paint by layout box,
 # so it must out-size every carousel item's box or a side product loading later becomes a later 'largest paint'.
+# The glow matters too: Chrome counts the drop-shadow's spread, and the carousel gives every product that glow.
 rep('const items=PRODUCTS.map((p,i)=>{const im=new Image();im.className="item";',
     'const items=PRODUCTS.map((p,i)=>{const im=(i===0&&document.getElementById("heroLcp"))||new Image();im.className="item";')
 rep('if(i<3){im.fetchPriority="high"}else{im.loading="eager"}','if(i===0){im.fetchPriority="high"}')
@@ -76,7 +77,7 @@ assert _k is not None,'no hero photo for '+_hid
 HEROLCP=(f'<img class="item" id="heroLcp" src="hires/{_hid}/{_hi[_k]}.webp" fetchpriority="high" decoding="async" draggable="false" '
          f'alt="{_h.group(2).replace(chr(39),"&#39;")} in {_h.group(3).lower()}, front view">')
 rep('<div class="plinth" id="plinth"></div>','<div class="plinth" id="plinth"></div>\n      '+HEROLCP)
-rep('.hero-foot .dots{grid-area:dots}','.hero-foot .dots{grid-area:dots}#heroLcp{width:96vw;height:auto;transform:translate(calc(50vw - 50%),0) scale(.84)}@media (min-width:900px){#heroLcp{width:46vw;transform:translate(calc(50vw - 50%),0) scale(.74)}}')
+rep('.hero-foot .dots{grid-area:dots}','.hero-foot .dots{grid-area:dots}#heroLcp{width:96vw;height:auto;transform:translate(calc(50vw - 50%),0) scale(.84);filter:drop-shadow(0 0 30px rgba(255,255,255,.2)) drop-shadow(0 0 70px rgba(255,255,255,.12))}@media (min-width:900px){#heroLcp{width:46vw;transform:translate(calc(50vw - 50%),0) scale(.74)}}')
 
 # ---------- speed: no layout shift when the hero carousel boots ----------
 # The JS fills the product label under the carousel; ship the first product's text so the foot doesn't grow when it does.
@@ -85,6 +86,8 @@ for _m in re.finditer(r'\{id:"([^"]+)",name:"([^"]+)"[^}]*?price:([\d.]+)[^}]*?t
 _tn={"pmn":"PMN+","samoa":"Toa Samoa"}.get(_m.group(4),"Mate Ma&#39;a Tonga")
 rep('<span class="eyebrow" id="hlTeam"></span>',f'<span class="eyebrow" id="hlTeam">{_tn}</span>')
 rep('<h2 id="hlName"></h2>',f'<h2 id="hlName">{_m.group(2).replace(chr(39),"&#39;")}</h2>')
+_nh=sum(1 for _x in re.finditer(r'\{id:"[^"]+"[^}]*\}',_ps[:_ps.find('];')]) if 'noHero' not in _x.group(0))
+rep('>01 / 09<',f'>01 / {_nh:02d}<')
 rep('<strong id="hlPrice"></strong>',f'<strong id="hlPrice">${float(_m.group(3)):.2f}</strong>')
 # the plinth and arrows are positioned by script: keep them invisible until it has measured the stage
 rep('plinth.style.top=base+"px";','plinth.style.top=base+"px";hero.classList.add("hm");')

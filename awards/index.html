@@ -141,7 +141,9 @@ a{color:inherit}
 .bar{height:6px;background:var(--field);border-radius:4px;margin-top:7px;overflow:hidden}
 .bar i{display:block;height:100%;background:var(--ink);width:0;transition:width .5s}
 .votes{font-size:12px;color:var(--dim);margin-top:5px}
-.bempty{color:var(--dim);border:1px dashed var(--line);border-radius:18px;padding:30px;text-align:center}
+.bempty{color:var(--soft);border:1px dashed var(--line);border-radius:18px;padding:38px 24px;text-align:center;font-family:var(--display);font-size:26px;letter-spacing:.04em;line-height:1.15;text-transform:uppercase}
+.bempty img{display:block;height:64px;width:auto;margin:0 auto 16px}
+.bempty span{display:block;color:var(--dim)}
 .voteform{border:1px solid var(--line);border-radius:14px;padding:14px;margin:0 0 10px;background:#000}
 .voteform .vmsg{font-size:13px;color:var(--soft);margin-bottom:10px}
 .voteform .row{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center}
@@ -217,7 +219,7 @@ a{color:inherit}
     <img class="hlogo" src="/shop/brand/pmn-plus-logo-white.svg" alt="PMN+" width="78" height="84">
     <p class="eyebrow">The community's best picks</p>
     <h1 id="h1">People's Choice Awards</h1>
-    <p class="sub">Nominate your artist for the PMN+ People's Choice Award, then rally your aiga to vote.</p>
+    <p class="sub">Nominate your artist for the PMN+ People's Choice Award.</p>
     <div class="count" id="count"></div>
     <div id="phaseBadge" class="eyebrow"></div>
     <div style="margin-top:22px"><button class="pill" type="button" onclick="pcaScroll('cats')">Nominate now</button>
@@ -476,7 +478,7 @@ a{color:inherit}
     var host=$('boardBody');var phase=phaseNow();
     getJSON('/api/awards?action=board&category='+boardCat).then(function(d){
       var rows=(d&&d.rows)||[];host.innerHTML='';
-      if(!rows.length){host.innerHTML='<div class="bempty">Nominations are rolling in — verified picks show up here. Check back soon.</div>';return;}
+      if(!rows.length){host.innerHTML='<div class="bempty"><img src="/shop/brand/pmn-plus-logo-white.svg" alt="PMN+" width="60" height="64">Nominations are rolling in.<span>Check back soon.</span></div>';return;}
       var max=Math.max.apply(null,rows.map(function(e){return e.votes||0;}))||1;
       rows.forEach(function(e){
         var row=document.createElement('div');row.className='entry';

@@ -67,17 +67,19 @@ a{color:inherit}
 .sectop{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:18px}
 .sechead{font-size:34px;margin:0 0 4px}
 
-.hero{position:relative;overflow:hidden;padding:64px 0 48px;text-align:center}
+.hero{position:relative;overflow:hidden;min-height:82vh;display:flex;align-items:center;padding:110px 0 150px;text-align:center}
 .hero .bgv{position:absolute;inset:0;z-index:0}
 .hero .bgv img,.hero .bgv video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.5}
-.hero .veil{position:absolute;inset:0;z-index:1;background:rgba(0,0,0,.5)}
-.hero .wrap{position:relative;z-index:2}
+.hero .veil{position:absolute;inset:0;z-index:1;background:linear-gradient(to top,#000 0,rgba(0,0,0,.92) 12%,rgba(0,0,0,0) 58%),rgba(0,0,0,.45)}
+.hero .wrap{position:relative;z-index:2;width:100%}
+.hero .hlogo{display:block;height:84px;width:auto;margin:0 auto 20px}
 .hero h1{font-size:72px;margin:6px 0 10px}
 .hero .sub{color:var(--soft);max-width:540px;margin:0 auto 24px}
-.count{display:flex;gap:18px;justify-content:center;margin:8px 0 22px}
+.count{display:flex;gap:14px;justify-content:center;margin:8px 0 22px}
+.count>div{min-width:92px;padding:16px 14px 12px;border-radius:20px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);-webkit-backdrop-filter:blur(16px) saturate(140%);backdrop-filter:blur(16px) saturate(140%);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 10px 34px rgba(0,0,0,.4)}
 .count .n{font-family:var(--display);font-size:40px}
 .count .l{font-size:11px;letter-spacing:.14em;color:var(--dim);text-transform:uppercase}
-@media(max-width:560px){.hero h1{font-size:48px}}
+@media(max-width:560px){.hero h1{font-size:48px}.hero{min-height:72vh;padding:90px 0 120px}.hero .hlogo{height:64px}.count{gap:8px}.count>div{min-width:68px;padding:12px 8px 9px;border-radius:16px}.count .n{font-size:30px}}
 
 .cats{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:40px 0 10px}
 .cat{border:1px solid rgba(255,255,255,.08);border-radius:26px;padding:26px;background:var(--card);display:flex;flex-direction:column;box-shadow:0 0 30px rgba(255,255,255,.07);transition:transform .25s ease,box-shadow .25s ease}
@@ -212,6 +214,7 @@ a{color:inherit}
   </div>
   <div class="veil"></div>
   <div class="wrap">
+    <img class="hlogo" src="/shop/brand/pmn-plus-logo-white.svg" alt="PMN+" width="78" height="84">
     <p class="eyebrow">The community's best picks</p>
     <h1 id="h1">People's Choice Awards</h1>
     <p class="sub">Nominate your artist for the PMN+ People's Choice Award, then rally your aiga to vote.</p>

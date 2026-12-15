@@ -259,7 +259,7 @@ a{color:inherit}
         <p class="vhint" id="vhint">Start typing — we'll find it to confirm it's real.</p>
         <div class="vlist" id="vlist"></div>
         <div id="s2err" class="err hidden">Add a title to continue.</div>
-        <div class="nav2"><button class="pill ghost" type="button" onclick="go(1)">Back</button><button class="pill" type="button" onclick="useTyped()">Use what I typed</button></div>
+        <div class="nav2"><button class="pill ghost" type="button" onclick="go(1)">Back</button><button class="pill" type="button" onclick="useTyped()">Nominate this one</button></div>
       </div>
 
       <div class="step hidden" id="s3">
@@ -410,7 +410,7 @@ a{color:inherit}
   $('f-title').addEventListener('input',function(){nom.match=null;verifySoon();});
   function verifySoon(){clearTimeout(vTimer);vTimer=setTimeout(runVerify,450);}
   function runVerify(){
-    var artist=val('f-artist'),title=val('f-title');
+    var artist=val('f-artist'),title=val('f-title').replace(/[\u201c\u201d"]/g,'').trim();
     if(!artist||title.length<2){$('vlist').innerHTML='';return;}
     $('vhint').textContent='Finding it…';
     getJSON('/api/awards?action=verify&category='+nom.cat+'&artist='+encodeURIComponent(artist)+'&title='+encodeURIComponent(title))
@@ -419,7 +419,7 @@ a{color:inherit}
   }
   function renderMatches(m){
     var L=$('vlist');L.innerHTML='';
-    if(!m.length){$('vhint').textContent="No match yet — keep typing, or tap “Use what I typed”.";return;}
+    if(!m.length){$('vhint').textContent="Not showing up? No problem. Tap “Nominate this one” and our team will verify it.";return;}
     $('vhint').textContent='Tap your pick to confirm it:';
     m.slice(0,5).forEach(function(x){
       var b=document.createElement('button');b.type='button';b.className='vrow';

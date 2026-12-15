@@ -64,7 +64,7 @@ const norm = (artist, title) => (artist + '|' + title).toLowerCase().normalize('
   .replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9|]+/g, ' ').replace(/\s+/g, ' ').trim();
 
 // iTunes Search API — free, no key. Returns real release date, cover art and an Apple Music link.
-async function verify(category, artist, title) {
+async function appleVerify(category, artist, title) {
   const term = encodeURIComponent((artist + ' ' + title).trim());
   const entity = category === 'video' ? 'musicVideo' : 'song';
   const url = `https://itunes.apple.com/search?term=${term}&entity=${entity}&media=music&limit=6`;
@@ -84,6 +84,48 @@ async function verify(category, artist, title) {
 
 const nn = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s*[(\[].*?[)\]]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
 const artistLike = (a, b) => { a = nn(a); b = nn(b); return !!a && !!b && (a.includes(b) || b.includes(a)); };
+
+const decodeEnt = (s) => String(s || '').replace(/&amp;/g, '&').replace(/&#39;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>');
+const ytId = (s) => { const m = String(s || '').match(/(?:youtu\.be\/|[?&]v=|\/shorts\/|\/embed\/)([A-Za-z0-9_-]{11})/); return m ? m[1] : null; };
+const ytArtist = (c) => decodeEnt(c).replace(/\s*-\s*Topic$/i, '').replace(/VEVO$/i, '').trim();
+function ytClean(raw, artist) {
+  let t = decodeEnt(raw).replace(/[(\[][^)\]]*(official|music video|video|lyric|audio|visuali[sz]er|4k|hd)[^)\]]*[)\]]/gi, '').replace(/\s+/g, ' ').trim();
+  const i = t.indexOf(' - ');
+  if (i > 0 && artistLike(t.slice(0, i), artist)) t = t.slice(i + 3).trim();
+  return t || decodeEnt(raw);
+}
+
+async function ytVerify(artist, title) {
+  const key = process.env.YOUTUBE_API_KEY;
+  if (!key) return [];
+  const id = ytId(title);
+  const url = id
+    ? `https://www.googleapis.com/youtube/v3/videos?part=snippet&id=${id}&key=${key}`
+    : `https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&maxResults=6&q=${encodeURIComponent((artist + ' ' + title).trim())}&key=${key}`;
+  const r = await fetch(url, { headers: { accept: 'application/json' } });
+  if (!r.ok) { console.warn('awards: youtube', r.status); return []; }
+  const j = await r.json().catch(() => ({ items: [] }));
+  return (j.items || []).map((x) => {
+    const vid = typeof x.id === 'string' ? x.id : (x.id && x.id.videoId);
+    const s = x.snippet || {};
+    const th = s.thumbnails || {};
+    const year = String(s.publishedAt || '').slice(0, 4);
+    return {
+      artist: ytArtist(s.channelTitle), title: ytClean(s.title, artist), year,
+      artwork: (th.medium || th.high || th.default || {}).url || '',
+      url: vid ? `https://www.youtube.com/watch?v=${vid}` : '',
+      eligible: year === '2026',
+    };
+  }).filter((x) => x.title && x.url);
+}
+
+async function verify(category, artist, title) {
+  if (category === 'video' && process.env.YOUTUBE_API_KEY) {
+    const yt = await ytVerify(artist, title);
+    if (yt.length) return yt;
+  }
+  return appleVerify(category, artist, title);
+}
 
 function ipHash(req) {
   const ip = String(req.headers['x-forwarded-for'] || req.socket?.remoteAddress || '').split(',')[0].trim();
@@ -107,14 +149,14 @@ async function doNominate(req, res, b) {
   const tooOld = (y) => send(res, 400, { error: 'That release is from ' + y + '. The People\u2019s Choice is 2026 releases only.', field: 'title' });
   if (year && year !== 2026) return tooOld(year);
   try {
-    const hits = (await verify(category, artist, title)).filter((x) => nn(x.title) === nn(title) && artistLike(x.artist, artist));
+    const hits = (category !== 'song' ? [] : await appleVerify(category, artist, title)).filter((x) => nn(x.title) === nn(title) && artistLike(x.artist, artist));
     if (hits.length && !hits.some((x) => x.eligible)) return tooOld(hits[0].year);
   } catch (e) { console.warn('awards nominate: year check', e.message); }
 
   // Always 'pending' — a person reviews every entry before it hits the board.
   const out = await rpc('pca_nominate_cast', {
     p_category: category, p_artist: artist, p_title: title, p_norm: norm(artist, title),
-    p_release_year: year, p_source: sourceUrl ? 'itunes' : 'manual', p_source_url: sourceUrl,
+    p_release_year: year, p_source: sourceUrl ? (/youtu/i.test(sourceUrl) ? 'youtube' : 'itunes') : 'manual', p_source_url: sourceUrl,
     p_artwork_url: artworkUrl, p_status: 'pending',
   });
 
@@ -196,7 +238,7 @@ module.exports = async (req, res) => {
       if (action === 'verify') {
         const category = String(q.category || 'song');
         const matches = await verify(CATS[category] ? category : 'song', String(q.artist || ''), String(q.title || ''));
-        return send(res, 200, { matches }, 'public, max-age=0, s-maxage=60');
+        return send(res, 200, { matches }, category === 'video' ? 'public, max-age=0, s-maxage=21600, stale-while-revalidate=3600' : 'public, max-age=0, s-maxage=60');
       }
       return send(res, 400, { error: 'Unknown action' });
     }

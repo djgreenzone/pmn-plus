@@ -301,16 +301,6 @@ a{color:inherit}
   </div>
 </section>
 
-<section id="articles">
-  <div class="wrap" style="padding:20px 0 30px">
-    <div class="sectop">
-      <div><div class="eyebrow">From PMN+</div><h2 class="sechead">Latest stories</h2></div>
-      <div class="carnav"><button class="arrowbtn" type="button" onclick="car('artCar',-1)" aria-label="Previous story">&#8249;</button><button class="arrowbtn" type="button" onclick="car('artCar',1)" aria-label="Next story">&#8250;</button></div>
-    </div>
-    <div class="car" id="artCar" tabindex="0" aria-label="Latest stories"></div>
-  </div>
-</section>
-
 <section id="shop">
   <div class="shopw" style="padding:42px 0 48px">
     <div class="wrap">
@@ -350,6 +340,16 @@ a{color:inherit}
         </div>
       </div>
     </div>
+  </div>
+</section>
+
+<section id="articles">
+  <div class="wrap" style="padding:20px 0 30px">
+    <div class="sectop">
+      <div><div class="eyebrow">From PMN+</div><h2 class="sechead">Latest stories</h2></div>
+      <div class="carnav"><button class="arrowbtn" type="button" onclick="car('artCar',-1)" aria-label="Previous story">&#8249;</button><button class="arrowbtn" type="button" onclick="car('artCar',1)" aria-label="Next story">&#8250;</button></div>
+    </div>
+    <div class="car" id="artCar" tabindex="0" aria-label="Latest stories"></div>
   </div>
 </section>
 
@@ -523,9 +523,9 @@ a{color:inherit}
     {tag:'Screen',t:'Five Pacific films to watch this festival season',d:'Dec 8, 2026',h:'/stories'},
     {tag:'Community',t:'Inside the youth choirs keeping the harmonies alive',d:'Dec 6, 2026',h:'/stories'}
   ];
-  function renderArticles(){var h=$('artCar');
+  function renderArticles(){var h=$('artCar');h.innerHTML='';
     articles.forEach(function(a){var c=document.createElement('a');c.className='acard';c.href=a.h;
-      c.innerHTML='<div class="img"><span class="tag">'+a.tag+'</span></div><div class="body"><h3>'+a.t+'</h3><div class="date">'+a.d+'</div></div>';
+      c.innerHTML='<div class="img"'+(a.img?' style="background-image:url(\''+a.img+'\')"':'')+'><span class="tag">'+a.tag+'</span></div><div class="body"><h3>'+a.t+'</h3><div class="date">'+a.d+'</div></div>';
       h.appendChild(c);});
     var all=document.createElement('a');all.className='acard seeall';all.href='/stories';
     all.innerHTML='<div class="nm">See all stories</div><span class="pill ghost sm">Browse stories</span>';
@@ -584,7 +584,19 @@ a{color:inherit}
 
   // ---- init ----
   var yr=$('yr');if(yr)yr.textContent=new Date().getFullYear();
-  renderArticles();tick();setInterval(tick,1000);setCat('song');
+  renderArticles();
+  (function(){
+    function esc(x){return String(x).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+    fetch('/assets/content/stories.json').then(function(r){return r.json();}).then(function(list){
+      list=list.filter(function(x){return x.s&&x.t&&x.h;}).sort(function(a,b){return b.d<a.d?-1:1;}).slice(0,5);
+      if(!list.length)return;
+      articles=list.map(function(x){return {tag:esc(x.c||'Story'),t:esc(String(x.t).trim()),
+        d:new Date(x.d).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}),
+        h:'/stories/'+encodeURIComponent(x.s),img:encodeURI(x.h)};});
+      renderArticles();
+    }).catch(function(){});
+  })();
+  tick();setInterval(tick,1000);setCat('song');
 })();
 </script>
 </body>

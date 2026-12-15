@@ -82,6 +82,9 @@ async function verify(category, artist, title) {
   }).filter((x) => x.title && x.artist);
 }
 
+const nn = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s*[(\[].*?[)\]]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+const artistLike = (a, b) => { a = nn(a); b = nn(b); return !!a && !!b && (a.includes(b) || b.includes(a)); };
+
 function ipHash(req) {
   const ip = String(req.headers['x-forwarded-for'] || req.socket?.remoteAddress || '').split(',')[0].trim();
   return ip ? hash('ip|' + ip) : null;
@@ -100,6 +103,13 @@ async function doNominate(req, res, b) {
   const year = /^(19|20)\d{2}$/.test(String(b.release_year)) ? parseInt(b.release_year, 10) : null;
   const sourceUrl = /^https?:\/\//i.test(String(b.source_url)) ? str(b.source_url, 400) : null;
   const artworkUrl = /^https?:\/\//i.test(String(b.artwork_url)) ? str(b.artwork_url, 400) : null;
+
+  const tooOld = (y) => send(res, 400, { error: 'That release is from ' + y + '. The People\u2019s Choice is 2026 releases only.', field: 'title' });
+  if (year && year !== 2026) return tooOld(year);
+  try {
+    const hits = (await verify(category, artist, title)).filter((x) => nn(x.title) === nn(title) && artistLike(x.artist, artist));
+    if (hits.length && !hits.some((x) => x.eligible)) return tooOld(hits[0].year);
+  } catch (e) { console.warn('awards nominate: year check', e.message); }
 
   // Always 'pending' — a person reviews every entry before it hits the board.
   const out = await rpc('pca_nominate_cast', {

@@ -32,7 +32,13 @@ input,select{background:#000;border:1px solid var(--line);border-radius:10px;col
 .row .a{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:.02em}
 .row .t{color:#cfcfd3;font-size:14px}
 .row .meta{font-size:12px;color:var(--dim);margin-top:3px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-.row .meta a{color:#9ec5ff}
+.lbtn{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border:1px solid var(--line);border-radius:999px;color:#fff;text-decoration:none;font-family:'Bebas Neue',sans-serif;font-size:14px;letter-spacing:.04em;line-height:1.2;transition:background .15s,border-color .15s}
+.lbtn:hover{background:rgba(255,255,255,.08);border-color:#3a3a3d}
+.lbtn svg{width:12px;height:12px}
+.seg{display:inline-flex;gap:2px;padding:3px;border:1px solid var(--line);border-radius:999px;margin:0 0 16px}
+.seg button{background:transparent;border:0;color:var(--dim);border-radius:999px;padding:5px 14px;cursor:pointer;font-family:'Bebas Neue',sans-serif;font-size:15px;letter-spacing:.05em}
+.seg button.on{background:#2a2b31;color:#fff}
+.seg button i{font-style:normal;opacity:.55;margin-left:5px}
 .yr{padding:2px 8px;border-radius:999px;font-size:11px;font-family:'Bebas Neue',sans-serif;letter-spacing:.05em}
 .yr.ok{background:rgba(61,220,132,.16);color:var(--ok)}
 .yr.no{background:rgba(200,16,46,.16);color:#ff7a7a}
@@ -63,12 +69,18 @@ input,select{background:#000;border:1px solid var(--line);border-radius:10px;col
       <button data-f="all" onclick="setFilter('all')">All</button>
       <button class="btn ghost" style="margin-left:auto" onclick="load()">Refresh</button>
     </div>
+    <div class="seg" id="seg">
+      <button data-c="all" class="on" onclick="setCat('all')">All <i></i></button>
+      <button data-c="song" onclick="setCat('song')">Song <i></i></button>
+      <button data-c="video" onclick="setCat('video')">Music Video <i></i></button>
+    </div>
     <div id="list"></div>
   </div>
 </div>
 
 <script>
-var TOKEN='', rows=[], filter='pending';
+var TOKEN='', rows=[], filter='pending', cat='all';
+var EXT='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>';
 var $=function(id){return document.getElementById(id);};
 function saveToken(){TOKEN=$('token').value.trim();if(!TOKEN){$('gateMsg').textContent='Enter the token.';return;}
   try{sessionStorage.setItem('pca_admin',TOKEN);}catch(e){}load();}
@@ -81,9 +93,12 @@ function load(){
   }).catch(function(){$('gateMsg').textContent='Network error.';});
 }
 function setFilter(f){filter=f;Array.prototype.forEach.call(document.querySelectorAll('.tabs button[data-f]'),function(b){b.classList.toggle('on',b.getAttribute('data-f')===f);});render();}
+function setCat(c){cat=c;render();}
 function CAT(c){return c==='video'?'Music Video of the Year':'Song of the Year';}
 function render(){
-  var L=$('list');var list=rows.filter(function(r){return filter==='all'||r.status===filter;});
+  var L=$('list');var byStatus=rows.filter(function(r){return filter==='all'||r.status===filter;});
+  ['all','song','video'].forEach(function(c){var n=byStatus.filter(function(r){return c==='all'||r.category===c;}).length;var b=document.querySelector('#seg button[data-c="'+c+'"]');if(b){b.querySelector('i').textContent=n;b.classList.toggle('on',cat===c);}});
+  var list=byStatus.filter(function(r){return cat==='all'||r.category===cat;});
   if(!list.length){L.innerHTML='<div class="empty">Nothing here yet.</div>';return;}
   L.innerHTML='';
   list.forEach(function(r){
@@ -91,7 +106,7 @@ function render(){
     var elig=String(r.release_year)==='2026';
     var art=r.artwork_url?'<img src="'+r.artwork_url+'" alt="">':'<div class="ph">'+(r.artist||'?').slice(0,2).toUpperCase()+'</div>';
     var yr=r.release_year?'<span class="yr '+(elig?'ok':'no')+'">'+r.release_year+'</span>':'<span class="yr no">no date</span>';
-    var link=r.source_url?'<a href="'+r.source_url+'" target="_blank" rel="noopener">Listen ↗</a>':'<span style="color:#ff9">no link — check manually</span>';
+    var link=r.source_url?'<a class="lbtn" href="'+r.source_url+'" target="_blank" rel="noopener">Listen '+EXT+'</a>':'<span style="color:#ff9">no link — check manually</span>';
     var acts = r.status==='pending'
       ? '<button class="btn ok">Approve</button><button class="btn no">Reject</button>'
       : '<span class="st">'+r.status+'</span>'+(r.status==='rejected'?'<button class="btn ghost">Approve</button>':'<button class="btn no">Remove</button>');

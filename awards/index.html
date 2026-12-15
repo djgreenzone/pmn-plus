@@ -116,9 +116,12 @@ a{color:inherit}
 .vbadge{font-size:12px;font-family:var(--display);letter-spacing:.08em;padding:3px 9px;border-radius:999px;flex:0 0 auto}
 .vbadge.ok{background:rgba(61,220,132,.16);color:var(--ok)}
 .vbadge.no{background:transparent;color:var(--dim)}
+.vrow.off{opacity:.42;cursor:not-allowed}
+.vrow.off:hover{background-color:transparent}
 .vhint{font-size:12px;color:var(--dim);margin:0 0 10px}
 .done{text-align:center;padding:14px 0}
-.done .kicker{color:var(--ink);letter-spacing:.2em;margin-bottom:16px}
+.done .kicker{color:var(--ok);letter-spacing:.2em;margin-bottom:16px}
+.done .dlogo{display:block;height:64px;width:auto;margin:0 auto 18px}
 .done .dlabel{color:var(--dim);margin-bottom:8px}
 .done .dart{width:120px;height:120px;border-radius:16px;object-fit:cover;margin:0 auto 16px;display:block;background:var(--field)}
 .done .dhero{font-family:var(--display);font-size:52px;line-height:.95;margin:0}
@@ -276,6 +279,7 @@ a{color:inherit}
       </div>
 
       <div class="step hidden done" id="s4">
+        <img class="dlogo" src="/shop/brand/pmn-plus-logo-white.svg" alt="PMN+" width="60" height="64">
         <div class="kicker eyebrow" id="doneKicker">You're in, fam</div>
         <div class="dlabel eyebrow" id="doneLabel">Your Song of the Year pick</div>
         <img class="dart hidden" id="doneArt" alt="">
@@ -410,7 +414,7 @@ a{color:inherit}
     ['d1','d2','d3'].forEach(function(id,i){$(id).classList.toggle('on',i<n);});};
   window.validate1=function(){var ok=val('f-artist');$('s1err').classList.toggle('hidden',!!ok);if(ok){go(2);verifySoon();}};
 
-  var vTimer=null;
+  var vTimer=null,lastMatches=[];
   $('f-title').addEventListener('input',function(){nom.match=null;verifySoon();});
   function verifySoon(){clearTimeout(vTimer);vTimer=setTimeout(runVerify,450);}
   function runVerify(){
@@ -422,9 +426,9 @@ a{color:inherit}
       .catch(function(){$('vlist').innerHTML='';$('vhint').textContent='';});
   }
   function renderMatches(m){
-    var L=$('vlist');L.innerHTML='';
+    var L=$('vlist');L.innerHTML='';lastMatches=m;
     if(!m.length){$('vhint').textContent="Not showing up? No problem. Tap “Nominate this one” and our team will verify it.";return;}
-    $('vhint').textContent='Tap your pick to confirm it:';
+    $('vhint').textContent=m.some(function(x){return x.eligible;})?'Tap your pick to confirm it:':'Those are older releases. The People\u2019s Choice is 2026 releases only.';
     m.slice(0,5).forEach(function(x){
       var b=document.createElement('button');b.type='button';b.className='vrow';
       b.innerHTML=(x.artwork?'<img src="'+x.artwork+'" alt="">':'<span class="thumb"></span>')
@@ -432,7 +436,7 @@ a{color:inherit}
         +'<span class="vbadge '+(x.eligible?'ok">\u2713 2026':'no">'+(x.year?x.year+' \u00b7 not eligible':'\u2014'))+'</span>';
       b.querySelector('.vn').textContent=x.title;
       b.querySelector('.va').textContent=x.artist;
-      b.onclick=function(){pickMatch(x,b);};
+      if(x.eligible){b.onclick=function(){pickMatch(x,b);};}else{b.disabled=true;b.className+=' off';b.setAttribute('aria-disabled','true');}
       L.appendChild(b);
     });
   }
@@ -443,7 +447,14 @@ a{color:inherit}
     $('f-artist').value=x.artist;$('f-title').value=x.title;
     go(3);
   }
-  window.useTyped=function(){var ok=val('f-title');$('s2err').classList.toggle('hidden',!!ok);if(ok){nom.match=null;go(3);}};
+  function nn(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s*[\(\[].*?[\)\]]/g,'').replace(/[^a-z0-9]+/g,' ').trim();}
+  function blockedByYear(){var t=nn(val('f-title')),ar=nn(val('f-artist'));
+    var close=lastMatches.filter(function(x){var xa=nn(x.artist);return nn(x.title)===t&&(xa.indexOf(ar)>-1||ar.indexOf(xa)>-1);});
+    return close.length>0&&!close.some(function(x){return x.eligible;});}
+  window.useTyped=function(){var e=$('s2err');
+    if(!val('f-title')){e.textContent='Add a title to continue.';e.classList.remove('hidden');return;}
+    if(blockedByYear()){e.textContent='That release is from before 2026. The People\u2019s Choice is 2026 releases only.';e.classList.remove('hidden');return;}
+    e.classList.add('hidden');nom.match=null;go(3);};
   window.submitNom=function(){
     var email=val('f-email');var ok=/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(email);
     $('s3err').classList.toggle('hidden',ok);if(!ok)return;

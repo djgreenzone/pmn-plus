@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PCA Verify Queue — PMN+ Admin</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" type="image/png" href="/assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0b10;--ink:#fff;--dim:#8A8A8E;--line:#242426;--card:#15161a;--ok:#3DDC84;--red:#C8102E}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:'Instrument Sans',system-ui,sans-serif;line-height:1.5}
+.wrap{max-width:900px;margin:0 auto;padding:24px 18px 80px}
+h1{font-family:'Bebas Neue',sans-serif;font-weight:400;letter-spacing:.03em;font-size:34px;margin-bottom:4px}
+.sub{color:var(--dim);font-size:14px;margin-bottom:22px}
+input,select{background:#000;border:1px solid var(--line);border-radius:10px;color:#fff;padding:11px 13px;font:inherit}
+.btn{border:none;border-radius:999px;padding:9px 16px;font-family:'Bebas Neue',sans-serif;font-size:15px;letter-spacing:.04em;cursor:pointer;background:#fff;color:#000}
+.btn.ghost{background:transparent;color:#fff;border:1px solid var(--line)}
+.btn.ok{background:var(--ok);color:#042}
+.btn.no{background:transparent;color:#ff8a8a;border:1px solid rgba(200,16,46,.5)}
+.gate{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:20px}
+.tabs{display:flex;gap:8px;margin:0 0 16px;flex-wrap:wrap}
+.tabs button{background:transparent;border:1px solid var(--line);color:var(--dim);border-radius:999px;padding:7px 14px;cursor:pointer;font:inherit}
+.tabs button.on{background:#fff;color:#000;border-color:#fff}
+.row{display:flex;gap:14px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px;background:var(--card)}
+.row img{width:60px;height:60px;border-radius:10px;object-fit:cover;background:#000;flex:0 0 auto}
+.row .ph{width:60px;height:60px;border-radius:10px;background:#000;display:grid;place-items:center;color:var(--dim);font-family:'Bebas Neue',sans-serif;flex:0 0 auto}
+.row .m{flex:1;min-width:0}
+.row .a{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:.02em}
+.row .t{color:#cfcfd3;font-size:14px}
+.row .meta{font-size:12px;color:var(--dim);margin-top:3px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row .meta a{color:#9ec5ff}
+.yr{padding:2px 8px;border-radius:999px;font-size:11px;font-family:'Bebas Neue',sans-serif;letter-spacing:.05em}
+.yr.ok{background:rgba(61,220,132,.16);color:var(--ok)}
+.yr.no{background:rgba(200,16,46,.16);color:#ff7a7a}
+.pill-cat{font-size:11px;color:var(--dim);text-transform:uppercase;letter-spacing:.12em}
+.acts{display:flex;gap:8px;flex:0 0 auto}
+.st{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+.empty{color:var(--dim);text-align:center;padding:40px;border:1px dashed var(--line);border-radius:14px}
+.msg{font-size:13px;color:var(--dim);margin-top:10px}
+@media(max-width:600px){.row{flex-wrap:wrap}.acts{width:100%}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>People's Choice — Verify Queue</h1>
+  <p class="sub">Approve real 2026 releases → they go live on the board. Reject spam, duplicates or ineligible entries.</p>
+
+  <div class="gate">
+    <input id="token" type="password" placeholder="Admin token" style="min-width:240px">
+    <button class="btn" onclick="saveToken()">Load queue</button>
+    <span class="msg" id="gateMsg"></span>
+  </div>
+
+  <div id="panel" style="display:none">
+    <div class="tabs">
+      <button data-f="pending" class="on" onclick="setFilter('pending')">Pending</button>
+      <button data-f="verified" onclick="setFilter('verified')">Approved</button>
+      <button data-f="rejected" onclick="setFilter('rejected')">Rejected</button>
+      <button data-f="all" onclick="setFilter('all')">All</button>
+      <button class="btn ghost" style="margin-left:auto" onclick="load()">Refresh</button>
+    </div>
+    <div id="list"></div>
+  </div>
+</div>
+
+<script>
+var TOKEN='', rows=[], filter='pending';
+var $=function(id){return document.getElementById(id);};
+function saveToken(){TOKEN=$('token').value.trim();if(!TOKEN){$('gateMsg').textContent='Enter the token.';return;}
+  try{sessionStorage.setItem('pca_admin',TOKEN);}catch(e){}load();}
+function api(body){return fetch('/api/awards',{method:'POST',headers:{'content-type':'application/json','x-pca-admin':TOKEN},body:JSON.stringify(body)}).then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j};});});}
+function load(){
+  $('gateMsg').textContent='Loading…';
+  api({action:'queue'}).then(function(res){
+    if(!res.ok){$('gateMsg').textContent=(res.j&&res.j.error)||'Not authorized.';$('panel').style.display='none';return;}
+    $('gateMsg').textContent='';$('panel').style.display='';rows=res.j.rows||[];render();
+  }).catch(function(){$('gateMsg').textContent='Network error.';});
+}
+function setFilter(f){filter=f;Array.prototype.forEach.call(document.querySelectorAll('.tabs button[data-f]'),function(b){b.classList.toggle('on',b.getAttribute('data-f')===f);});render();}
+function CAT(c){return c==='video'?'Music Video of the Year':'Song of the Year';}
+function render(){
+  var L=$('list');var list=rows.filter(function(r){return filter==='all'||r.status===filter;});
+  if(!list.length){L.innerHTML='<div class="empty">Nothing here yet.</div>';return;}
+  L.innerHTML='';
+  list.forEach(function(r){
+    var el=document.createElement('div');el.className='row';
+    var elig=String(r.release_year)==='2026';
+    var art=r.artwork_url?'<img src="'+r.artwork_url+'" alt="">':'<div class="ph">'+(r.artist||'?').slice(0,2).toUpperCase()+'</div>';
+    var yr=r.release_year?'<span class="yr '+(elig?'ok':'no')+'">'+r.release_year+'</span>':'<span class="yr no">no date</span>';
+    var link=r.source_url?'<a href="'+r.source_url+'" target="_blank" rel="noopener">Listen ↗</a>':'<span style="color:#ff9">no link — check manually</span>';
+    var acts = r.status==='pending'
+      ? '<button class="btn ok">Approve</button><button class="btn no">Reject</button>'
+      : '<span class="st">'+r.status+'</span>'+(r.status==='rejected'?'<button class="btn ghost">Approve</button>':'<button class="btn no">Remove</button>');
+    el.innerHTML=art+'<div class="m"><div class="pill-cat">'+CAT(r.category)+'</div><div class="a"></div><div class="t"></div>'
+      +'<div class="meta">'+yr+' · '+(r.nominations_count||1)+' nominated · '+link+'</div></div><div class="acts">'+acts+'</div>';
+    el.querySelector('.a').textContent=r.artist;
+    el.querySelector('.t').textContent=r.title;
+    var okb=el.querySelector('.btn.ok'),nob=el.querySelector('.btn.no'),gh=el.querySelector('.btn.ghost');
+    if(okb)okb.onclick=function(){setStatus(r.id,'approve');};
+    if(gh)gh.onclick=function(){setStatus(r.id,'approve');};
+    if(nob)nob.onclick=function(){setStatus(r.id,'reject');};
+    L.appendChild(el);
+  });
+}
+function setStatus(id,action){
+  api({action:action,id:id}).then(function(res){
+    if(!res.ok){alert((res.j&&res.j.error)||'Failed');return;}
+    var r=rows.filter(function(x){return x.id===id;})[0];
+    if(r)r.status=action==='approve'?'verified':'rejected';
+    render();
+  });
+}
+(function(){try{var t=sessionStorage.getItem('pca_admin');if(t){$('token').value=t;TOKEN=t;load();}}catch(e){}})();
+</script>
+</body>
+</html>

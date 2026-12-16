@@ -122,9 +122,21 @@ async function ytVerify(artist, title) {
 async function verify(category, artist, title) {
   if (category === 'video' && process.env.YOUTUBE_API_KEY) {
     const yt = await ytVerify(artist, title);
-    if (yt.length) return yt;
+    if (yt.length) return dedupe(yt);
   }
-  return appleVerify(category, artist, title);
+  return dedupe(await appleVerify(category, artist, title));
+}
+
+const stripFeat = (s) => String(s || '').replace(/\s*[(\[]\s*(feat\.?|ft\.?|featuring|with)\s[^)\]]*[)\]]/gi, '').replace(/\s+(feat\.?|ft\.?|featuring)\s.*$/i, '').trim();
+
+function dedupe(list) {
+  const seen = new Map();
+  for (const x of list) {
+    const k = nn(stripFeat(x.title)) + '|' + nn(stripFeat(x.artist));
+    const cur = seen.get(k);
+    if (!cur || (!cur.eligible && x.eligible)) seen.set(k, x);
+  }
+  return [...seen.values()];
 }
 
 function ipHash(req) {
@@ -155,7 +167,7 @@ async function doNominate(req, res, b) {
 
   // Always 'pending' — a person reviews every entry before it hits the board.
   const out = await rpc('pca_nominate_cast', {
-    p_category: category, p_artist: artist, p_title: title, p_norm: norm(artist, title),
+    p_category: category, p_artist: artist, p_title: title, p_norm: norm(stripFeat(artist), stripFeat(title)),
     p_release_year: year, p_source: sourceUrl ? (/youtu/i.test(sourceUrl) ? 'youtube' : 'itunes') : 'manual', p_source_url: sourceUrl,
     p_artwork_url: artworkUrl, p_status: 'pending',
   });

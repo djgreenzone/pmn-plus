@@ -1,0 +1,277 @@
+// /api/awards — PMN+ People's Choice Awards (page: /awards).
+//
+// GET  /api/awards?action=board&category=song|video
+//        -> [{id, artist, title, artwork_url, source_url, votes}]  (verified entries only, live counts)
+// GET  /api/awards?action=verify&category=song|video&artist=..&title=..
+//        -> {matches:[{artist,title,year,artwork,url,eligible}]}   (iTunes Search, no key needed)
+// POST {action:"nominate", category, artist, title, email, release_year?, source_url?, artwork_url?, voter}
+//        -> {status:"ok"|"exists", id}      (always stored as 'pending' — the team approves before it shows)
+// POST {action:"vote", category, nomination_id, email, voter}
+//        -> {status:"ok"|"already"|"invalid"}
+// Admin (header x-pca-admin: PCA_ADMIN_TOKEN):
+// POST {action:"queue"}                      -> {rows:[...]}   all nominations, newest first
+// POST {action:"approve"|"reject", id}       -> {status:"ok"}
+//
+// Emails are captured straight into Klaviyo (newsletter list, custom source "People's Choice Award") with an
+// event ("PCA Nomination"/"PCA Vote") carrying the category + nominee, so flows/segments can target voters and
+// the "voting is live" email can deep-link each person to the song they backed. In Supabase, the email is stored
+// only as a salted hash (the address lives in Klaviyo); dedupe + one-vote-per-email are enforced in SQL functions.
+// Env (already in Vercel): SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY. Optional: KLAVIYO_LIST_ID (default Sggasa),
+// PCA_ADMIN_TOKEN (required for the admin actions / the verify queue).
+const crypto = require('crypto');
+
+const KLAVIYO_COMPANY_ID = 'T9JJzp';
+const KLAVIYO_REVISION = '2026-07-15';
+const CATS = { song: 'Song of the Year', video: 'Music Video of the Year' };
+const PAGE = '/awards';
+
+function send(res, status, body, cache) {
+  res.statusCode = status;
+  res.setHeader('Content-Type', 'application/json; charset=utf-8');
+  res.setHeader('Cache-Control', cache || 'no-store');
+  res.end(JSON.stringify(body));
+}
+
+function supa() {
+  const url = (process.env.SUPABASE_URL || '').replace(/\/+$/, '');
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!url || !key) throw Object.assign(new Error('Supabase env missing'), { code: 'config' });
+  return { url, h: { apikey: key, Authorization: `Bearer ${key}` } };
+}
+
+async function rpc(fn, args) {
+  const s = supa();
+  const r = await fetch(`${s.url}/rest/v1/rpc/${fn}`, {
+    method: 'POST', headers: { ...s.h, 'Content-Type': 'application/json' }, body: JSON.stringify(args),
+  });
+  if (!r.ok) throw Object.assign(new Error(`rpc ${fn} ${r.status}: ${(await r.text()).slice(0, 200)}`), { code: 'db' });
+  return r.json();
+}
+
+async function klaviyo(path, body) {
+  const r = await fetch(`https://a.klaviyo.com/client/${path}/?company_id=${KLAVIYO_COMPANY_ID}`, {
+    method: 'POST', headers: { 'content-type': 'application/json', revision: KLAVIYO_REVISION }, body: JSON.stringify(body),
+  });
+  if (!r.ok) throw new Error(`klaviyo ${path} ${r.status} ${(await r.text()).slice(0, 200)}`);
+}
+
+const salt = () => (process.env.SUPABASE_SERVICE_ROLE_KEY || 'pmn').slice(-16);
+const hash = (v) => crypto.createHash('sha256').update(salt() + '|' + v).digest('hex').slice(0, 40);
+const str = (v, n = 200) => (typeof v === 'string' ? v.trim().slice(0, n) : '');
+const emailOk = (e) => /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(e);
+// Dedupe key: lowercase, strip accents + punctuation, collapse spaces.
+const norm = (artist, title) => (artist + '|' + title).toLowerCase().normalize('NFD')
+  .replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9|]+/g, ' ').replace(/\s+/g, ' ').trim();
+
+// iTunes Search API — free, no key. Returns real release date, cover art and an Apple Music link.
+async function appleVerify(category, artist, title) {
+  const term = encodeURIComponent((artist + ' ' + title).trim());
+  const entity = category === 'video' ? 'musicVideo' : 'song';
+  const url = `https://itunes.apple.com/search?term=${term}&entity=${entity}&media=music&limit=6`;
+  const r = await fetch(url, { headers: { accept: 'application/json' } });
+  if (!r.ok) return [];
+  const j = await r.json().catch(() => ({ results: [] }));
+  return (j.results || []).map((x) => {
+    const year = String(x.releaseDate || '').slice(0, 4);
+    return {
+      artist: x.artistName || '', title: x.trackName || x.collectionName || '', year,
+      artwork: String(x.artworkUrl100 || '').replace('100x100bb', '600x600bb'),
+      url: x.trackViewUrl || x.collectionViewUrl || '',
+      eligible: year === '2026',
+    };
+  }).filter((x) => x.title && x.artist);
+}
+
+const nn = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s*[(\[].*?[)\]]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+const artistLike = (a, b) => { a = nn(a); b = nn(b); return !!a && !!b && (a.includes(b) || b.includes(a)); };
+
+const decodeEnt = (s) => String(s || '').replace(/&amp;/g, '&').replace(/&#39;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>');
+const ytId = (s) => { const m = String(s || '').match(/(?:youtu\.be\/|[?&]v=|\/shorts\/|\/embed\/)([A-Za-z0-9_-]{11})/); return m ? m[1] : null; };
+const ytArtist = (c) => decodeEnt(c).replace(/\s*-\s*Topic$/i, '').replace(/VEVO$/i, '').trim();
+function ytClean(raw, artist) {
+  let t = decodeEnt(raw).replace(/[(\[][^)\]]*(official|music video|video|lyric|audio|visuali[sz]er|4k|hd)[^)\]]*[)\]]/gi, '').replace(/\s+/g, ' ').trim();
+  const i = t.indexOf(' - ');
+  if (i > 0 && artistLike(t.slice(0, i), artist)) t = t.slice(i + 3).trim();
+  return t || decodeEnt(raw);
+}
+
+async function ytVerify(artist, title) {
+  const key = process.env.YOUTUBE_API_KEY;
+  if (!key) return [];
+  const id = ytId(title);
+  const url = id
+    ? `https://www.googleapis.com/youtube/v3/videos?part=snippet&id=${id}&key=${key}`
+    : `https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&maxResults=6&q=${encodeURIComponent((artist + ' ' + title).trim())}&key=${key}`;
+  const r = await fetch(url, { headers: { accept: 'application/json' } });
+  if (!r.ok) { console.warn('awards: youtube', r.status); return []; }
+  const j = await r.json().catch(() => ({ items: [] }));
+  return (j.items || []).map((x) => {
+    const vid = typeof x.id === 'string' ? x.id : (x.id && x.id.videoId);
+    const s = x.snippet || {};
+    const th = s.thumbnails || {};
+    const year = String(s.publishedAt || '').slice(0, 4);
+    return {
+      artist: ytArtist(s.channelTitle), title: ytClean(s.title, artist), year,
+      artwork: (th.medium || th.high || th.default || {}).url || '',
+      url: vid ? `https://www.youtube.com/watch?v=${vid}` : '',
+      eligible: year === '2026',
+    };
+  }).filter((x) => x.title && x.url);
+}
+
+async function verify(category, artist, title) {
+  if (category === 'video' && process.env.YOUTUBE_API_KEY) {
+    const yt = await ytVerify(artist, title);
+    if (yt.length) return dedupe(yt);
+  }
+  return dedupe(await appleVerify(category, artist, title));
+}
+
+const stripFeat = (s) => String(s || '').replace(/\s*[(\[]\s*(feat\.?|ft\.?|featuring|with)\s[^)\]]*[)\]]/gi, '').replace(/\s+(feat\.?|ft\.?|featuring)\s.*$/i, '').trim();
+
+function dedupe(list) {
+  const seen = new Map();
+  for (const x of list) {
+    const k = nn(stripFeat(x.title)) + '|' + nn(stripFeat(x.artist));
+    const cur = seen.get(k);
+    if (!cur || (!cur.eligible && x.eligible)) seen.set(k, x);
+  }
+  return [...seen.values()];
+}
+
+function ipHash(req) {
+  const ip = String(req.headers['x-forwarded-for'] || req.socket?.remoteAddress || '').split(',')[0].trim();
+  return ip ? hash('ip|' + ip) : null;
+}
+const isAdmin = (req) => !!process.env.PCA_ADMIN_TOKEN && req.headers['x-pca-admin'] === process.env.PCA_ADMIN_TOKEN;
+
+async function doNominate(req, res, b) {
+  const category = str(b.category, 10);
+  const artist = str(b.artist, 120), title = str(b.title, 160);
+  const email = str(b.email, 200).toLowerCase();
+  if (!CATS[category]) return send(res, 400, { error: 'Pick a category.' });
+  if (!artist) return send(res, 400, { error: 'Add the artist.', field: 'artist' });
+  if (!title) return send(res, 400, { error: 'Add the title.', field: 'title' });
+  if (!emailOk(email)) return send(res, 400, { error: 'Check your email address.', field: 'email' });
+
+  const year = /^(19|20)\d{2}$/.test(String(b.release_year)) ? parseInt(b.release_year, 10) : null;
+  const sourceUrl = /^https?:\/\//i.test(String(b.source_url)) ? str(b.source_url, 400) : null;
+  const artworkUrl = /^https?:\/\//i.test(String(b.artwork_url)) ? str(b.artwork_url, 400) : null;
+
+  const tooOld = (y) => send(res, 400, { error: 'That release is from ' + y + '. The People\u2019s Choice is 2026 releases only.', field: 'title' });
+  if (year && year !== 2026) return tooOld(year);
+  try {
+    const hits = (category !== 'song' ? [] : await appleVerify(category, artist, title)).filter((x) => nn(x.title) === nn(title) && artistLike(x.artist, artist));
+    if (hits.length && !hits.some((x) => x.eligible)) return tooOld(hits[0].year);
+  } catch (e) { console.warn('awards nominate: year check', e.message); }
+
+  // Always 'pending' — a person reviews every entry before it hits the board.
+  const out = await rpc('pca_nominate_cast', {
+    p_category: category, p_artist: artist, p_title: title, p_norm: norm(stripFeat(artist), stripFeat(title)),
+    p_release_year: year, p_source: sourceUrl ? (/youtu/i.test(sourceUrl) ? 'youtube' : 'itunes') : 'manual', p_source_url: sourceUrl,
+    p_artwork_url: artworkUrl, p_status: 'pending',
+  });
+
+  // Capture the nominator into Klaviyo (list + event). Best-effort; never blocks the response.
+  klaviyoCapture(email, 'PCA Nomination', { Category: CATS[category], Nominee: `${artist} — ${title}` })
+    .catch((e) => console.warn('awards nominate: klaviyo', e.message));
+
+  send(res, 200, { status: out.status, id: out.id });
+}
+
+async function doVote(req, res, b) {
+  const category = str(b.category, 10);
+  const id = str(b.nomination_id, 60);
+  const email = str(b.email, 200).toLowerCase();
+  const voter = str(b.voter, 64);
+  if (!CATS[category]) return send(res, 400, { error: 'Pick a category.' });
+  if (!/^[0-9a-f-]{32,40}$/i.test(id)) return send(res, 400, { error: 'Reload the page and try again.' });
+  if (!emailOk(email)) return send(res, 400, { error: 'Check your email address.', field: 'email' });
+
+  const out = await rpc('pca_vote_cast', {
+    p_category: category, p_nomination_id: id, p_email_hash: hash('email|' + email), p_voter: voter || null, p_ip: ipHash(req),
+  });
+
+  if (out.status === 'ok') {
+    klaviyoCapture(email, 'PCA Vote', { Category: CATS[category], Nomination: id })
+      .catch((e) => console.warn('awards vote: klaviyo', e.message));
+  }
+  send(res, 200, out);
+}
+
+// Subscribe to the newsletter list + record an event on the profile (so flows/segments can target).
+async function klaviyoCapture(email, metric, props) {
+  const list = process.env.KLAVIYO_LIST_ID || 'Sggasa';
+  const profile = { data: { type: 'profile', attributes: { email,
+    subscriptions: { email: { marketing: { consent: 'SUBSCRIBED' } } } } } };
+  await Promise.allSettled([
+    klaviyo('subscriptions', { data: { type: 'subscription', attributes: {
+      custom_source: 'People\'s Choice Award',
+      profile: { data: { type: 'profile', attributes: { email,
+        subscriptions: { email: { marketing: { consent: 'SUBSCRIBED' } } } } } },
+    }, relationships: { list: { data: { type: 'list', id: list } } } } }),
+    klaviyo('events', { data: { type: 'event', attributes: {
+      properties: { ...props, Page: PAGE },
+      metric: { data: { type: 'metric', attributes: { name: metric } } },
+      profile,
+    } } }),
+  ]).then((r) => r.forEach((x) => x.status === 'rejected' && console.warn('awards: capture', x.reason && x.reason.message)));
+}
+
+async function adminQueue(res) {
+  const s = supa();
+  const r = await fetch(`${s.url}/rest/v1/pca_nominations?select=*&order=created_at.desc&limit=1000`, { headers: s.h });
+  if (!r.ok) throw Object.assign(new Error('queue ' + r.status), { code: 'db' });
+  send(res, 200, { rows: await r.json() });
+}
+
+async function adminSet(res, id, status) {
+  if (!/^[0-9a-f-]{32,40}$/i.test(id)) return send(res, 400, { error: 'Bad id' });
+  const s = supa();
+  const r = await fetch(`${s.url}/rest/v1/pca_nominations?id=eq.${encodeURIComponent(id)}`, {
+    method: 'PATCH', headers: { ...s.h, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+    body: JSON.stringify({ status, updated_at: new Date().toISOString() }),
+  });
+  if (!r.ok) throw Object.assign(new Error('set ' + r.status), { code: 'db' });
+  send(res, 200, { status: 'ok' });
+}
+
+module.exports = async (req, res) => {
+  try {
+    if (req.method === 'GET') {
+      const q = req.query || {};
+      const action = String(q.action || '');
+      if (action === 'board') {
+        const category = String(q.category || '');
+        if (!CATS[category]) return send(res, 400, { error: 'Unknown category' });
+        const rows = await rpc('pca_board', { p_category: category });
+        return send(res, 200, { rows }, 'public, max-age=0, s-maxage=5');
+      }
+      if (action === 'verify') {
+        const category = String(q.category || 'song');
+        const matches = await verify(CATS[category] ? category : 'song', String(q.artist || ''), String(q.title || ''));
+        return send(res, 200, { matches }, category === 'video' ? 'public, max-age=0, s-maxage=21600, stale-while-revalidate=3600' : 'public, max-age=0, s-maxage=60');
+      }
+      return send(res, 400, { error: 'Unknown action' });
+    }
+    if (req.method !== 'POST') return send(res, 405, { error: 'GET or POST only' });
+
+    let b = req.body;
+    if (typeof b === 'string') b = JSON.parse(b || '{}');
+    b = b || {};
+    const action = String(b.action || '');
+
+    if (action === 'nominate') return await doNominate(req, res, b);
+    if (action === 'vote') return await doVote(req, res, b);
+
+    if (['queue', 'approve', 'reject'].includes(action)) {
+      if (!isAdmin(req)) return send(res, 401, { error: 'Not authorized' });
+      if (action === 'queue') return await adminQueue(res);
+      return await adminSet(res, str(b.id, 60), action === 'approve' ? 'verified' : 'rejected');
+    }
+    send(res, 400, { error: 'Unknown action' });
+  } catch (e) {
+    console.error('awards', e.code || '', e.message);
+    send(res, 500, { error: 'The awards are busy right now. Try again in a minute.', code: e.code || 'server' });
+  }
+};

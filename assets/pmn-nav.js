@@ -17,7 +17,7 @@ const ic={
   bag:'<svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>',
   home:'<svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>',
   play:'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.5v5l4.5-2.5z"/></svg>'};
-const LINKS=[["Shop","/shop"],["Stories","/stories"],["Charts","/charts",[["Top 10 Music","/charts"],["Top 10 Videos","/top-10-music-videos"]]],["Cover Stories","/digital-magazine"],["Music","/stories/music"],["Sports","/stories/sports"],["Culture","/stories/culture"],["Events","/stories/tag/holo-holo"],["Watch","https://www.youtube.com/@polynesianmusicnetwork"]];
+const LINKS=[["Shop","/shop"],["Stories","/stories"],["Charts","/charts",[["People’s Choice Awards","/awards"],["Top 10 Music","/charts"],["Top 10 Videos","/top-10-music-videos"]]],["Cover Stories","/digital-magazine"],["Music","/stories/music"],["Sports","/stories/sports"],["Culture","/stories/culture"],["Events","/stories/tag/holo-holo"],["Watch","https://www.youtube.com/@polynesianmusicnetwork"]];
 const onShop=()=>/^\/shop(\/|$)/.test(location.pathname);
 let data=null,loading=null;
 const load=()=>data?Promise.resolve(data):loading||(loading=fetch("/shop/search.json").then(r=>r.json()).then(j=>data=j).catch(()=>data=[]));

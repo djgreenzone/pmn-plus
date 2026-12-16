@@ -49,7 +49,8 @@ def _content_dd(label,all_href,all_label,items):
             +('<a class="pn-dd-all" href="/polynesian-music" role="menuitem">Polynesian music guide →</a><a class="pn-dd-all" href="/island-reggae" role="menuitem">Island reggae guide →</a><a class="pn-dd-all" href="/tongan-music" role="menuitem">Tongan music guide →</a><a class="pn-dd-all" href="/artists" role="menuitem">Artist Hub →</a>' if label=="Music" else '')
             +('<a class="pn-dd-all" href="/rugby-league" role="menuitem">Pasifika rugby league guide →</a>' if label=="Sports" else '')
             +f'<div class="pn-dd-tiles" data-dd="{label.lower()}"></div></div></div></div>')
-CHARTS_TILES=[("Top 10 Pasifika Songs This Week","Weekly chart","/charts","/assets/nav/charts-top10-music.jpg","PMN+ Hot 10: the week\u2019s top 10 Pasifika songs"),
+CHARTS_TILES=[("People’s Choice Awards 2026","Vote now","/awards","/assets/nav/charts-awards-2026.jpg","PMN+ People’s Choice Awards 2026: nominate and vote for Song and Music Video of the Year"),
+              ("Top 10 Pasifika Songs This Week","Weekly chart","/charts","/assets/nav/charts-top10-music.jpg","PMN+ Hot 10: the week\u2019s top 10 Pasifika songs"),
               ("Top 10 Pasifika Music Videos","Music videos","/top-10-music-videos","/assets/nav/charts-top10-videos.jpg","PMN+ Top 10 Music Videos")]
 def _charts_dd():
     """Charts dropdown: two static graphic tiles (same tile markup/CSS as the Music/Sports/Culture/Events dropdowns)."""

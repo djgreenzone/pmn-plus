@@ -72,7 +72,10 @@ a{color:inherit}
 .pill.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
 .pill.sm{padding:9px 16px;font-size:15px}
 .pill:disabled{opacity:.35;cursor:not-allowed}
-.pca input{width:100%;background:var(--field);border:1px solid var(--line);border-radius:14px;color:var(--ink);padding:15px 16px;font:inherit}
+.pca input{width:100%;background:#fff;border:1px solid rgba(255,255,255,.3);border-radius:14px;color:#0a0a0a;padding:15px 16px;font:inherit}
+.pca input::placeholder{color:#8a8a8e}
+#s2lead{display:none}
+.cat-logo{height:40px;width:auto;display:block;margin:0 0 18px}
 .pca input:focus{outline:none;border-color:#555}
 .pca .hidden{display:none}
 .sectop{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:18px}
@@ -267,8 +270,8 @@ a{color:inherit}
 <section id="cats">
   <div class="wrap">
     <div class="cats">
-      <div class="cat"><div class="eyebrow">Category 01</div><h3>Song of the Year</h3><p>The track that owned 2026.</p><div><button class="pill" type="button" onclick="startWizard('song')">Nominate a song</button></div></div>
-      <div class="cat"><div class="eyebrow">Category 02</div><h3>Music Video of the Year</h3><p>The visual that stopped the scroll.</p><div><button class="pill" type="button" onclick="startWizard('video')">Nominate a video</button></div></div>
+      <div class="cat"><img class="cat-logo" src="/shop/brand/pmn-plus-logo-white.svg" alt="PMN+" width="38" height="40"><div class="eyebrow">Category 01</div><h3>Song of the Year</h3><p>The track that owned 2026.</p><div><button class="pill" type="button" onclick="startWizard('song')">Nominate a song</button></div></div>
+      <div class="cat"><img class="cat-logo" src="/shop/brand/pmn-plus-logo-white.svg" alt="PMN+" width="38" height="40"><div class="eyebrow">Category 02</div><h3>Music Video of the Year</h3><p>The visual that stopped the scroll.</p><div><button class="pill" type="button" onclick="startWizard('video')">Nominate a video</button></div></div>
     </div>
   </div>
 </section>
@@ -280,7 +283,7 @@ a{color:inherit}
       <div class="dots"><span id="d1" class="on"></span><span id="d2"></span><span id="d3"></span></div>
 
       <div class="step" id="s1">
-        <h2>Who are you backing?</h2>
+        <h2>Who you got?</h2>
         <p class="lead">The artist you're nominating.</p>
         <div class="field"><label>Artist</label><input id="f-artist" placeholder="Artist name" autocomplete="off"></div>
         <div id="s1err" class="err hidden">Add an artist to continue.</div>
@@ -442,8 +445,8 @@ a{color:inherit}
   window.startWizard=function(cat,noScroll){nom={cat:cat,match:null};var video=cat==='video';
     $('enterCard').classList.remove('hidden');
     $('curCat').textContent=CATS[cat];
-    $('s2h').textContent=video?'The video':'The song';
-    $('s2lead').textContent=video?'Which music video?':'Which song?';
+    $('s2h').textContent=video?'Video Nomination':'Song Nomination';
+    $('s2lead').textContent='';
     $('lbl-title').textContent=video?'Music video title':'Song title';
     $('f-title').placeholder=video?'Video title or YouTube link':'Title';
     $('vhint').textContent=video?'Type the title and we\u2019ll find it on YouTube, or paste the video link.':'Start typing \u2014 we\u2019ll find it to confirm it\u2019s real.';

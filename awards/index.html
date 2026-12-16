@@ -187,12 +187,12 @@ a{color:inherit}
 
 .car{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 0 8px;scrollbar-width:none}
 .car::-webkit-scrollbar{display:none}
-.acard{scroll-snap-align:start;flex:0 0 260px;min-width:0;border:1px solid var(--line);border-radius:26px;overflow:hidden;background:var(--card);text-decoration:none}
-.acard .img{height:150px;background:var(--field);background-size:cover;background-position:center;display:flex;align-items:flex-end;padding:12px}
-.acard .img .tag{font-family:var(--display);letter-spacing:.1em;font-size:12px;background:#1e4fa0;color:#fff;padding:3px 9px;border-radius:999px}
+.acard{scroll-snap-align:start;flex:0 0 280px;min-width:0;border:1px solid var(--line);border-radius:26px;overflow:hidden;background:var(--card);text-decoration:none}
+.acard .img{height:180px;background:var(--field);background-size:cover;background-position:center;display:flex;align-items:flex-end;padding:12px}
+.acard .img .tag{font-family:var(--display);letter-spacing:.1em;font-size:12px;background:#fff;color:#000;padding:3px 10px;border-radius:999px}
 .acard .body{padding:16px}
-.acard h3{font-size:19px;margin:0 0 8px;line-height:1.15;font-family:var(--font);font-weight:500}
-.acard .date{color:var(--dim);font-size:12px}
+.acard h3{font-size:23px;margin:0 0 8px;line-height:1.04;letter-spacing:.01em;font-family:var(--display);font-weight:400}
+.acard .date{color:var(--dim);font-size:12px;text-transform:uppercase;letter-spacing:.08em}
 .acard.seeall{display:flex;flex:0 0 200px;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:20px}
 .acard.seeall .nm{font-family:var(--display);font-size:26px;color:#0a0a0a}
 .acard.seeall{background:#fff;border-color:#fff;color:#0a0a0a}
@@ -586,9 +586,7 @@ a{color:inherit}
     articles.forEach(function(a){var c=document.createElement('a');c.className='acard';c.href=a.h;
       c.innerHTML='<div class="img"'+(a.img?' style="background-image:url(\''+a.img+'\')"':'')+'><span class="tag">'+a.tag+'</span></div><div class="body"><h3>'+a.t+'</h3><div class="date">'+a.d+'</div></div>';
       h.appendChild(c);});
-    var all=document.createElement('a');all.className='acard seeall';all.href='/stories';
-    all.innerHTML='<div class="nm">See all stories</div><span class="pill ghost sm">Browse stories</span>';
-    h.appendChild(all);}
+  }
   window.car=function(id,dir){var el=$(id);el.scrollBy({left:dir*(el.clientWidth*.8),behavior:'smooth'});};
   $('artCar').addEventListener('keydown',function(e){if(e.key==='ArrowRight'){car('artCar',1);e.preventDefault();}if(e.key==='ArrowLeft'){car('artCar',-1);e.preventDefault();}});
 

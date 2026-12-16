@@ -172,6 +172,17 @@ async function doNominate(req, res, b) {
     p_artwork_url: artworkUrl, p_status: 'pending',
   });
 
+  // Store the submitter's email on this nomination so the team can see who sent it (first submitter wins — only sets when still null).
+  if (out && out.id && email) {
+    try {
+      const s = supa();
+      await fetch(`${s.url}/rest/v1/pca_nominations?id=eq.${encodeURIComponent(out.id)}&email=is.null`, {
+        method: 'PATCH', headers: { ...s.h, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+        body: JSON.stringify({ email }),
+      });
+    } catch (e) { console.warn('awards nominate: email store', e.message); }
+  }
+
   // Capture the nominator into Klaviyo (list + event). Best-effort; never blocks the response.
   klaviyoCapture(email, 'PCA Nomination', { Category: CATS[category], Nominee: `${artist} — ${title}` })
     .catch((e) => console.warn('awards nominate: klaviyo', e.message));

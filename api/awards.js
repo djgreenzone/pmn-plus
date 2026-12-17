@@ -185,7 +185,8 @@ async function doNominate(req, res, b) {
 
   // Capture the nominator into Klaviyo (list + event). Best-effort; never blocks the response.
   await Promise.race([
-    klaviyoCapture(email, 'PCA Nomination', { Category: CATS[category], Nominee: `${artist} — ${title}` })
+    klaviyoCapture(email, 'PCA Nomination', { Category: CATS[category], Nominee: `${artist} — ${title}`,
+      Artwork: /^https:\/\/[^/]*(mzstatic\.com|ytimg\.com)\//i.test(artworkUrl || '') ? artworkUrl : '' })
       .catch((e) => console.warn('awards nominate: klaviyo', e.message)),
     new Promise((r) => setTimeout(r, 4000)),
   ]);

@@ -2,10 +2,7 @@
 <rss version="2.0"><channel>
 <title>PMN+ Stories</title><link>https://www.polynesianmusicnetwork.com/stories</link>
 <description>Pacific music, sport and culture from PMN+.</description><language>en-us</language>
-<item><title>test</title><link>https://www.polynesianmusicnetwork.com/stories/pmn-awards-nominations-2026</link>
-<guid isPermaLink="true">https://www.polynesianmusicnetwork.com/stories/pmn-awards-nominations-2026</guid><pubDate>Thu, 17 Dec 2026 00:00:00 +0000</pubDate>
-<description>Want your favourite Pasifika artist to win? Learn how to enter PMN+ Awards nominations for Song or Music Video of the Year before voting opens December 20.</description>
-</item><item><title>PMN+ Launches Inaugural People’s Choice Awards. Here’s How to Nominate Your Favorites. </title><link>https://www.polynesianmusicnetwork.com/stories/pmn-peoples-choice-awards</link>
+<item><title>PMN+ Launches Inaugural People’s Choice Awards. Here’s How to Nominate Your Favorites. </title><link>https://www.polynesianmusicnetwork.com/stories/pmn-peoples-choice-awards</link>
 <guid isPermaLink="true">https://www.polynesianmusicnetwork.com/stories/pmn-peoples-choice-awards</guid><pubDate>Thu, 17 Dec 2026 00:00:00 +0000</pubDate>
 <description>Nominate your favorite Pasifika song and music video of 2026 for the PMN+ People’s Choice Awards! </description>
 <enclosure url="https://yftkewrumhfugcuvxmpl.supabase.co/storage/v1/object/public/media/pmn-peoples-choice-awards-hero-k81h8o-2000x1125.webp" type="image/jpeg"/></item><item><title>2026 POLYNESIAN COLLEGE FOOTBALL PLAYER OF THE YEAR NOAH FIFITA DELIVERS A MESSAGE BEYOND FOOTBALL</title><link>https://www.polynesianmusicnetwork.com/stories/noah-fifita-acceptance-speech</link>
@@ -152,5 +149,8 @@
 <enclosure url="https://zacfssfjlmixnqhjuoed.supabase.co/storage/v1/object/public/media/stories/october-2025/maile-soul-lifting-pasifika-voices-hero.jpg" type="image/jpeg"/></item><item><title>Tongan Jams: K&#x27;Nova&#x27;s First Tongan Track</title><link>https://www.polynesianmusicnetwork.com/stories/knova-tongan-jams-baby-joe</link>
 <guid isPermaLink="true">https://www.polynesianmusicnetwork.com/stories/knova-tongan-jams-baby-joe</guid><pubDate>Wed, 01 Oct 2025 00:00:00 +0000</pubDate>
 <description>K&#x27;Nova drops “Tongan Jams,” his first Tongan-language track, featuring Baby Joe — a nostalgic, mixtape-era single lighting up Pasifika TikTok.</description>
-<enclosure url="https://zacfssfjlmixnqhjuoed.supabase.co/storage/v1/object/public/media/stories/october-2025/knova-tongan-jams-baby-joe-hero.jpg" type="image/jpeg"/></item>
+<enclosure url="https://zacfssfjlmixnqhjuoed.supabase.co/storage/v1/object/public/media/stories/october-2025/knova-tongan-jams-baby-joe-hero.jpg" type="image/jpeg"/></item><item><title>Tuli Tuipulotu Breaks Out in Chargers&#x27; Narrow Loss to Giants</title><link>https://www.polynesianmusicnetwork.com/stories/tuli-tuipulotu-breakout-chargers-giants</link>
+<guid isPermaLink="true">https://www.polynesianmusicnetwork.com/stories/tuli-tuipulotu-breakout-chargers-giants</guid><pubDate>Wed, 01 Oct 2025 00:00:00 +0000</pubDate>
+<description>Chargers linebacker Tuli Tuipulotu recorded 10 tackles and 4 sacks against the Giants — a breakout game for the young Tongan pass rusher.</description>
+<enclosure url="https://zacfssfjlmixnqhjuoed.supabase.co/storage/v1/object/public/media/stories/october-2025/tuli-tuipulotu-breakout-chargers-giants-hero.jpg" type="image/jpeg"/></item>
 </channel></rss>

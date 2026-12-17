@@ -219,8 +219,7 @@ async function doVote(req, res, b) {
 // Subscribe to the newsletter list + record an event on the profile (so flows/segments can target).
 async function klaviyoCapture(email, metric, props) {
   const list = process.env.KLAVIYO_LIST_ID || 'Sggasa';
-  const profile = { data: { type: 'profile', attributes: { email,
-    subscriptions: { email: { marketing: { consent: 'SUBSCRIBED' } } } } } };
+  const profile = { data: { type: 'profile', attributes: { email } } };
   await Promise.allSettled([
     klaviyo('subscriptions', { data: { type: 'subscription', attributes: {
       custom_source: 'People\'s Choice Award',

@@ -126,6 +126,7 @@ u.append(f"  <url><loc>{D}/rlwc-playlists</loc><lastmod>{lastmod('rlwc-playlists
 u.append(f"  <url><loc>{D}/charts</loc><lastmod>{lastmod('charts/index.html','assets/content/music-chart.json')}</lastmod><image:image><image:loc>{D}/assets/pmn-plus-og-music-culture-tradition-sports.jpg</image:loc></image:image></url>")
 u.append(f"  <url><loc>{D}/top-10-music-videos</loc><lastmod>{lastmod('top-10-music-videos/index.html','assets/content/music-videos.json')}</lastmod><image:image><image:loc>{D}/assets/pmn-plus-og-music-culture-tradition-sports.jpg</image:loc></image:image></url>")
 u.append(f"  <url><loc>{D}/awards</loc><lastmod>{lastmod('awards/index.html')}</lastmod><image:image><image:loc>{D}/assets/pmn-plus-awards-og.jpg</image:loc></image:image></url>")
+u.append(f"  <url><loc>{D}/awards/terms</loc><lastmod>{lastmod('awards/terms/index.html')}</lastmod></url>")
 u.append(f"  <url><loc>{D}/polynesian-music</loc><lastmod>{lastmod('polynesian-music/index.html')}</lastmod></url>")
 u.append(f"  <url><loc>{D}/island-reggae</loc><lastmod>{lastmod('island-reggae/index.html')}</lastmod><image:image><image:loc>{D}/assets/pillars/island-reggae-cover-og.jpg</image:loc></image:image></url>")
 u.append(f"  <url><loc>{D}/rugby-league</loc><lastmod>{lastmod('rugby-league/index.html')}</lastmod><image:image><image:loc>{D}/assets/pillars/rugby-league-cover-og.jpg</image:loc></image:image></url>")

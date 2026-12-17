@@ -70,6 +70,16 @@ a{color:inherit}
 .pca h1,.pca h2,.pca h3,.bebas{font-family:var(--display);font-weight:400;letter-spacing:.02em;line-height:1}
 .pill{display:inline-flex;align-items:center;gap:8px;border:none;border-radius:999px;padding:14px 26px;font-family:var(--display);font-size:19px;letter-spacing:.04em;cursor:pointer;background:var(--ink);color:#000;text-transform:uppercase;text-decoration:none}
 .pill.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.pcm{position:fixed;inset:0;z-index:200;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.72);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.pcm.on{display:flex}
+.pcm .box{max-width:460px;width:100%;border-radius:26px;padding:32px 28px;background:#fff;color:#000;box-shadow:0 20px 70px rgba(0,0,0,.7),0 0 50px rgba(255,255,255,.18);text-align:center}
+.pcm h3{font-size:36px;margin:0 0 24px}
+.pcm p{color:#3a3a3e;margin:0 0 24px}
+.pcm .pill{background:#000;color:#fff}
+.pcm .pill.ghost{background:transparent;color:#000;border:1.5px solid #000}
+.pcm .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.pcm .ask,.pcm .warn{display:none}
+.pcm[data-s="ask"] .ask,.pcm[data-s="warn"] .warn{display:block}
 .pill.sm{padding:9px 16px;font-size:15px}
 .pill:disabled{opacity:.35;cursor:not-allowed}
 .pca input{width:100%;background:#fff;border:1px solid rgba(255,255,255,.3);border-radius:14px;color:#0a0a0a;padding:15px 16px;font:inherit}
@@ -313,7 +323,7 @@ a{color:inherit}
 
       <div class="step hidden" id="s3">
         <h2>Drop your email</h2>
-        <p class="lead">So we can tell you the moment voting opens.</p>
+        <p class="lead">To confirm your nomination, please enter your email.</p>
         <div class="field"><label>Email</label><input id="f-email" type="email" placeholder="you@email.com" autocomplete="email"></div>
         <p class="terms">By submitting, you agree to the <a href="/awards/terms">People's Choice Awards terms &amp; conditions</a> and to receive emails from PMN+.</p>
         <div id="s3err" class="err hidden">Enter a valid email.</div>
@@ -433,6 +443,19 @@ a{color:inherit}
 
 <script src="/assets/pmn-config.js"></script>
 <script src="/assets/pmn-nav.js?v=26b549df"></script>
+<div class="pcm" id="pcm" data-s="ask" role="dialog" aria-modal="true" aria-labelledby="pcmT" hidden>
+  <div class="box">
+    <div class="ask">
+      <h3 id="pcmT">Is this a Pacific Island artist?</h3>
+      <div class="row"><button class="pill ghost" type="button" onclick="piNo()">No</button><button class="pill" type="button" id="pcmYes" onclick="piYes()">Yes</button></div>
+    </div>
+    <div class="warn">
+      <h3 style="margin-bottom:12px">Pacific Island artists only</h3>
+      <p>The PMN+ People&rsquo;s Choice Awards are reserved for Pacific Island artists. This nomination can&rsquo;t be submitted.</p>
+      <div class="row"><button class="pill ghost" type="button" onclick="piClose()">Close</button><button class="pill" type="button" onclick="piClose();go(1)">Start over</button></div>
+    </div>
+  </div>
+</div>
 <script>
 (function(){
   var CATS={song:'Song of the Year',video:'Music Video of the Year'};
@@ -514,6 +537,14 @@ a{color:inherit}
   window.submitNom=function(){
     var email=val('f-email');var ok=/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(email);
     $('s3err').classList.toggle('hidden',ok);if(!ok)return;
+    var pm=$('pcm');pm.hidden=false;pm.setAttribute('data-s','ask');pm.classList.add('on');$('pcmYes').focus();
+  };
+  window.piClose=function(){var pm=$('pcm');pm.classList.remove('on');pm.hidden=true;};
+  window.piNo=function(){$('pcm').setAttribute('data-s','warn');};
+  window.piYes=function(){piClose();sendNom();};
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&$('pcm').classList.contains('on'))piClose();});
+  function sendNom(){
+    var email=val('f-email');
     var btn=$('subBtn');btn.disabled=true;btn.textContent='Submitting…';
     var m=nom.match||{};
     api({action:'nominate',category:nom.cat,artist:val('f-artist'),title:val('f-title'),email:email,voter:voterId,
@@ -523,7 +554,7 @@ a{color:inherit}
       if(r&&(r.status==='ok'||r.status==='exists')){showDone(m,r.status);}
       else{$('s3err').textContent=(r&&r.error)||'Something went wrong. Try again.';$('s3err').classList.remove('hidden');}
     }).catch(function(){btn.disabled=false;btn.textContent='Submit nomination';$('s3err').textContent='Network error. Try again.';$('s3err').classList.remove('hidden');});
-  };
+  }
   function showDone(m,status){
     var exists=status==='exists';
     $('doneKicker').textContent=exists?'Already in the running':'You’re in, fam';

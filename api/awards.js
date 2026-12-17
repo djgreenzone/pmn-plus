@@ -184,8 +184,11 @@ async function doNominate(req, res, b) {
   }
 
   // Capture the nominator into Klaviyo (list + event). Best-effort; never blocks the response.
-  klaviyoCapture(email, 'PCA Nomination', { Category: CATS[category], Nominee: `${artist} — ${title}` })
-    .catch((e) => console.warn('awards nominate: klaviyo', e.message));
+  await Promise.race([
+    klaviyoCapture(email, 'PCA Nomination', { Category: CATS[category], Nominee: `${artist} — ${title}` })
+      .catch((e) => console.warn('awards nominate: klaviyo', e.message)),
+    new Promise((r) => setTimeout(r, 4000)),
+  ]);
 
   send(res, 200, { status: out.status, id: out.id });
 }
@@ -204,8 +207,11 @@ async function doVote(req, res, b) {
   });
 
   if (out.status === 'ok') {
-    klaviyoCapture(email, 'PCA Vote', { Category: CATS[category], Nomination: id })
-      .catch((e) => console.warn('awards vote: klaviyo', e.message));
+    await Promise.race([
+      klaviyoCapture(email, 'PCA Vote', { Category: CATS[category], Nomination: id })
+        .catch((e) => console.warn('awards vote: klaviyo', e.message)),
+      new Promise((r) => setTimeout(r, 4000)),
+    ]);
   }
   send(res, 200, out);
 }

@@ -175,6 +175,17 @@ a{color:inherit}
 .entry .artist{font-family:var(--display);font-size:21px}
 .entry .song{color:var(--dim);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bar{height:6px;background:var(--field);border-radius:4px;margin-top:7px;overflow:hidden}
+#board{position:relative;overflow:hidden;overflow:clip}
+#board .orbs{position:sticky;top:0;height:100vh;height:100svh;margin-bottom:-100vh;margin-bottom:-100svh;z-index:0;pointer-events:none;overflow:hidden}
+#board .orbs i{position:absolute;display:block;border-radius:50%;will-change:transform}
+#board .orbs i{width:34vmax;height:34vmax;left:-4%;top:6%;background:radial-gradient(circle,rgba(0,205,185,.22) 0,rgba(0,205,185,0) 68%);animation:orbA 30s ease-in-out infinite alternate}
+@keyframes orbA{0%{transform:translate(0,0) scale(1)}35%{transform:translate(70vw,18vh) scale(1.12)}70%{transform:translate(30vw,52vh) scale(.95)}100%{transform:translate(80vw,40vh) scale(1.08)}}
+#board .wrap.board{position:relative;z-index:1}
+#board .entry{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);-webkit-backdrop-filter:blur(18px) saturate(150%);backdrop-filter:blur(18px) saturate(150%);box-shadow:0 10px 34px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.16);transition:transform .25s ease,box-shadow .25s ease,background-color .25s ease,border-color .25s ease}
+#board .entry:hover{background:rgba(255,255,255,.11);border-color:rgba(255,255,255,.3);transform:translateY(-2px) scale(1.01);box-shadow:0 16px 46px rgba(0,0,0,.45),0 0 30px rgba(255,255,255,.08),inset 0 1px 0 rgba(255,255,255,.24)}
+#board .entry .thumb{background:rgba(255,255,255,.08)}
+#board .entry .bar{background:rgba(255,255,255,.14)}
+@media (prefers-reduced-motion:reduce){#board .orbs i{animation:none}}
 .bar i{display:block;height:100%;background:var(--ink);width:0;transition:width .5s}
 .votes{font-size:12px;color:var(--dim);margin-top:5px}
 .bempty{color:var(--soft);border:1px dashed var(--line);border-radius:18px;padding:38px 24px;text-align:center;font-family:var(--display);font-size:26px;letter-spacing:.04em;line-height:1.15;text-transform:uppercase}
@@ -332,6 +343,7 @@ a{color:inherit}
 </div>
 
 <section id="board">
+  <div class="orbs" aria-hidden="true"><i></i></div>
   <div class="wrap board">
     <div class="bhead">
       <h2>Nomination Board</h2>

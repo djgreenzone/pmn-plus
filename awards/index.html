@@ -699,5 +699,27 @@ a{color:inherit}
   tick();setInterval(tick,1000);setCat('song');startWizard('song',true);
 })();
 </script>
+<script>
+/* GA4 customer-journey tracking: logs clicks from the awards page into the shop.
+   No UTMs on internal links (that would overwrite the inbound source in GA4);
+   this fires a GA4 event instead so the awards -> shop -> purchase path stays intact. */
+(function(){
+  document.addEventListener("click", function(e){
+    var a = e.target && e.target.closest ? e.target.closest("a[href]") : null;
+    if(!a) return;
+    var href = a.getAttribute("href") || "";
+    if(href.indexOf("/shop") !== 0) return;      // shop links only
+    if(a.closest("#nav")) return;                 // ignore the global top nav
+    if(window.gtag){
+      gtag("event","awards_shop_click",{
+        link_url: href,
+        link_text: (a.textContent || "").trim().replace(/\s+/g," ").slice(0,100),
+        source_page: "awards",
+        page_location: location.href
+      });
+    }
+  }, true);
+})();
+</script>
 </body>
 </html>

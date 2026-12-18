@@ -85,6 +85,11 @@
       "permanent": true
     },
     {
+      "source": "/bio",
+      "destination": "/links?utm_source=instagram&utm_medium=bio&utm_campaign=linkinbio",
+      "permanent": false
+    },
+    {
       "source": "/about-us",
       "destination": "/about",
       "permanent": true

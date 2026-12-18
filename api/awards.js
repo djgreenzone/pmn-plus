@@ -249,13 +249,16 @@ async function adminQueue(res) {
   send(res, 200, { rows: await r.json() });
 }
 
-async function adminSet(res, id, status) {
+async function adminSet(res, id, status, reviewer) {
   if (!/^[0-9a-f-]{32,40}$/i.test(id)) return send(res, 400, { error: 'Bad id' });
   const s = supa();
-  const r = await fetch(`${s.url}/rest/v1/pca_nominations?id=eq.${encodeURIComponent(id)}`, {
+  const now = new Date().toISOString();
+  const patch = (body) => fetch(`${s.url}/rest/v1/pca_nominations?id=eq.${encodeURIComponent(id)}`, {
     method: 'PATCH', headers: { ...s.h, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
-    body: JSON.stringify({ status, updated_at: new Date().toISOString() }),
+    body: JSON.stringify(body),
   });
+  let r = await patch({ status, updated_at: now, reviewed_by: reviewer || null, reviewed_at: now });
+  if (r.status === 400) r = await patch({ status, updated_at: now });
   if (!r.ok) throw Object.assign(new Error('set ' + r.status), { code: 'db' });
   send(res, 200, { status: 'ok' });
 }
@@ -291,7 +294,7 @@ module.exports = async (req, res) => {
     if (['queue', 'approve', 'reject'].includes(action)) {
       if (!isAdmin(req)) return send(res, 401, { error: 'Not authorized' });
       if (action === 'queue') return await adminQueue(res);
-      return await adminSet(res, str(b.id, 60), action === 'approve' ? 'verified' : 'rejected');
+      return await adminSet(res, str(b.id, 60), action === 'approve' ? 'verified' : 'rejected', str(b.reviewer, 80));
     }
     send(res, 400, { error: 'Unknown action' });
   } catch (e) {

@@ -391,6 +391,7 @@ button[disabled]{opacity:.5;cursor:default}
 .pca-in{display:block}
 }
 
+.news2{padding-top:0}
 </style>
 <link rel="stylesheet" href="/assets/pmn-nav.css?v=87ce7632">
 </head>
@@ -568,6 +569,35 @@ window.pmnFeed=function(){
         <div class="news-list" id="newsList"></div>
       </aside>
     </div>
+  </div>
+</section>
+<div class="pcawrap" id="pca">
+<section class="pca band" aria-labelledby="pcaH">
+  <picture class="px" aria-hidden="true"><img src="/assets/awards/pca-banner.jpg" srcset="/assets/awards/pca-banner-1000.jpg 1000w, /assets/awards/pca-banner.jpg 1920w" sizes="100vw" alt="" loading="lazy" decoding="async"></picture>
+  <div class="wrap pca-in">
+    <div class="pca-copy">
+      <p class="eyebrow">People&rsquo;s Choice Awards</p>
+      <h2 id="pcaH">Vote for the<br>best of 2026</h2>
+      <p class="sub">Song of the Year and Music Video of the Year. Your pick, your culture. Voting closes <b>December 27 at 11:59pm PT</b>.</p>
+      <div class="acts"><a class="btn" href="/awards">Vote now</a><a class="btn ghost" href="/awards">Full leaderboard</a></div>
+    </div>
+    <div class="pca-card pca-desk" id="pcaCard">
+      <div class="pca-top"><span class="pca-lab"><i class="pca-dot"></i>Live leaderboard</span>
+        <div class="pca-tabs" role="tablist" aria-label="Category"><button type="button" role="tab" aria-selected="true" class="on" data-c="song">Song</button><button type="button" role="tab" aria-selected="false" data-c="video">Video</button></div></div>
+      <ol class="pca-list" id="pcaList" aria-live="polite"><li class="pca-r sk"><span class="n"></span><span class="ph"></span><span class="t"><b></b><i></i></span><span class="bar"></span><span class="v"></span></li><li class="pca-r sk"><span class="n"></span><span class="ph"></span><span class="t"><b></b><i></i></span><span class="bar"></span><span class="v"></span></li><li class="pca-r sk"><span class="n"></span><span class="ph"></span><span class="t"><b></b><i></i></span><span class="bar"></span><span class="v"></span></li><li class="pca-r sk"><span class="n"></span><span class="ph"></span><span class="t"><b></b><i></i></span><span class="bar"></span><span class="v"></span></li><li class="pca-r sk"><span class="n"></span><span class="ph"></span><span class="t"><b></b><i></i></span><span class="bar"></span><span class="v"></span></li></ol>
+      <a class="pca-foot" href="/awards">See all entries and vote</a>
+    </div>
+  </div>
+</section>
+<section class="pcaBoard pca-mob" aria-label="People&rsquo;s Choice Awards live leaderboard"><div class="wrap">
+  <div class="pcaB-head"><p class="eyebrow">Live leaderboard</p><a class="btn ghost" href="/awards">Full leaderboard</a></div>
+  <div class="pcaB-grid">
+    <div class="pca-card"><div class="pca-top"><span class="pca-lab"><i class="pca-dot"></i>Song of the Year</span></div><ol class="pca-list" id="pcaSongM"><li class="pca-r sk"><span class="n"></span><span class="ph"></span><span class="t"><b></b><i></i></span><span class="bar"></span><span class="v"></span></li><li class="pca-r sk"><span class="n"></span><span class="ph"></span><span class="t"><b></b><i></i></span><span class="bar"></span><span class="v"></span></li><li class="pca-r sk"><span class="n"></span><span class="ph"></span><span class="t"><b></b><i></i></span><span class="bar"></span><span class="v"></span></li><li class="pca-r sk"><span class="n"></span><span class="ph"></span><span class="t"><b></b><i></i></span><span class="bar"></span><span class="v"></span></li><li class="pca-r sk"><span class="n"></span><span class="ph"></span><span class="t"><b></b><i></i></span><span class="bar"></span><span class="v"></span></li></ol></div>
+    <div class="pca-card"><div class="pca-top"><span class="pca-lab"><i class="pca-dot"></i>Music Video of the Year</span></div><ol class="pca-list" id="pcaVideoM"><li class="pca-r sk"><span class="n"></span><span class="ph"></span><span class="t"><b></b><i></i></span><span class="bar"></span><span class="v"></span></li><li class="pca-r sk"><span class="n"></span><span class="ph"></span><span class="t"><b></b><i></i></span><span class="bar"></span><span class="v"></span></li><li class="pca-r sk"><span class="n"></span><span class="ph"></span><span class="t"><b></b><i></i></span><span class="bar"></span><span class="v"></span></li><li class="pca-r sk"><span class="n"></span><span class="ph"></span><span class="t"><b></b><i></i></span><span class="bar"></span><span class="v"></span></li><li class="pca-r sk"><span class="n"></span><span class="ph"></span><span class="t"><b></b><i></i></span><span class="bar"></span><span class="v"></span></li></ol></div>
+  </div>
+</div></section>
+</div>
+<section class="news news2" aria-label="PMN+ charts"><div class="wrap">
     <div class="chartbar">
       <div class="chartbar-top">
         <h2 class="chartbar-h">PMN+ Hot 10 <small>PASIFIKA ARTISTS</small></h2>
@@ -607,33 +637,6 @@ sel(0,false);
 })();</script></div><!--/mv-home-->
   </div>
 </section>
-<div class="pcawrap" id="pca">
-<section class="pca band" aria-labelledby="pcaH">
-  <picture class="px" aria-hidden="true"><img src="/assets/awards/pca-banner.jpg" srcset="/assets/awards/pca-banner-1000.jpg 1000w, /assets/awards/pca-banner.jpg 1920w" sizes="100vw" alt="" loading="lazy" decoding="async"></picture>
-  <div class="wrap pca-in">
-    <div class="pca-copy">
-      <p class="eyebrow">People&rsquo;s Choice Awards</p>
-      <h2 id="pcaH">Vote for the<br>best of 2026</h2>
-      <p class="sub">Song of the Year and Music Video of the Year. Your pick, your culture. Voting closes <b>December 27 at 11:59pm PT</b>.</p>
-      <div class="acts"><a class="btn" href="/awards">Vote now</a><a class="btn ghost" href="/awards">Full leaderboard</a></div>
-    </div>
-    <div class="pca-card pca-desk" id="pcaCard">
-      <div class="pca-top"><span class="pca-lab"><i class="pca-dot"></i>Live leaderboard</span>
-        <div class="pca-tabs" role="tablist" aria-label="Category"><button type="button" role="tab" aria-selected="true" class="on" data-c="song">Song</button><button type="button" role="tab" aria-selected="false" data-c="video">Video</button></div></div>
-      <ol class="pca-list" id="pcaList" aria-live="polite"><li class="pca-r sk"><span class="n"></span><span class="ph"></span><span class="t"><b></b><i></i></span><span class="bar"></span><span class="v"></span></li><li class="pca-r sk"><span class="n"></span><span class="ph"></span><span class="t"><b></b><i></i></span><span class="bar"></span><span class="v"></span></li><li class="pca-r sk"><span class="n"></span><span class="ph"></span><span class="t"><b></b><i></i></span><span class="bar"></span><span class="v"></span></li><li class="pca-r sk"><span class="n"></span><span class="ph"></span><span class="t"><b></b><i></i></span><span class="bar"></span><span class="v"></span></li><li class="pca-r sk"><span class="n"></span><span class="ph"></span><span class="t"><b></b><i></i></span><span class="bar"></span><span class="v"></span></li></ol>
-      <a class="pca-foot" href="/awards">See all entries and vote</a>
-    </div>
-  </div>
-</section>
-<section class="pcaBoard pca-mob" aria-label="People&rsquo;s Choice Awards live leaderboard"><div class="wrap">
-  <div class="pcaB-head"><p class="eyebrow">Live leaderboard</p><a class="btn ghost" href="/awards">Full leaderboard</a></div>
-  <div class="pcaB-grid">
-    <div class="pca-card"><div class="pca-top"><span class="pca-lab"><i class="pca-dot"></i>Song of the Year</span></div><ol class="pca-list" id="pcaSongM"><li class="pca-r sk"><span class="n"></span><span class="ph"></span><span class="t"><b></b><i></i></span><span class="bar"></span><span class="v"></span></li><li class="pca-r sk"><span class="n"></span><span class="ph"></span><span class="t"><b></b><i></i></span><span class="bar"></span><span class="v"></span></li><li class="pca-r sk"><span class="n"></span><span class="ph"></span><span class="t"><b></b><i></i></span><span class="bar"></span><span class="v"></span></li><li class="pca-r sk"><span class="n"></span><span class="ph"></span><span class="t"><b></b><i></i></span><span class="bar"></span><span class="v"></span></li><li class="pca-r sk"><span class="n"></span><span class="ph"></span><span class="t"><b></b><i></i></span><span class="bar"></span><span class="v"></span></li></ol></div>
-    <div class="pca-card"><div class="pca-top"><span class="pca-lab"><i class="pca-dot"></i>Music Video of the Year</span></div><ol class="pca-list" id="pcaVideoM"><li class="pca-r sk"><span class="n"></span><span class="ph"></span><span class="t"><b></b><i></i></span><span class="bar"></span><span class="v"></span></li><li class="pca-r sk"><span class="n"></span><span class="ph"></span><span class="t"><b></b><i></i></span><span class="bar"></span><span class="v"></span></li><li class="pca-r sk"><span class="n"></span><span class="ph"></span><span class="t"><b></b><i></i></span><span class="bar"></span><span class="v"></span></li><li class="pca-r sk"><span class="n"></span><span class="ph"></span><span class="t"><b></b><i></i></span><span class="bar"></span><span class="v"></span></li><li class="pca-r sk"><span class="n"></span><span class="ph"></span><span class="t"><b></b><i></i></span><span class="bar"></span><span class="v"></span></li></ol></div>
-  </div>
-</div></section>
-</div>
-
 <script>
 (function(){
   var sec=document.getElementById('newsSec'); if(!sec) return;

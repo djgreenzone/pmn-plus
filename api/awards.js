@@ -145,11 +145,12 @@ function ipHash(req) {
 }
 const isAdmin = (req) => !!process.env.PCA_ADMIN_TOKEN && req.headers['x-pca-admin'] === process.env.PCA_ADMIN_TOKEN;
 
-const VOTE_OPEN_AT = new Date('2026-12-21T00:00:00-08:00');
+const NOM_CLOSE_AT = new Date('2026-12-21T00:00:00-08:00');
+const VOTE_OPEN_AT = new Date('2026-12-21T00:15:00-08:00');
 const VOTE_CLOSE_AT = new Date('2026-12-28T00:00:00-08:00');
 
 async function doNominate(req, res, b) {
-  if (Date.now() >= VOTE_OPEN_AT.getTime()) return send(res, 403, { error: 'Nominations are closed. Voting is open December 21 to December 27.' });
+  if (Date.now() >= NOM_CLOSE_AT.getTime()) return send(res, 403, { error: 'Nominations are closed. Voting is open December 21 to December 27.' });
   const category = str(b.category, 10);
   const artist = str(b.artist, 120), title = str(b.title, 160);
   const email = str(b.email, 200).toLowerCase();

@@ -250,6 +250,41 @@ async function adminQueue(res) {
   send(res, 200, { rows: await r.json() });
 }
 
+async function adminTally(res) {
+  const s = supa();
+  const nr = await fetch(`${s.url}/rest/v1/pca_nominations?select=id,category,artist,title,artwork_url,source_url,nominations_count&status=eq.verified&limit=1000`, { headers: s.h });
+  if (!nr.ok) throw Object.assign(new Error('tally noms ' + nr.status), { code: 'db' });
+  const noms = await nr.json();
+  const votes = [];
+  for (let from = 0; from < 100000; from += 1000) {
+    const vr = await fetch(`${s.url}/rest/v1/pca_votes?select=nomination_id,category,email_hash,created_at&order=id.asc`, { headers: { ...s.h, Range: from + '-' + (from + 999) } });
+    if (!vr.ok) throw Object.assign(new Error('tally votes ' + vr.status), { code: 'db' });
+    const part = await vr.json();
+    votes.push(...part);
+    if (part.length < 1000) break;
+  }
+  const byNom = new Map();
+  const voters = { all: new Set(), song: new Set(), video: new Set() };
+  const days = {};
+  for (const v of votes) {
+    byNom.set(v.nomination_id, (byNom.get(v.nomination_id) || 0) + 1);
+    voters.all.add(v.email_hash);
+    if (voters[v.category]) voters[v.category].add(v.email_hash);
+    const d = new Date(new Date(v.created_at).getTime() - 8 * 3600 * 1000).toISOString().slice(0, 10);
+    days[d] = (days[d] || 0) + 1;
+  }
+  const entries = noms.map((n) => ({ id: n.id, category: n.category, artist: n.artist, title: n.title, artwork_url: n.artwork_url, source_url: n.source_url, nominations: n.nominations_count || 1, votes: byNom.get(n.id) || 0 }));
+  entries.sort((a, b) => b.votes - a.votes || a.artist.toLowerCase().localeCompare(b.artist.toLowerCase()) || a.title.toLowerCase().localeCompare(b.title.toLowerCase()));
+  const last = votes.length ? votes[votes.length - 1].created_at : null;
+  send(res, 200, {
+    entries,
+    totals: { votes: votes.length, voters: voters.all.size, song_voters: voters.song.size, video_voters: voters.video.size },
+    days: Object.keys(days).sort().map((d) => ({ day: d, votes: days[d] })),
+    last_vote_at: last,
+    generated_at: new Date().toISOString(),
+  });
+}
+
 async function adminSet(res, id, status, reviewer) {
   if (!/^[0-9a-f-]{32,40}$/i.test(id)) return send(res, 400, { error: 'Bad id' });
   const s = supa();
@@ -292,9 +327,10 @@ module.exports = async (req, res) => {
     if (action === 'nominate') return await doNominate(req, res, b);
     if (action === 'vote') return await doVote(req, res, b);
 
-    if (['queue', 'approve', 'reject'].includes(action)) {
+    if (['queue', 'tally', 'approve', 'reject'].includes(action)) {
       if (!isAdmin(req)) return send(res, 401, { error: 'Not authorized' });
       if (action === 'queue') return await adminQueue(res);
+      if (action === 'tally') return await adminTally(res);
       return await adminSet(res, str(b.id, 60), action === 'approve' ? 'verified' : 'rejected', str(b.reviewer, 80));
     }
     send(res, 400, { error: 'Unknown action' });

@@ -697,7 +697,7 @@ a{color:inherit}
         var init=(e.artist||'?').split(' ').map(function(w){return w[0];}).slice(0,2).join('');
         var thumb=e.artwork_url?'<img class="thumb" src="'+e.artwork_url+'" alt="">':'<div class="thumb">'+init+'</div>';
         var html=thumb+'<div class="meta"><div class="artist"></div><div class="song"></div>';
-        if(phase!=='nom'&&phase!=='vote'){html+='<div class="bar"><i style="width:'+Math.round((e.votes||0)/max*100)+'%"></i></div><div class="votes">'+(e.votes||0)+((e.votes||0)===1?' vote':' votes')+'</div>';}
+        if(phase!=='nom'){html+='<div class="bar"><i style="width:'+Math.round((e.votes||0)/max*100)+'%"></i></div>';if(phase!=='vote'){html+='<div class="votes">'+(e.votes||0)+((e.votes||0)===1?' vote':' votes')+'</div>';}}
         html+='</div>';
         if(phase==='vote'){html+='<button class="pill votebtn" type="button">Vote</button>';}
         row.innerHTML=html;

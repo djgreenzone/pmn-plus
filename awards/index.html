@@ -203,6 +203,58 @@ a{color:inherit}
 .bempty{color:var(--soft);border:1px dashed var(--line);border-radius:18px;padding:38px 24px;text-align:center;font-family:var(--display);font-size:26px;letter-spacing:.04em;line-height:1.15;text-transform:uppercase}
 .bempty img{display:block;height:64px;width:auto;margin:0 auto 16px}
 .bempty span{display:block;color:var(--dim)}
+.vmodal{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;background:rgba(0,0,0,.74);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);padding:20px}
+.vmodal .hidden{display:none}
+.vbox{position:relative;width:min(440px,100%);background:#0b0b0d;border:1px solid rgba(255,255,255,.2);border-radius:24px;padding:30px 26px 24px;text-align:center;box-shadow:0 0 0 1px rgba(255,255,255,.06),0 30px 80px rgba(0,0,0,.75),0 0 70px rgba(255,255,255,.1);animation:vpop .22s ease-out}
+@keyframes vpop{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}
+.vstep{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim)}
+.vdots{display:flex;gap:6px;justify-content:center;margin:10px 0 14px}
+.vdots i{width:40px;height:3px;border-radius:2px;background:#2a2a2e}
+.vdots i.on{background:#fff}
+.vbox .vtitle{font-family:'Bebas Neue',sans-serif;font-size:34px;letter-spacing:.02em;line-height:1.05;margin:4px 0 2px}
+.vbox .vartist{color:var(--dim);font-size:14px;margin-bottom:20px}
+.vbox .vq{font-size:16px;font-weight:600;margin:0 0 14px}
+.vbox input{width:100%;box-sizing:border-box;margin-bottom:12px;background:#fff;color:#000;border:0;border-radius:999px;padding:16px 22px;font:500 16px Inter,system-ui,sans-serif;outline:none}
+.vbox input::placeholder{color:#8a8a8e}
+.vbox input:focus{box-shadow:0 0 0 3px rgba(255,255,255,.35)}
+.vbox .vcast{width:100%;display:flex;align-items:center;justify-content:center;text-align:center;background:var(--red);color:#fff;border:0;transition:transform .15s,background .15s}
+.vbox .vcast:hover{background:#a50d26}
+.vbox .vcast:active{transform:scale(.97)}
+.vbox .vcast.busy{background:linear-gradient(90deg,#8f0b21,#e0233f,#8f0b21);background-size:200% 100%;animation:vshim .8s linear infinite}
+@keyframes vshim{to{background-position:-200% 0}}
+.vbox .vcast.okpop{background:#1f9d55;color:#fff;animation:vokpop .4s ease-out}
+@keyframes vokpop{0%{transform:scale(.96)}50%{transform:scale(1.05)}100%{transform:scale(1)}}
+.vbox .vmore{width:100%;display:flex;align-items:center;justify-content:center;text-align:center}
+.vbox .vshare{width:100%;margin-top:10px;display:flex;align-items:center;justify-content:center;text-align:center}
+.vbox .vx{position:absolute;top:10px;right:16px;background:none;border:0;color:var(--dim);font-size:28px;line-height:1;cursor:pointer}
+.vbox .vnote{color:var(--dim);font-size:12px;margin:16px 0 0}
+.vcover{position:relative;width:132px;height:132px;margin:2px auto 22px}
+.vart{width:100%;height:100%;border-radius:20px;overflow:hidden;background:#1a1a1d;display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue',sans-serif;font-size:46px;color:var(--dim);box-shadow:0 10px 30px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.14);animation:vartin .45s ease-out}
+.vart img{width:100%;height:100%;object-fit:cover;display:block}
+@keyframes vartin{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:none}}
+.vtick{position:absolute;right:-16px;bottom:-16px;width:48px;height:48px;border-radius:50%;background:#1f9d55;box-shadow:0 0 0 4px #0b0b0d,0 4px 16px rgba(31,157,85,.6);transform:scale(0);animation:vtickpop .45s .35s cubic-bezier(.2,1.6,.4,1) forwards}
+.vtick svg{width:100%;height:100%;display:block;padding:10px;box-sizing:border-box}
+.vtick path{fill:none;stroke:#fff;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:40;stroke-dashoffset:40;animation:vdraw .35s .65s ease-out forwards}
+@keyframes vtickpop{to{transform:scale(1)}}
+@keyframes vdraw{to{stroke-dashoffset:0}}
+.vtick:after{content:'';position:absolute;inset:0;border-radius:50%;border:2px solid #1f9d55;opacity:0;animation:vripple .8s .5s ease-out}
+@keyframes vripple{0%{opacity:.8;transform:scale(1)}100%{opacity:0;transform:scale(2.4)}}
+.vbox .vsong{font-size:18px;font-weight:700;margin:10px 0 2px}
+.vbox.done .vartist{margin-bottom:6px}
+.vbox .vcount{color:var(--dim);font-size:13px;margin:0 0 20px}
+.vbox .vcount.vfade{animation-delay:.75s}
+.vconf{position:absolute;left:50%;top:50%;width:7px;height:7px;margin:-3px 0 0 -3px;border-radius:50%;background:#fff;opacity:0;animation:vburst .9s .5s ease-out forwards}
+.vconf:nth-child(3n){background:var(--red)}
+.vconf:nth-child(5n){background:#1f9d55}
+.vconf:nth-child(4n){width:5px;height:5px}
+@keyframes vburst{0%{opacity:1;transform:rotate(var(--a)) translateY(-30px)}100%{opacity:0;transform:rotate(var(--a)) translateY(-95px)}}
+.vfade{opacity:0;transform:translateY(8px);animation:vfadeup .4s .55s ease-out forwards}
+.vbox .vtitle.vfade{animation-delay:.6s}
+.vbox .vartist.vfade{animation-delay:.7s}
+.vbox .vmore.vfade{animation-delay:.8s}
+.vbox .vshare.vfade{animation-delay:.9s}
+@keyframes vfadeup{to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.vart,.vtick,.vtick path,.vconf,.vfade,.vtick:after{animation-duration:.01s;animation-delay:0s}}
 .voteform{border:1px solid var(--line);border-radius:14px;padding:14px;margin:0 0 10px;background:#000}
 .voteform .vmsg{font-size:13px;color:var(--soft);margin-bottom:10px}
 .voteform .row{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center}
@@ -625,20 +677,38 @@ a{color:inherit}
     }).catch(function(){host.innerHTML='<div class="bempty">Couldn’t load the board. Refresh in a minute.</div>';});
   }
   function openVote(entry,row,btn){
-    if(row.nextSibling&&row.nextSibling.className==='voteform')return;
-    var f=document.createElement('div');f.className='voteform';
-    f.innerHTML='<div class="vmsg">To confirm your vote, enter your email.</div><div class="row"><input type="email" placeholder="you@email.com"><button class="pill" type="button">Confirm vote</button></div><div class="err hidden" style="margin-top:8px"></div>';
-    var inp=f.querySelector('input'),cast=f.querySelector('button'),er=f.querySelector('.err');
+    if(document.getElementById('vmodal'))return;
+    var f=document.createElement('div');f.className='vmodal';f.id='vmodal';
+    f.innerHTML='<div class="vbox" role="dialog" aria-modal="true" aria-label="Confirm your vote"><button class="vx" type="button" aria-label="Close">×</button><div class="vstep">Step <b>1</b> of 2</div><div class="vdots"><i class="on"></i><i></i></div><div class="vtitle"></div><div class="vartist"></div><div class="vq">Enter your email below to confirm your vote.</div><input type="email" placeholder="you@email.com" autocomplete="email"><button class="pill vcast" type="button">Confirm vote</button><div class="err hidden" style="margin-top:10px"></div><p class="vnote">One vote per email per entry. Vote for as many as you like.</p></div>';
+    f.querySelector('.vtitle').textContent=entry.title;f.querySelector('.vartist').textContent=entry.artist;
+    var inp=f.querySelector('input'),cast=f.querySelector('.vcast'),er=f.querySelector('.err');
+    var close=function(){f.remove();};f.querySelector('.vx').onclick=close;f.addEventListener('click',function(e){if(e.target===f)close();});f.addEventListener('keydown',function(e){if(e.key==='Escape')close();if(e.key==='Enter'&&e.target===inp)cast.click();});setTimeout(function(){inp.focus();},60);
     cast.onclick=function(){var email=inp.value.trim();
       if(!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(email)){er.textContent='Enter a valid email.';er.classList.remove('hidden');return;}
-      cast.disabled=true;cast.textContent='…';
+      cast.disabled=true;cast.classList.add('busy');cast.textContent='Confirming…';
       api({action:'vote',category:boardCat,nomination_id:entry.id,email:email,voter:voterId}).then(function(r){
-        if(r&&r.status==='ok'){markVoted(entry.id);f.remove();loadBoard();}
+        if(r&&r.status==='ok'){markVoted(entry.id);loadBoard();var nv=votedSet().length;
+          cast.classList.remove('busy');cast.classList.add('okpop');cast.textContent='✓';
+          setTimeout(function(){
+            var box=f.querySelector('.vbox');
+            box.innerHTML='<div class="vcover"><div class="vart"></div><div class="vtick"><svg viewBox="0 0 52 52" aria-hidden="true"><path d="M14 27l8 8 16-18"/></svg></div></div><div class="vtitle vfade">Vote confirmed</div><div class="vsong vfade"></div><div class="vartist vfade"></div><div class="vcount vfade">You’ve voted for '+nv+(nv===1?' entry':' entries')+'. Got more favorites? Keep going.</div><button class="pill vmore vfade" type="button">Vote for another</button><button class="pill ghost vshare vfade" type="button">Share</button>';
+            var va=box.querySelector('.vart');
+            if(entry.artwork_url){var im=document.createElement('img');im.alt='';im.src=entry.artwork_url;va.appendChild(im);}
+            else{va.textContent=(entry.artist||'?').split(' ').map(function(w){return w[0];}).slice(0,2).join('');}
+            box.querySelector('.vsong').textContent=entry.title;box.querySelector('.vartist').textContent=entry.artist;
+            box.classList.add('done');
+            var vc=box.querySelector('.vtick');for(var i=0;i<18;i++){var c=document.createElement('i');c.className='vconf';c.style.setProperty('--a',(i*20)+'deg');c.style.animationDelay=(i%3)*40+'ms';vc.appendChild(c);}
+            box.querySelector('.vmore').onclick=close;
+            box.querySelector('.vshare').onclick=function(){var b=this,u='https://www.polynesianmusicnetwork.com/awards',t='I just voted for '+entry.title+' in the PMN+ People’s Choice Awards. Cast yours:';
+              if(navigator.share){navigator.share({title:'PMN+ People’s Choice Awards',text:t,url:u}).catch(function(){});}
+              else{try{navigator.clipboard.writeText(t+' '+u);b.textContent='Link copied';}catch(e){}}};
+          },650);
+        }
         else if(r&&r.status==='already'){markVoted(entry.id);er.textContent='You’ve already voted for this one.';er.classList.remove('hidden');cast.disabled=false;cast.textContent='Confirm vote';}
         else{er.textContent=(r&&r.error)||'Try again.';er.classList.remove('hidden');cast.disabled=false;cast.textContent='Confirm vote';}
       }).catch(function(){er.textContent='Network error.';er.classList.remove('hidden');cast.disabled=false;cast.textContent='Confirm vote';});
     };
-    row.parentNode.insertBefore(f,row.nextSibling);
+    document.body.appendChild(f);
   }
 
   // ---- stories (static sample copy; swap to a feed later) ----

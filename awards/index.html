@@ -177,6 +177,19 @@ a{color:inherit}
 .bhead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
 .bhead h2{font-size:40px;margin:0}
 .toggle{display:flex;gap:12px;flex-wrap:wrap}
+.bsearch{position:relative;display:flex;align-items:center;margin:0 0 16px;width:170px;max-width:100%;transition:width .35s cubic-bezier(.2,.8,.2,1)}
+.bsearch.open{width:100%}
+.bsearch:not(.open) #bqx,.bsearch:not(.open) #bqn{display:none}
+.bsearch.open input{padding-right:140px}
+.bsearch input{width:100%;box-sizing:border-box;background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:12px 16px 12px 46px;font:500 16px Inter,system-ui,sans-serif;outline:none;-webkit-appearance:none;appearance:none;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);transition:border-color .15s,box-shadow .15s}
+.bsearch input::placeholder{color:rgba(255,255,255,.55)}
+.bsearch input:focus{border-color:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.18)}
+.bsearch input::-webkit-search-cancel-button{display:none}
+.bsearch svg{position:absolute;left:17px;width:18px;height:18px;opacity:.8;pointer-events:none;z-index:1}
+.bsearch svg circle,.bsearch svg path{fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round}
+.bsearch #bqx{position:absolute;right:84px;background:none;border:0;color:#fff;font-size:24px;line-height:1;cursor:pointer;opacity:.8;padding:4px 8px}
+.bsearch #bqn{position:absolute;right:22px;font-size:12px;color:var(--dim);pointer-events:none}
+.bnomatch{padding:34px 10px;text-align:center;color:var(--dim)}
 .toggle button{border-radius:999px;padding:11px 22px;font-family:var(--display);font-size:16px;letter-spacing:.04em;cursor:pointer;background:transparent;color:var(--ink);border:1px solid rgba(255,255,255,.35);transition:background .25s,color .25s,border-color .25s;animation:pulseGhost 2.6s ease-in-out infinite}
 .toggle button.on{background:var(--ink);color:#000;border-color:#fff;animation:pulseSolid 2s ease-in-out infinite}
 @keyframes pulseSolid{0%,100%{box-shadow:0 0 16px rgba(255,255,255,.25)}50%{box-shadow:0 0 0 4px rgba(255,255,255,.06),0 0 32px rgba(255,255,255,.55)}}
@@ -412,6 +425,7 @@ a{color:inherit}
       <h2 id="boardH">Nomination Board</h2>
       <div class="toggle"><button id="tg-song" class="on" type="button" onclick="setCat('song')">Song of the Year</button><button id="tg-video" type="button" onclick="setCat('video')">Music Video of the Year</button></div>
     </div>
+    <div class="bsearch" id="bsearch"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="bq" type="search" placeholder="Search" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Search artist or song"><button type="button" id="bqx" class="hidden" aria-label="Clear search">&times;</button><span id="bqn"></span></div>
     <div id="boardBody"></div>
   </div>
 </section>
@@ -648,12 +662,23 @@ a{color:inherit}
   window.copyShare=function(btn){try{navigator.clipboard.writeText('https://www.polynesianmusicnetwork.com/awards');btn.textContent='Copied!';setTimeout(function(){btn.textContent='Copy link';},1600);}catch(e){}};
 
   // ---- board ----
-  window.setCat=function(cat){boardCat=cat;
+  window.setCat=function(cat){boardCat=cat;$('bq').value='';if(document.activeElement!==$('bq'))bsOpen(false);
     $('tg-song').classList.toggle('on',cat==='song');
     $('tg-video').classList.toggle('on',cat==='video');
     loadBoard();};
   var VK=DEMO?'pca_voted_demo':'pca_voted';function votedSet(){try{return JSON.parse((DEMO?sessionStorage:localStorage).getItem(VK)||'[]');}catch(e){return [];}}
   function markVoted(id){try{var a=votedSet();if(a.indexOf(id)<0){a.push(id);(DEMO?sessionStorage:localStorage).setItem(VK,JSON.stringify(a));}}catch(e){}}
+  function norm(t){return (t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');}
+  function applyFilter(){var q=norm($('bq').value.trim()),host=$('boardBody'),rs=host.querySelectorAll('.entry'),n=0;
+    rs.forEach(function(r){var m=!q||r.getAttribute('data-q').indexOf(q)>-1;r.style.display=m?'':'none';if(m)n++;});
+    var nm=host.querySelector('.bnomatch');if(nm)nm.remove();
+    if(q&&!n&&rs.length){nm=document.createElement('div');nm.className='bnomatch';nm.textContent='No matches for \u201c'+$('bq').value.trim()+'\u201d. Try just the artist, or part of the song name.';host.appendChild(nm);}
+    $('bqx').classList.toggle('hidden',!q);$('bqn').textContent=(q&&rs.length)?(n+' of '+rs.length):'';}
+  function bsOpen(on){$('bsearch').classList.toggle('open',on);$('bq').placeholder=on?'Search artist or song':'Search';}
+  $('bq').addEventListener('input',applyFilter);
+  $('bq').addEventListener('focus',function(){bsOpen(true);});
+  $('bq').addEventListener('blur',function(){if(!$('bq').value.trim())bsOpen(false);});
+  $('bqx').onclick=function(){$('bq').value='';applyFilter();$('bq').focus();};
   function loadBoard(){
     var host=$('boardBody');var phase=phaseNow();
     getJSON('/api/awards?action=board&category='+boardCat).then(function(d){
@@ -671,9 +696,11 @@ a{color:inherit}
         row.innerHTML=html;
         row.querySelector('.artist').textContent=e.artist;
         row.querySelector('.song').textContent=e.title;
+        row.setAttribute('data-q',norm((e.artist||'')+' '+(e.title||'')));
         if(phase==='vote'){var vb=row.querySelector('.votebtn');if(votedSet().indexOf(e.id)>-1){vb.textContent='Voted ✓';vb.disabled=true;}else{vb.onclick=function(){openVote(e,row,this);};}}
         host.appendChild(row);
       });
+      applyFilter();
     }).catch(function(){host.innerHTML='<div class="bempty">Couldn’t load the board. Refresh in a minute.</div>';});
   }
   function openVote(entry,row,btn){

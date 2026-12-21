@@ -91,7 +91,7 @@ a{color:inherit}
 .sectop{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:18px}
 .sechead{font-size:34px;margin:0 0 4px}
 
-.hero{position:relative;overflow:hidden;min-height:82vh;display:flex;align-items:center;padding:110px 0 150px;text-align:center}
+.hero{position:relative;overflow:hidden;min-height:82vh;display:flex;align-items:center;padding:110px 0 70px;text-align:center}
 .hero .bgv{position:absolute;inset:0;z-index:0}
 .hero .bgv img,.hero .bgv video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.5}
 .hero .veil{position:absolute;inset:0;z-index:1;background:linear-gradient(to top,#000 0,rgba(0,0,0,.92) 12%,rgba(0,0,0,0) 58%),rgba(0,0,0,.45)}
@@ -105,8 +105,8 @@ a{color:inherit}
 .count .l{font-size:11px;letter-spacing:.14em;color:var(--dim);text-transform:uppercase}
 @media(max-width:560px){.hero h1{font-size:48px}.hero{min-height:72vh;padding:90px 0 120px}.hero .hlogo{height:64px}.count{gap:8px}.count>div{min-width:68px;padding:12px 8px 9px;border-radius:16px}.count .n{font-size:30px}}
 
-.votezone{position:relative;overflow:hidden}
-.votezone>.votebg{position:absolute;inset:0;z-index:0;pointer-events:none}
+.votezone{position:relative;overflow:hidden;overflow:clip}
+.votezone>.votebg{position:sticky;top:0;height:100vh;height:100svh;margin-bottom:-100vh;margin-bottom:-100svh;z-index:0;pointer-events:none;overflow:hidden}
 .votezone>.votebg video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.35;-webkit-mask-image:linear-gradient(to right,transparent 0,#000 14%,#000 86%,transparent 100%),linear-gradient(to bottom,transparent 0,#000 16%,#000 84%,transparent 100%);-webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent 0,#000 14%,#000 86%,transparent 100%),linear-gradient(to bottom,transparent 0,#000 16%,#000 84%,transparent 100%);mask-composite:intersect}
 .votezone>#cats,.votezone>#enter{position:relative;z-index:1}
 .ph-vote #enter,.ph-closed #enter{display:none}
@@ -404,7 +404,6 @@ a{color:inherit}
     </div>
   </div>
 </section>
-</div>
 
 <section id="board">
   <div class="orbs" aria-hidden="true"><i></i></div>
@@ -416,6 +415,7 @@ a{color:inherit}
     <div id="boardBody"></div>
   </div>
 </section>
+</div>
 
 <section id="shop">
   <div class="shopw" style="padding:42px 0 48px">

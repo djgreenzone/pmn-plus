@@ -145,6 +145,33 @@ function ipHash(req) {
 }
 const isAdmin = (req) => !!process.env.PCA_ADMIN_TOKEN && req.headers['x-pca-admin'] === process.env.PCA_ADMIN_TOKEN;
 
+const RC_SITE = '6LfjRk0uAAAAACRIznxwsT-ATDrn2dVgNd0BF6QO';
+async function humanOk(token) {
+  const key = process.env.RECAPTCHA_API_KEY, proj = process.env.RECAPTCHA_PROJECT;
+  if (!key || !proj) return true;
+  if (!token) return false;
+  try {
+    const r = await fetch(`https://recaptchaenterprise.googleapis.com/v1/projects/${encodeURIComponent(proj)}/assessments?key=${encodeURIComponent(key)}`, {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ event: { token, siteKey: RC_SITE, expectedAction: 'vote' } }),
+    });
+    if (!r.ok) { console.warn('awards: recaptcha', r.status, (await r.text()).slice(0, 200)); return true; }
+    const j = await r.json();
+    const tp = j.tokenProperties || {};
+    if (!tp.valid || tp.action !== 'vote') return false;
+    const score = j.riskAnalysis && typeof j.riskAnalysis.score === 'number' ? j.riskAnalysis.score : 1;
+    return score >= 0.3;
+  } catch (e) { console.warn('awards: recaptcha', e.message); return true; }
+}
+
+async function recentEmails(col, val) {
+  const s = supa();
+  const since = new Date(Date.now() - 3600 * 1000).toISOString();
+  const r = await fetch(`${s.url}/rest/v1/pca_votes?select=email_hash&${col}=eq.${encodeURIComponent(val)}&created_at=gte.${since}&limit=200`, { headers: s.h });
+  if (!r.ok) return null;
+  return new Set((await r.json()).map((x) => x.email_hash));
+}
+
 const NOM_CLOSE_AT = new Date('2026-12-21T00:00:00-08:00');
 const VOTE_OPEN_AT = new Date('2026-12-21T00:15:00-08:00');
 const VOTE_CLOSE_AT = new Date('2026-12-28T00:00:00-08:00');
@@ -211,11 +238,28 @@ async function doVote(req, res, b) {
   if (!/^[0-9a-f-]{32,40}$/i.test(id)) return send(res, 400, { error: 'Reload the page and try again.' });
   if (!emailOk(email)) return send(res, 400, { error: 'Check your email address.', field: 'email' });
 
+  if (!(await humanOk(str(b.rc, 4000)))) return send(res, 403, { error: 'We could not verify you are human. Reload the page and try again.' });
+
+  const eh = hash('email|' + email);
+  const ip = ipHash(req);
+  const limits = [['voter', voter, 3], ['ip_hash', ip, 8]];
+  for (const [col, val, max] of limits) {
+    if (!val) continue;
+    const seen = await recentEmails(col, val).catch(() => null);
+    if (seen && !seen.has(eh) && seen.size >= max) return send(res, 429, { error: 'Too many different emails from this device. Please try again later.' });
+  }
+
   const out = await rpc('pca_vote_cast', {
-    p_category: category, p_nomination_id: id, p_email_hash: hash('email|' + email), p_voter: voter || null, p_ip: ipHash(req),
+    p_category: category, p_nomination_id: id, p_email_hash: eh, p_voter: voter || null, p_ip: ip,
   });
 
   if (out.status === 'ok') {
+    try {
+      const s = supa();
+      await fetch(`${s.url}/rest/v1/pca_votes?nomination_id=eq.${encodeURIComponent(id)}&email_hash=eq.${eh}`, {
+        method: 'PATCH', headers: { ...s.h, 'Content-Type': 'application/json', Prefer: 'return=minimal' }, body: JSON.stringify({ email }),
+      });
+    } catch (e) { console.warn('awards vote: email save', e.message); }
     await Promise.race([
       klaviyoCapture(email, 'PCA Vote', { Category: CATS[category], Nomination: id })
         .catch((e) => console.warn('awards vote: klaviyo', e.message)),
@@ -257,17 +301,25 @@ async function adminTally(res) {
   const noms = await nr.json();
   const votes = [];
   for (let from = 0; from < 100000; from += 1000) {
-    const vr = await fetch(`${s.url}/rest/v1/pca_votes?select=nomination_id,category,email_hash,created_at&order=id.asc`, { headers: { ...s.h, Range: from + '-' + (from + 999) } });
+    const vr = await fetch(`${s.url}/rest/v1/pca_votes?select=nomination_id,category,email_hash,email,created_at&order=id.asc`, { headers: { ...s.h, Range: from + '-' + (from + 999) } });
     if (!vr.ok) throw Object.assign(new Error('tally votes ' + vr.status), { code: 'db' });
     const part = await vr.json();
     votes.push(...part);
     if (part.length < 1000) break;
   }
   const byNom = new Map();
+  const nomInfo = new Map(noms.map((n) => [n.id, n]));
+  const people = new Map();
   const voters = { all: new Set(), song: new Set(), video: new Set() };
   const days = {};
   for (const v of votes) {
     byNom.set(v.nomination_id, (byNom.get(v.nomination_id) || 0) + 1);
+    const pk = v.email || v.email_hash;
+    const p = people.get(pk) || { email: v.email || null, votes: 0, first_vote_at: v.created_at, last_vote_at: v.created_at, entries: [] };
+    const ni = nomInfo.get(v.nomination_id);
+    p.votes += 1; p.last_vote_at = v.created_at;
+    p.entries.push({ c: v.category, t: ni ? ni.title : '', a: ni ? ni.artist : '' });
+    people.set(pk, p);
     voters.all.add(v.email_hash);
     if (voters[v.category]) voters[v.category].add(v.email_hash);
     const d = new Date(new Date(v.created_at).getTime() - 8 * 3600 * 1000).toISOString().slice(0, 10);
@@ -278,6 +330,7 @@ async function adminTally(res) {
   const last = votes.length ? votes[votes.length - 1].created_at : null;
   send(res, 200, {
     entries,
+    voter_list: [...people.values()].sort((x, y) => y.votes - x.votes || (y.last_vote_at > x.last_vote_at ? 1 : -1)),
     totals: { votes: votes.length, voters: voters.all.size, song_voters: voters.song.size, video_voters: voters.video.size },
     days: Object.keys(days).sort().map((d) => ({ day: d, votes: days[d] })),
     last_vote_at: last,

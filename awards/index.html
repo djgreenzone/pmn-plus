@@ -689,13 +689,13 @@ a{color:inherit}
     getJSON('/api/awards?action=board&category='+boardCat).then(function(d){
       var rows=(d&&d.rows)||[];host.innerHTML='';
       if(!rows.length){host.innerHTML='<div class="bempty"><img src="/shop/brand/pmn-plus-logo-white.svg" alt="PMN+" width="60" height="64">Nominations are rolling in.<span>Check back soon.</span></div>';return;}
-      var max=Math.max.apply(null,rows.map(function(e){return e.votes||0;}))||1;
+      var top=Math.max.apply(null,rows.map(function(e){return e.votes||0;}))||0;var max=50;while(top>=max){max*=2;}
       rows.forEach(function(e){
         var row=document.createElement('div');row.className='entry';
         var init=(e.artist||'?').split(' ').map(function(w){return w[0];}).slice(0,2).join('');
         var thumb=e.artwork_url?'<img class="thumb" src="'+e.artwork_url+'" alt="">':'<div class="thumb">'+init+'</div>';
         var html=thumb+'<div class="meta"><div class="artist"></div><div class="song"></div>';
-        if(phase!=='nom'){html+='<div class="bar"><i style="width:'+Math.round((e.votes||0)/max*100)+'%"></i></div><div class="votes">'+(e.votes||0)+' votes</div>';}
+        if(phase!=='nom'){html+='<div class="bar"><i style="width:'+Math.round((e.votes||0)/max*100)+'%"></i></div><div class="votes">'+(e.votes||0)+((e.votes||0)===1?' vote':' votes')+'</div>';}
         html+='</div>';
         if(phase==='vote'){html+='<button class="pill votebtn" type="button">Vote</button>';}
         row.innerHTML=html;

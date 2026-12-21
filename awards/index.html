@@ -720,7 +720,8 @@ a{color:inherit}
     cast.onclick=function(){var email=inp.value.trim();
       if(!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(email)){er.textContent='Enter a valid email.';er.classList.remove('hidden');return;}
       cast.disabled=true;cast.classList.add('busy');cast.textContent='Confirming…';
-      rcToken().then(function(rc){return api({action:'vote',category:boardCat,nomination_id:entry.id,email:email,voter:voterId,rc:rc});}).then(function(r){
+      var once=function(){return new Promise(function(ok){var fin=false;var tm=setTimeout(function(){if(!fin){fin=true;ok({_slow:1});}},12000);rcToken().then(function(rc){return api({action:'vote',category:boardCat,nomination_id:entry.id,email:email,voter:voterId,rc:rc});}).then(function(r){if(!fin){fin=true;clearTimeout(tm);ok(r);}},function(){if(!fin){fin=true;clearTimeout(tm);ok({_slow:1});}});});};
+      once().then(function(r){if(r&&r._slow){return once().then(function(r2){if(r2&&r2._slow)return {error:'Slow connection. Your vote may already be counted. Tap Confirm to check.'};if(r2&&r2.status==='already')return {status:'ok'};return r2;});}return r;}).then(function(r){
         if(r&&r.status==='ok'){markVoted(entry.id);loadBoard();var nv=votedSet().length;
           cast.classList.remove('busy');cast.classList.add('okpop');cast.textContent='✓';
           setTimeout(function(){

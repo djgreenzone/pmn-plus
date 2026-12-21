@@ -154,6 +154,7 @@ async function humanOk(token) {
     const r = await fetch(`https://recaptchaenterprise.googleapis.com/v1/projects/${encodeURIComponent(proj)}/assessments?key=${encodeURIComponent(key)}`, {
       method: 'POST', headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ event: { token, siteKey: RC_SITE, expectedAction: 'vote' } }),
+      signal: AbortSignal.timeout(4000),
     });
     if (!r.ok) { console.warn('awards: recaptcha', r.status, (await r.text()).slice(0, 200)); return true; }
     const j = await r.json();
@@ -263,7 +264,7 @@ async function doVote(req, res, b) {
     await Promise.race([
       klaviyoCapture(email, 'PCA Vote', { Category: CATS[category], Nomination: id })
         .catch((e) => console.warn('awards vote: klaviyo', e.message)),
-      new Promise((r) => setTimeout(r, 4000)),
+      new Promise((r) => setTimeout(r, 1200)),
     ]);
   }
   send(res, 200, out);
